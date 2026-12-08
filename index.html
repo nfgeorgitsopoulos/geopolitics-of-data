@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geopolitics of Data & Internet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm network operations centre at night, serious but playful
+   IDEA: the wall display of a NOC, the whole planet lit by your traffic
+   PICTURE: a live world map you can drag and zoom, glowing cities and data moving along cables
+   COLOUR and TYPE: deep navy night, teal = you, orange, green, violet = rivals, grey = neutral cables; Inter Tight + Inter
+   LAYOUT: top bar of resources, map dominant left, control panel right, timeline and news below */
+:root{color-scheme:dark;--bg:#08101d;--panel:#0f1a2c;--line:#1f2f48;--land:#13223a;--ink:#e6edf7;--mute:#8fa1bb;--p:#3ee0cf;--h:#ff8a4c;--n:#9be15d;--k:#c08bff;--m:#8792a6;--warn:#ffc94d;--bad:#ff5d5d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;margin:0;line-height:1.1}
+button,select,input{font:inherit;color:inherit}
+button{background:#172742;border:1px solid #2a3f62;border-radius:8px;padding:8px 12px;min-height:40px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--p)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--p);outline-offset:2px}
+button.on,button.pri{background:var(--p);color:#03201d;border-color:var(--p);font-weight:600}
+select{width:100%}
+select,input{background:#0b1526;border:1px solid #2a3f62;border-radius:8px;padding:8px 10px;min-height:40px;font-size:16px}
+.top{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:10px max(2vw,12px);background:#0b1424;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top h1{font-size:18px;margin-right:auto}
+.res{display:flex;flex-wrap:wrap;gap:6px 16px}
+.res b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.res span{color:var(--mute);font-size:13px;margin-right:4px}
+.speed{display:flex;gap:4px;flex-wrap:wrap}
+.main{display:grid;grid-template-columns:250px minmax(0,1fr) 320px;grid-template-areas:"city map build";gap:12px;padding:12px max(2vw,12px)}
+.mapbox{align-self:start;background:radial-gradient(ellipse at 50% 40%,#0e1c33,#070d18 80%);border:1px solid var(--line);border-radius:12px;position:relative;overflow:hidden}
+#map{display:block;width:100%;height:min(68vh,640px);touch-action:none;cursor:grab;user-select:none}
+#map.drag{cursor:grabbing}
+.zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:4px}
+.zoom button{width:40px;padding:0;font-size:18px;background:#0f1a2cee}
+.views{position:absolute;left:10px;top:10px;display:flex;flex-wrap:wrap;gap:4px;max-width:calc(100% - 70px)}
+.views button{min-height:32px;padding:4px 10px;font-size:13px;background:#0f1a2cee}
+.legend{position:absolute;left:10px;bottom:8px;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mute);background:#08101dcc;padding:4px 8px;border-radius:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.hint{position:absolute;top:52px;left:50%;transform:translateX(-50%);background:var(--warn);color:#2a1d00;padding:6px 12px;border-radius:20px;font-weight:600;font-size:13px;display:none;text-align:center;max-width:90%}
+.side{display:flex;flex-direction:column;gap:12px}
+.side.left{grid-area:city}.side.right{grid-area:build}.mapbox{grid-area:map}
+#cityPanel .kv{grid-template-columns:1fr;gap:0}#cityPanel .kv dt{margin-top:6px;font-size:12px}#cityPanel .kv dd{text-align:left;font-size:15px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.card h2{font-size:16px;margin-bottom:10px}
+.meter{margin:7px 0}
+.meter .l{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}
+.meter .l b{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:7px;background:#1a2a44;border-radius:4px;position:relative;margin-top:3px}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--p);transition:width .4s}
+.bar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--warn)}
+.ok{color:var(--n)}.no{color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13px;margin:0}
+.kv dt{color:var(--mute)}.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.own{font-size:13px;margin-top:8px;padding:8px;background:#0b1526;border-radius:8px}
+.own div{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:3px 0;flex-wrap:wrap}
+.own button{min-height:30px;padding:3px 8px;font-size:12px}
+.bgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.bgrid button{text-align:left;font-size:14px;line-height:1.25}
+.lobl{font-size:12px;color:var(--mute);margin-top:8px}
+.lob{margin-top:4px!important}.lob button{flex:1 1 0}
+.own{max-height:min(150px,22vh);overflow:auto}.own div{padding:1px 0!important;font-size:12px}.log em,.tl em{flex:none}
+.btabs{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}.btabs button{min-height:28px;padding:3px 7px;font-size:12px;flex:1 1 auto}.btabs button.on{background:var(--p);color:#04201c;border-color:var(--p)}
+.sph{font-size:12.5px;color:var(--warn);margin:10px 0 0;text-transform:none}
+#buildPanel .bgrid button{padding:6px 8px;font-size:13px;min-height:0}
+#buildPanel .bgrid .small{font-size:12px}
+#buildPanel h2{margin-bottom:6px}
+#cityPanel .kv dt{margin-top:3px}#cityPanel .kv dd{font-size:14px}
+#company h2{margin-bottom:6px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.small{font-size:13px;color:var(--mute)}
+.bottom{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:12px;padding:0 max(2vw,12px) 16px}
+.tdr ul{list-style:none;margin:0;padding:0}.tdr li{font-size:13px;padding:4px 0;border-bottom:1px solid #16243a}.tdr .rq{color:var(--mute);font-size:12px}.tdr button{min-height:26px;padding:2px 8px;font-size:12px;margin:2px 4px 0 0}.tdr .ct{color:var(--n)}
+.tl li,.log li{font-size:13px;padding:4px 0;border-bottom:1px solid #16243a;display:flex;gap:10px}
+.tl ul,.log ul{list-style:none;margin:0;padding:0}
+.tl em{font-style:normal;color:var(--warn);white-space:nowrap;font-variant-numeric:tabular-nums}
+.log em{font-style:normal;color:var(--mute);white-space:nowrap}
+.modal{position:fixed;inset:0;background:#030812d9;display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal.show{display:flex}
+.box.wide{max-width:1040px}
+@media(min-width:961px) and (max-width:1600px){.top .hl{display:none}}
+.tree{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
+.tcol h3{margin:4px 0 6px}
+.tnode{display:flex;flex-direction:column;gap:3px;border:1px solid #2a3f62;border-radius:10px;padding:8px;margin-bottom:8px;font-size:13px}
+.tnode.done{border-color:#3ddc97;background:#3ddc9712}
+.tnode button{margin-top:4px}
+.ops h3{margin:12px 0 4px}.ops .row{flex-wrap:wrap;gap:6px}
+.staff{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}.staff .tnode{margin-bottom:0}.staff .row{flex-wrap:wrap;gap:4px}
+@media(max-width:760px){.staff{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.tree{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--panel);border:1px solid #2a3f62;border-radius:14px;max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:22px}
+.box h2{font-size:26px;margin-bottom:6px}
+.box h3{font-size:14px;color:var(--warn);margin:14px 0 4px}
+.box p{margin:6px 0}
+.box a{color:var(--p)}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;background:#1d3354;color:#bcd0ee;margin-bottom:8px}
+.tag.fic{background:#3a2a52;color:#e1ccff}
+label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
+#map .flow{animation:mv 1.4s linear infinite}
+@keyframes mv{to{stroke-dashoffset:var(--do)}}
+@media(prefers-reduced-motion:reduce){#map .flow{animation:none}}
+.city{cursor:pointer}
+.tour{position:fixed;z-index:30;left:50%;bottom:16px;transform:translateX(-50%);width:min(580px,calc(100% - 24px));max-height:60vh;overflow:auto;background:#13223a;border:2px solid var(--warn);border-radius:14px;padding:16px 18px;box-shadow:0 10px 40px #000a;display:none}
+.tour.show{display:block}
+.tour h3{font-size:18px;margin-bottom:6px;color:var(--warn)}
+.tour p,.tour li{margin:4px 0;font-size:15px}.tour ul{margin:4px 0;padding-left:20px}
+.tour .row{justify-content:space-between;align-items:center}
+#mapbox,#kpi,#company,#tlcard,#cityPanel,#buildPanel{scroll-margin-top:130px}
+.spot{outline:3px solid var(--warn)!important;outline-offset:3px;border-radius:12px;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{outline-color:#ffc94d55}}
+@media(prefers-reduced-motion:reduce){.spot{animation:none}}
+.kpi{margin:10px max(2vw,12px) 0;padding:8px 14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:2px 12px}
+.kpis .meter{margin:3px 0}
+.kpis .meter .l{font-size:12.5px}
+.kpis .meter .l span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.goal{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:4px;font-size:12.5px}
+.goal .riv{margin-left:auto;color:var(--mute)}
+@media(min-width:961px) and (min-height:620px){
+ html,body{height:100%}
+ body{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+ .top{position:static;flex:none;padding:6px 14px;gap:6px 16px}
+ .top button{min-height:34px;padding:4px 10px}
+ .top{flex-wrap:nowrap;gap:6px 12px}
+ .top h1{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+ .res{flex-wrap:nowrap;gap:4px 12px}
+ .res span{font-size:12px}
+ .res>div{white-space:nowrap}
+ .speed{flex-wrap:nowrap;gap:3px}
+ .speed button{padding:4px 8px}
+ .speed #sp0{white-space:nowrap}
+ .dlab{display:none}
+ #help,#restart{white-space:nowrap}
+ .kpi{flex:none;margin:8px 12px 0}
+ .main{flex:1 1 auto;min-height:0;padding:8px 12px;grid-template-rows:minmax(0,1fr)}
+ .mapbox{align-self:stretch;height:100%}
+ #map{height:100%}
+ .side{min-height:0;overflow:auto;padding-right:2px}
+ .bottom{flex:none;height:clamp(110px,17vh,170px);padding:0 12px 8px}
+ .bottom .card{overflow:auto;padding:8px 12px}
+ .bottom h2{font-size:14px;margin-bottom:4px}
+ .tour{bottom:auto;top:200px;left:50%;transform:translateX(-50%);width:min(460px,calc(100% - 24px))}
+ #company label{margin:2px 0 4px}
+ #company h2{margin-bottom:4px}
+ #company .row{margin-top:6px}
+ #company .row button{min-height:32px;padding:3px 8px;font-size:13px}
+ #company select{min-height:32px;padding:3px 8px;font-size:13px}
+ #company .row{gap:4px}
+ #company .row button{flex:1 1 auto;white-space:nowrap;padding:3px 6px;font-size:12px}
+}
+.note{font-size:12px;color:var(--mute);padding:0 max(2vw,12px) 20px;margin:0}
+@media(max-width:960px){.main{grid-template-columns:minmax(0,1fr);grid-template-areas:"map" "city" "build"}.bottom{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.top h1{font-size:15px;width:100%}#map{height:56vh}.legend{position:static;background:none}#mapbox,#kpi,#company,#tlcard,#cityPanel,#buildPanel{scroll-margin-top:200px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Geopolitics of Data & Internet</h1>
+  <div class="res">
+    <div title="Ημερομηνία · μήνας από τους 300"><span class="dlab">Ημερομηνία</span><b id="date">–</b></div>
+    <div><span>Ταμείο</span><b id="cash">–</b></div>
+    <div title="Καθαρό αποτέλεσμα ανά μήνα"><span>Ανά μήνα</span><b id="net">–</b></div>
+    <div><span>Επιρροή</span><b id="inf">–</b></div>
+  </div>
+  <button id="rsbtn" title="Έρευνα: δέντρο τεχνολογιών και πατέντες">🔬 <span class="hl">Έρευνα</span></button><button id="stbtn" title="Προσωπικό: ομάδες, υποτροφίες και σταρ">👥 <span class="hl">Προσωπικό</span></button><button id="opbtn" title="Επιχειρήσεις: κυβερνοεπιχειρήσεις, επενδύσεις, κυρώσεις, βραβεία">🎯 <span class="hl">Επιχειρήσεις</span></button><button id="help" title="Οδηγίες">? <span class="hl">Οδηγίες</span></button><button id="restart" title="Ξεκινήστε νέο παιχνίδι χωρίς να φύγετε από τη σελίδα">↺ Νέο παιχνίδι</button>
+  <div class="speed" id="speedbox" role="group" aria-label="Ταχύτητα">
+    <button id="sp0" title="Παύση (space)">❚❚ Παύση</button><button id="sp1">1×</button><button id="sp2">2×</button><button id="sp4">4×</button><button id="sp8">8×</button>
+  </div>
+</header>
+
+<section class="card kpi" id="kpi" aria-live="polite"><div class="kpis" id="meters"></div><div class="goal" id="goal"></div></section>
+
+<div class="main">
+  <aside class="side left"><section class="card" id="cityPanel"></section>
+  <section class="card" id="company">
+      <h2>Εταιρεία</h2>
+      <label for="price">Τιμολόγηση</label>
+      <select id="price"><option value="low">Χαμηλή: περισσότεροι πελάτες</option><option value="norm" selected>Κανονική</option><option value="prem">Premium: μεγαλύτερο κέρδος</option></select>
+      <div class="lobl">Lobbying (8 επιρροή):</div><div class="row lob"><button data-lob="EU">ΕΕ</button><button data-lob="US">ΗΠΑ</button><button data-lob="CN">Κίνα</button></div>
+      <div class="row">
+        <button id="loan" title="Δάνειο 100 εκ. €">Δάνειο +100</button>
+        <button id="repay" title="Αποπληρωμή 100 εκ. €">Αποπληρωμή</button>
+      </div>
+      <p class="small" id="loanInfo"></p>
+      <p class="small" id="saveInfo"></p>
+  </section>
+  </aside>
+  <div class="mapbox" id="mapbox">
+    <svg id="map" viewBox="0 0 2000 900" role="img" aria-label="Παγκόσμιος χάρτης με πόλεις, data centers και καλώδια"></svg>
+    <div class="views" id="views"></div>
+    <div class="zoom"><button id="zin" aria-label="Μεγέθυνση">+</button><button id="zout" aria-label="Σμίκρυνση">−</button><button id="zall" aria-label="Όλος ο κόσμος" title="Όλος ο κόσμος">⌂</button></div>
+    <div class="hint" id="hint"></div>
+    <div class="legend"><span><i style="background:var(--p)"></i>Εσείς</span><span><i style="background:var(--h)"></i>Helion Cloud</span><span><i style="background:var(--n)"></i>Nordvik Data</span><span><i style="background:var(--k)"></i>Kestrel Silicon</span><span><i style="background:var(--m)"></i>Meridian</span></div>
+  </div>
+  <aside class="side right"><section class="card" id="buildPanel"></section></aside>
+</div>
+
+<div class="bottom">
+  <section class="card tl" id="tlcard"><h2>Επερχόμενες πολιτικές</h2><ul id="tl"></ul></section>
+  <section class="card tdr" id="tdcard"><h2>Διαγωνισμοί και συμβόλαια</h2><ul id="tdl"></ul></section>
+  <section class="card log"><h2>Ειδήσεις</h2><ul id="log"></ul></section>
+</div>
+
+
+<div class="tour" id="tour" role="dialog" aria-live="polite"></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box" id="mbox"></div></div>
+
+<script src="mapdata.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const C=CITYDATA.map(a=>({id:a[0],name:a[1],cc:a[2],reg:a[3],grp:a[4],coast:!!a[5],en:a[6],gr:a[7],dem:a[8],permit:a[9],grid:a[10],lon:a[11],lat:a[12]}));
+const IDX={};C.forEach((c,i)=>IDX[c.id]=i);
+const cityOf=id=>C[IDX[id]],nm=id=>cityOf(id).name;
+function km(a,b){const A=cityOf(a),B=cityOf(b),r=Math.PI/180,dl=(B.lat-A.lat)*r,dg=(B.lon-A.lon)*r;const h=Math.sin(dl/2)**2+Math.cos(A.lat*r)*Math.cos(B.lat*r)*Math.sin(dg/2)**2;return Math.round(12742*Math.asin(Math.sqrt(h)))}
+const REG={EU:'ΕΕ',US:'ΗΠΑ',CN:'Κίνα'};
+const SIZE={edge:{n:'Edge Data Center',cap:10,cost:25,build:4,opex:.5,rate:1},reg:{n:'Regional Data Center',cap:30,cost:70,build:7,opex:1.3,rate:1},ai:{n:'AI Campus',cap:80,cost:160,build:10,opex:3.2,rate:1.5},hyp:{n:'Hyperscale Campus',cap:170,cost:300,build:14,opex:6.2,rate:1.6,reg:'US',d:'Πολύ μεγάλο data center (χωρητικότητα 170), μόνο για εταιρείες με έδρα τις ΗΠΑ.'},
+ uw:{n:'Underwater Data Center',cap:20,cost:60,build:8,opex:.4,rate:1,sites:['rek','osl','sto','hel','cph','lon','dub','sea','sha','szx','hkg','tyo','syd','cha'],d:'Κάψουλα στον βυθό της θάλασσας (χωρητικότητα 20). Η θάλασσα ψύχει δωρεάν, άρα πολύ χαμηλό λειτουργικό κόστος, και η αδειοδότηση είναι μισή.'}};
+SIZE.edge.d='Μικρό κέντρο κοντά στους χρήστες (χωρητικότητα 10).';SIZE.reg.d='Μεσαίο κέντρο (χωρητικότητα 30).';SIZE.ai.d='Μεγάλο κέντρο για AI με υψηλότερα έσοδα ανά μονάδα (χωρητικότητα 80).';
+const PW={hydro:{n:'Hydro Power Plant',res:'Ποτάμια και φράγματα',cost:70,build:18,e:.6,sites:['osl','sto','zrh','vie','buc','sea','tor','mtl','sao','bog','scl','ctu','gyu'],d:'Ενέργεια από ποτάμια και φράγματα: τα κέντρα σας στην πόλη γίνονται 100% πράσινα, με 40% φθηνότερη ενέργεια. Σε ξηρασία χάνεται η έκπτωση.'},
+ geo:{n:'Geothermal Plant',res:'Γεωθερμία',cost:60,build:14,e:.65,sites:['rek','mil','ist','mex','lax','nbo','jkt','mnl','tyo'],d:'Θερμότητα από το υπέδαφος, σταθερή όλο το 24ωρο: 100% πράσινα κέντρα στην πόλη, με 35% φθηνότερη ενέργεια.'},
+ wind:{n:'Offshore Wind Farm',res:'Ισχυροί θαλάσσιοι άνεμοι',cost:50,build:12,e:.85,sites:['ams','cph','lon','dub','hel','sto','osl','lis','nyc','tpe','sel','szx'],d:'Ανεμογεννήτριες στη θάλασσα: 100% πράσινα κέντρα στην πόλη, με 15% φθηνότερη ενέργεια.'},
+ smr:{n:'SMR Nuclear Reactor',res:'',cost:150,build:30,e:.6,from:60,d:'Μικρός αρθρωτός πυρηνικός αντιδραστήρας (SMR). Διαθέσιμος από το 2032 σε κάθε πόλη: 100% καθαρή ενέργεια, 40% φθηνότερη.'}};
+const CB={heat:{n:'Heat Reuse Network',cont:['Ευρώπη'],cost:30,build:8,rev:.6,rep:{EU:3},d:'Η θερμότητα των data centers σας ζεσταίνει τα σπίτια της πόλης (τηλεθέρμανση): +0,6 εκ. €/μήνα και +3 φήμη ΕΕ.'},
+ gas:{n:'Natural Gas Power Plant',cont:['Β. Αμερική'],cost:45,build:10,e:.7,dirty:1,d:'Φθηνή ενέργεια (−30%) για τα κέντρα σας στην πόλη, αλλά η καθαρή ενέργειά τους πέφτει στο 20% το πολύ.'},
+ desert:{n:'Desert Solar Mega Park',cont:['Μέση Ανατολή','Αφρική'],cost:55,build:12,e:.6,green:1,d:'Τεράστιο ηλιακό πάρκο στην έρημο: 100% πράσινα κέντρα στην πόλη, με 40% φθηνότερη ενέργεια.'},
+ smart:{n:'Smart City Edge Grid',cont:['Ασία'],cost:40,build:9,att:1.25,d:'Δίκτυο αισθητήρων και edge κόμβων: οι πελάτες της πόλης προτιμούν την εταιρεία σας κατά 25%.'},
+ acad:{n:'Digital Skills Academy',cont:['Αφρική','Ν. Αμερική'],cost:25,build:12,dem:1.25,att:1.1,d:'Εκπαιδεύει προγραμματιστές: η ζήτηση της πόλης αυξάνεται 25% και οι πελάτες σας προτιμούν κατά 10%.'},
+ sat:{n:'Satellite Ground Station',cont:['Ν. Αμερική','Ωκεανία','Αφρική'],cost:35,build:8,attC:1.15,d:'Σύνδεση με δορυφόρους χαμηλής τροχιάς: οι πελάτες σε όλη την ήπειρο προτιμούν την εταιρεία σας κατά 15%.'}};
+const SEC={soc:{n:'Security Operations Center',cost:45,build:10,def:30,once:1,d:'Κέντρο επιχειρήσεων ασφαλείας 24/7 για όλη την εταιρεία: +30 κυβερνοάμυνα.'},
+ shield:{n:'DDoS Shield',cost:15,build:3,def:4,d:'Φίλτρα κίνησης για τα κέντρα της πόλης: +4 κυβερνοάμυνα (έως +20 συνολικά) και μισή πιθανότητα επιτυχίας για επιθέσεις DDoS σε αυτή την πόλη.'},
+ red:{n:'Cyber Range & Red Team',cost:20,build:6,def:10,once:1,d:'Ασκήσεις προσομοίωσης επιθέσεων για το προσωπικό: +10 κυβερνοάμυνα.'},
+ qse:{n:'Quantum-Safe Encryption',cost:60,build:12,def:20,once:1,from:96,d:'Κρυπτογράφηση ανθεκτική σε κβαντικούς υπολογιστές, διαθέσιμη από το 2035: +20 κυβερνοάμυνα.'}};
+const cbOn=(k,c)=>(S.comps[k].cb||[]).filter(x=>!x.left&&x.c===c);
+const secOp=(k,t)=>(S.comps[k].sec||[]).filter(x=>!x.left&&(!t||x.t===t));
+function defense(k){const c=S.comps[k];if(k!=='p')return Math.min(85,({h:40,n:35,k:45}[k]||40)+S.m/8+stE(k,'def'));
+  let v=10;secOp(k).forEach(x=>{if(x.t!=='shield')v+=SEC[x.t].def});v+=Math.min(20,secOp(k,'shield').length*4);(c.ind||[]).forEach(x=>{if(!x.left)v+=IND[x.t].def||0});if(hasT(k,'qu',1))v+=5;if(hasT(k,'sw',3))v+=10;v+=2*tlv(k,'sw')+4*tlv(k,'hack')+stE(k,'def');if((S.blueUntil||0)>S.m)v+=5;if(S.ally)v+=5;
+  if(S.flags.csa&&c.hq==='EU')v+=10;if(S.flags.qci&&secOp(k,'qse').length)v+=5;(S.contracts||[]).forEach(x=>{if(x.left>0)v+=TEND[x.id]?.def||0});return Math.min(100,v)}
+function attF(c,i){let f=1;const city=C[i];cbOn(c.id,city.id).forEach(x=>{if(CB[x.t].att)f*=CB[x.t].att});(c.cb||[]).forEach(x=>{if(!x.left&&CB[x.t].attC&&CONT[cityOf(x.c).grp]===CONT[city.grp])f*=CB[x.t].attC});
+  if(S.flags.dataAct&&city.reg==='EU'&&c.price==='low')f*=1.15;if(S.flags.glabel&&city.reg==='EU'&&c.green>=80)f*=1.1;if(indOn(c.id,'netq'))f*=1.05;if(hasT(c.id,'ai',4))f*=1.1;if((c.eco||[]).length){const ct=CONT[city.grp];if(ecoOp(c.id,'hub').some(x=>CONT[cityOf(x.c).grp]===ct))f*=1.05;if(ecoOp(c.id,'g5').some(x=>x.c===city.id))f*=1.1;if(ecoOp(c.id,'leo').length&&REMOTE.includes(ct))f*=1.1}return f}
+const pwOn=(k,c)=>(S.comps[k].pw||[]).filter(x=>!x.left&&x.c===c);
+const pwF=(k,c)=>pwOn(k,c).reduce((a,x)=>Math.min(a,x.t==='hydro'&&mod('drought').length?1:PW[x.t].e),1);
+var ICON={print3d:'🖨️',hub:'🏛️',g5:'📶',leo:'🛰️',uw:'🤿',hydro:'💧',geo:'🌋',wind:'🌬️',smr:'⚛️',edge:'📡',reg:'🏢',ai:'🧠',hyp:'🏙️',fac:'🏭',park:'☀️',land:'🔌',sea:'🌊',aif:'🔬',sov:'🛡️',fab:'💠',edw:'⚡',dch:'🧩'};
+const UNI=['ath','ths','par','ber','mil','mad','zrh','cph','sto','lon','ams','vie','war','nyc','chi','lax','sea','tor','mtl','sao','sin','hkg','sha','pek','sel','tpe','tyo','syd','tlv','mum','cpt','nbo','ist'];
+const RS={
+ lab:{n:'Research Lab',cost:40,build:8,pts:2,opex:.3,d:'Εργαστήριο έρευνας: +2 πόντοι έρευνας τον μήνα. Ένα ανά πόλη.'},
+ uni:{n:'University Partnership',cost:15,build:3,pts:1,rep:1,opex:.1,d:'Συνεργασία με πανεπιστήμιο της πόλης: +1 πόντος έρευνας τον μήνα και +1 φήμη στην περιοχή. Μόνο σε πόλεις με γνωστά πανεπιστήμια.'},
+ coe:{n:'Center of Excellence',cost:120,build:18,pts:6,rep:4,opex:1,d:'Κέντρο Αριστείας: +6 πόντοι έρευνας τον μήνα και +4 φήμη στην περιοχή. Ένα ανά ήπειρο, σε πόλη όπου έχετε Research Lab σε λειτουργία.'}};
+const BR={ai:{n:'AI',ic:'🧠'},qu:{n:'Quantum',ic:'⚛️'},sw:{n:'Software',ic:'💻'},hw:{n:'Hardware',ic:'🔩'}};
+const TCOST=[20,40,70,110];
+const TECH={
+ ai:[['Efficient Models','+5% έσοδα από AI και Hyperscale Campus.'],['AI Ops','−5% κόστος λειτουργίας όλων των data centers.'],['AI Models','Πουλάτε δικά σας μοντέλα AI: +1,5 εκ. € τον μήνα για κάθε AI ή Hyperscale Campus σε λειτουργία.'],['Frontier AI','+10% προτίμηση από τους πελάτες σε όλες τις πόλεις.']],
+ qu:[['Quantum Sensors','+5 κυβερνοάμυνα.'],['Quantum-Safe Encryption','Το Quantum-Safe Encryption γίνεται διαθέσιμο αμέσως, πριν από το 2035.'],['Quantum Computing','Το Quantum Computing Lab γίνεται διαθέσιμο αμέσως, πριν από το 2036.'],['Quantum Advantage','+10% έσοδα από AI και Hyperscale Campus.']],
+ sw:[['Automation','−10% χρόνος κατασκευής νέων data centers.'],['Orchestration','+5% χωρητικότητα σε όλα τα data centers.'],['Cyber Defense Suite','+10 κυβερνοάμυνα.'],['Sovereign Platform','+5 φήμη σε ΕΕ, ΗΠΑ και Κίνα.']],
+ hw:[['Advanced Cooling','−5% κόστος λειτουργίας όλων των data centers.'],['GPU Design','Ξεκλειδώνει τη νέα κατασκευή GPU Factory (καρτέλα Βιομηχανία).'],['EUV Lithography','−10% κόστος AI και Hyperscale Campus και ξεκλειδώνει το EUV Lithography Plant.'],['Next-Gen Chips','Παίρνετε κάθε νέα γενιά chips 1 χρόνο νωρίτερα: τα νέα και τα αναβαθμισμένα κέντρα σας χτίζονται με την επόμενη γενιά.']]};
+const RFOC={h:'ai',n:'sw',k:'hw'};
+const tl=(k,b)=>((S.comps[k].tech||{})[b]||0);
+const hasT=(k,b,l)=>tl(k,b)>=l;
+const IND={
+ print3d:{n:'3D Printing Plant',cost:50,build:10,rev:1.5,d:'Τρισδιάστατη εκτύπωση εξαρτημάτων (racks, ψύξη, μεταλλικά μέρη): −5% στο κόστος κάθε νέου data center σας και έσοδα από πωλήσεις.'},
+ drone:{n:'Drone Factory',cost:60,build:12,rev:2.5,def:4,d:'Παράγει drones επιθεώρησης για καλώδια, πάρκα ΑΠΕ και data centers: +4 κυβερνοάμυνα (φυσική ασφάλεια) και έσοδα από πωλήσεις. Ανοίγει διαγωνισμούς πολιτικής προστασίας και άμυνας.'},
+ pack:{n:'Advanced Chip Packaging Plant',cost:110,build:18,rev:3,d:'Συναρμολόγηση και συσκευασία chips (advanced packaging): −5% στο κόστος κάθε νέου data center σας.'},
+ foundry:{n:'Semiconductor Foundry',cost:220,build:30,rev:6,d:'Χυτήριο ημιαγωγών: −10% στο κόστος AI Campus και Hyperscale Campus και ανοσία στην «Έλλειψη AI chips». Μεγάλα έσοδα, αργή κατασκευή.'},
+ fiber:{n:'Fiber Optic Cable Plant',cost:50,build:10,rev:1.5,d:'Εργοστάσιο οπτικών ινών: όλα τα νέα Ground και Sea Cables σας κοστίζουν 20% λιγότερο.'},
+ bess:{n:'Battery Storage Plant',cost:55,build:10,rev:1.5,d:'Μπαταρίες αποθήκευσης ενέργειας: η αναμονή σύνδεσης στο δίκτυο ρεύματος για νέα data centers μειώνεται στο μισό.'},
+ cool:{n:'Liquid Cooling Systems Factory',cost:65,build:12,rev:1.5,d:'Συστήματα υγρής ψύξης: −5% στο κόστος λειτουργίας όλων των data centers σας.'},
+ robot:{n:'Robotics Factory',cost:80,build:14,rev:2,d:'Ρομπότ κατασκευής και συντήρησης: −10% στον χρόνο κατασκευής νέων data centers.'},
+ netq:{n:'Network Equipment Factory',cost:70,build:12,rev:2,d:'Routers και switches: +5% ελκυστικότητα σε όλες τις πόλεις όπου έχετε data center.'},
+ storage:{n:'Data Storage Factory',cost:60,build:12,rev:1.5,d:'Δίσκοι SSD και συστήματα αποθήκευσης: +5% χωρητικότητα σε όλα τα data centers σας.'},
+ gpu:{n:'GPU Factory',cost:90,build:14,rev:3,tech:['hw',2],d:'Κάρτες γραφικών (GPU) για AI: −5% στο κόστος AI και Hyperscale Campus και έσοδα από πωλήσεις. Χρειάζεται την τεχνολογία GPU Design.'},
+ euv:{n:'EUV Lithography Plant',cost:180,build:24,rev:5,tech:['hw',3],d:'Μηχανήματα λιθογραφίας ακραίου υπεριώδους (EUV) για την παραγωγή chips: +5 εκ. € τον μήνα και +3 φήμη στην περιοχή της έδρας. Χρειάζεται την τεχνολογία EUV Lithography.'},
+ quantum:{n:'Quantum Computing Lab',cost:150,build:24,rev:4,def:5,from:132,d:'Εργαστήριο κβαντικών υπολογιστών (από το 2036): +5 κυβερνοάμυνα, +3 φήμη σε ΕΕ, ΗΠΑ και Κίνα όταν ολοκληρωθεί, και έσοδα από έρευνα.'}};
+const indLock=(k,t)=>{const q=IND[t];if(q.tech&&!hasT(k,q.tech[0],q.tech[1]))return 'tech';if(t==='quantum'&&hasT(k,'qu',3))return '';if(q.from&&S.m<q.from)return 'early';return ''};
+const indOn=(k,t)=>(S.comps[k].ind||[]).some(x=>!x.left&&x.t===t);
+Object.assign(ICON,{lab:'🔬',uni:'🏛️',coe:'🌟',gpu:'🎮',euv:'🔆',drone:'🚁',pack:'📦',foundry:'💎',fiber:'🧵',bess:'🔋',cool:'❄️',robot:'🤖',netq:'📶',storage:'💾',quantum:'🧪'});
+Object.assign(ICON,{heat:'♨️',gas:'🔥',desert:'🏜️',smart:'🏙',acad:'🎓',sat:'🛰️',soc:'🛡',shield:'🧱',red:'🎯',qse:'🔐'});
+const SPEC={aif:{n:'AI Factory (EuroHPC)',reg:'EU',cost:55,build:12,rev:2,opex:.5,rep:6,d:'Κοινό έργο με την ΕΕ: +2 εκ. €/μήνα, +6 φήμη ΕΕ, +0,3 επιρροή/μήνα.'},
+ sov:{n:'Sovereign Cloud',reg:'EU',cost:35,build:8,rev:1,opex:.2,rep:4,d:'Δεδομένα που μένουν στην ΕΕ: +1 εκ. €/μήνα, +4 φήμη ΕΕ.'},
+ fab:{n:'Chip Fab (CHIPS Act)',reg:'US',cost:140,build:24,rev:3,opex:.8,rep:5,d:'Με κίνητρα CHIPS Act: −10% επιπλέον στο κόστος των data centers σας, +3 εκ. €/μήνα, +5 φήμη ΗΠΑ.'},
+ edw:{n:'East Data West Computing Hub',reg:'CN',cost:50,build:10,rev:.5,opex:.2,rep:3,d:'Εθνικός υπολογιστικός κόμβος: 30% φθηνότερη ενέργεια για τα κέντρα σας στην πόλη, +3 φήμη Κίνα.'},
+ dch:{n:'Domestic AI Chip Program',reg:'CN',cost:120,build:20,rev:2,opex:.5,rep:5,d:'Παρακάμπτει τους ελέγχους εξαγωγών: χωρίς +40% κόστος και +6 μήνες στα AI Campus σας, +2 εκ. €/μήνα, +5 φήμη Κίνα.'}};
+const spOp=(k,t)=>(S.comps[k].sp||[]).filter(x=>!x.left&&(!t||x.t===t));
+const PRICE={low:{a:1.25,r:.75},norm:{a:1,r:1},prem:{a:.8,r:1.3}};
+const ZONES=['ath','cha','mad','lis','sto','hel','buc','mrs','cph','sof'];
+const LICENSE=['sin','kul','bkk','jkt','sao'];
+const EXTRA_LAND=[['alx','tlv'],['tlv','riy'],['ist','tlv']];
+const UNIT=.2,MONTHS=300;
+const SCEN=[
+{id:'world',n:'Η παγκόσμια κούρσα',months:300,desc:'2027-2051. Χτίστε μια παγκόσμια εταιρεία υποδομών απέναντι σε τρεις αντιπάλους. Νικάτε αν γίνετε η πρώτη εταιρεία σε μερίδιο αγοράς σε 2 ηπείρους και κρατήσετε φήμη ≥ 60 στην περιοχή της έδρας σας.',
+ goals(){const L=leadConts(),hr=hqReg(),p=P();return[[`Πρώτη σε μερίδιο σε 2 ηπείρους (τώρα: ${L.join(', ')||'καμία'})`,L.length>=2],[`Φήμη ≥ 60 στην έδρα, ${REG[hr]} (τώρα ${fmt(p.rep[hr])})`,p.rep[hr]>=60]]}},
+{id:'aif',n:'Η Ευρώπη χτίζει AI Factories',months:120,hq:'EU',desc:'2027-2036. Η ΕΕ επενδύει σε AI Factories και AI Gigafactories. Έδρα: ΕΕ. Νικάτε με 2 AI Factories σε λειτουργία, φήμη ΕΕ ≥ 70 και πρώτη θέση σε μερίδιο στην Ευρώπη.',
+ goals(){const L=leadConts(),p=P(),n=spOp('p','aif').length;return[[`2 AI Factories σε λειτουργία (τώρα ${n})`,n>=2],[`Φήμη ΕΕ ≥ 70 (τώρα ${fmt(p.rep.EU)})`,p.rep.EU>=70],['Πρώτη σε μερίδιο στην Ευρώπη',L.includes('Ευρώπη')]]}},
+{id:'med',n:'Η πύλη της Ανατολικής Μεσογείου',months:180,hq:'EU',starts:['ath','cha','ths','lim'],desc:'2027-2041. Ελλάδα και Κύπρος γίνονται κόμβοι καλωδίων ανάμεσα σε Ευρώπη, Μέση Ανατολή και Ασία. Έδρα: ΕΕ. Νικάτε με 3 δικά σας Sea Cables, έλεγχο ροής ≥ 12% και πρώτη θέση σε μερίδιο στη Μέση Ανατολή.',
+ goals(){const L=leadConts(),n=S.edges.filter(e=>e.own==='p'&&!e.land&&!e.left).length;return[[`3 Sea Cables σε λειτουργία (τώρα ${n})`,n>=3],[`Έλεγχος ροής ≥ 12% (τώρα ${fmt(S.flow)}%)`,S.flow>=12],['Πρώτη σε μερίδιο στη Μέση Ανατολή',L.includes('Μέση Ανατολή')]]}},
+{id:'green',n:'Πράσινο cloud',months:240,desc:'2027-2046. Πελάτες και κυβερνήσεις ζητούν καθαρή ενέργεια. Αξιοποιήστε ποτάμια, γεωθερμία, θαλάσσιο άνεμο και υποβρύχια data centers. Νικάτε με καθαρή ενέργεια ≥ 85%, κάλυψη ≥ 12% και πρώτη θέση σε μερίδιο σε 1 ήπειρο.',
+ goals(){const L=leadConts(),p=P();return[[`Καθαρή ενέργεια ≥ 85% (τώρα ${fmt(p.green)}%)`,p.green>=85],[`Κάλυψη ≥ 12% (τώρα ${fmt(p.cov)}%)`,p.cov>=12],[`Πρώτη σε μερίδιο σε 1 ήπειρο (τώρα: ${L.join(', ')||'καμία'})`,L.length>=1]]}},
+{id:'cyber',n:'Κυβερνοκαταιγίδα',months:120,cyber:3,desc:'2027-2036. Οι κυβερνοεπιθέσεις πολλαπλασιάζονται. Χτίστε άμυνα, κερδίστε τη συνεργασία οργανισμών όπως η EUROPOL και το ΝΑΤΟ. Νικάτε με κυβερνοάμυνα ≥ 75, 2 κερδισμένα συμβόλαια σε διαγωνισμούς και φήμη ≥ 60 στην έδρα.',
+ goals(){const p=P(),hr=hqReg(),d=defense('p');return[[`Κυβερνοάμυνα ≥ 75 (τώρα ${d})`,d>=75],[`2 κερδισμένα συμβόλαια (τώρα ${S.won||0})`,(S.won||0)>=2],[`Φήμη ≥ 60 στην έδρα (τώρα ${fmt(p.rep[hr])})`,p.rep[hr]>=60]]}},
+{id:'afr',n:'Ψηφιακή Αφρική',months:180,starts:['lag','nbo','jnb','cpt','cas','alx','mba','tun'],desc:'2027-2041. Η Αφρική έχει τη γρηγορότερα αυξανόμενη ζήτηση. Ξεκινάτε με data center σε αφρικανική πόλη. Νικάτε με πρώτη θέση σε μερίδιο στην Αφρική, data centers σε 5 αφρικανικές πόλεις και φήμη ≥ 50 στην έδρα.',
+ goals(){const L=leadConts(),p=P(),hr=hqReg(),n=new Set(opDC('p').filter(d=>CONT[cityOf(d.c).grp]==='Αφρική').map(d=>d.c)).size;return[['Πρώτη σε μερίδιο στην Αφρική',L.includes('Αφρική')],[`Data centers σε 5 αφρικανικές πόλεις (τώρα ${n})`,n>=5],[`Φήμη ≥ 50 στην έδρα (τώρα ${fmt(p.rep[hr])})`,p.rep[hr]>=50]]}},
+{id:'race',n:'Global AI Race',months:240,desc:'2027-2046. Οι εταιρείες τρέχουν να κατακτήσουν τις τεχνολογίες AI, Quantum, Software και Hardware. Χτίστε κτίρια έρευνας και ανοίξτε το δέντρο τεχνολογιών (κουμπί «🔬 Έρευνα»). Οι αντίπαλοι ερευνούν γρηγορότερα. Νικάτε με πρώτη θέση στον δείκτη Research, 4 πατέντες και φήμη ≥ 55 στην έδρα.',
+ goals(){const p=P(),hr=hqReg(),rk=rsRank();return[[`Πρώτη στον δείκτη Research (τώρα ${rk}η)`,rk===1],[`4 πατέντες (τώρα ${p.pat||0})`,(p.pat||0)>=4],[`Φήμη ≥ 55 στην έδρα (τώρα ${fmt(p.rep[hr])})`,p.rep[hr]>=55]]}}];
+const hasDC=L=>opDC('p').some(d=>L.includes(d.c));
+const ctOf=id=>CONT[cityOf(id).grp];
+const ownCable=(A,B,sea)=>S.edges.some(e=>e.own==='p'&&!e.left&&(!sea||!e.land)&&((A(e.a)&&B(e.b))||(A(e.b)&&B(e.a))));
+const euCities=()=>new Set(opDC('p').filter(d=>cityOf(d.c).reg==='EU').map(d=>d.c)).size;
+const nOf=t=>opDC('p').filter(d=>d.t===t).length;
+const nSea=()=>S.edges.filter(e=>e.own==='p'&&!e.land&&!e.left).length;
+const hasB=(L,t)=>(P()[L]||[]).some(x=>!x.left&&x.t===t);
+const TEND={
+ airport:{org:'SkyPort Group',t:'Cloud και edge για 12 ευρωπαϊκά αεροδρόμια',reg:'EU',cost:3,rev:3,months:48,rep:{EU:2},
+  req:[['Data centers σε 3 πόλεις της ΕΕ',()=>new Set(opDC('p').filter(d=>cityOf(d.c).reg==='EU').map(d=>d.c)).size>=3],['Κυβερνοάμυνα ≥ 40',()=>defense('p')>=40]]},
+ airport2:{org:'Pacific Gateway Airports',t:'Ψηφιακά συστήματα επιβατών για αεροδρόμια της Ασίας',reg:null,cost:3,rev:3,months:48,rep:{CN:1,US:1},
+  req:[['Data center στην Ασία',()=>opDC('p').some(d=>CONT[cityOf(d.c).grp]==='Ασία')],['5G Antenna Grid σε οποιαδήποτε πόλη',()=>ecoOp('p','g5').length>0]]},
+ retail:{org:'Northwind Retail',t:'Cloud για ηλεκτρονικό εμπόριο σε 20 χώρες',reg:null,cost:3,rev:3.5,months:48,rep:{EU:1,US:1},
+  req:[['Τουλάχιστον 4 data centers',()=>opDC('p').length>=4],['Regional Hub σε οποιαδήποτε ήπειρο',()=>ecoOp('p','hub').length>0]]},
+ bank:{org:'Atlas Bank',t:'Ασφαλές cloud για τραπεζικές συναλλαγές',reg:null,cost:4,rev:4,months:60,rep:{EU:2,US:1},
+  req:[['Κυβερνοάμυνα ≥ 55',()=>defense('p')>=55],['Τουλάχιστον 2 ομάδες White hackers',()=>tms('p','hack').length>=2]]},
+ leoesa:{org:'ESA (Ευρωπαϊκός Οργανισμός Διαστήματος)',t:'Επίγεια υποδομή για ευρωπαϊκό δορυφορικό αστερισμό (φανταστικό συμβόλαιο)',reg:'EU',cost:4,rev:4,months:60,rep:{EU:3},el:()=>S.hq!=='CN',
+  req:[['Satellite Constellation σε λειτουργία',()=>ecoOp('p','leo').length>0],['Φήμη ΕΕ ≥ 50',()=>P().rep.EU>=50]]},
+ europol:{org:'EUROPOL',t:'Ασφαλές cloud ανάλυσης δεδομένων',reg:'EU',cost:4,rev:4,months:60,rep:{EU:4},def:10,perk:'Σύνδεση με το σύστημα ανταλλαγής πληροφοριών για απειλές: +10 κυβερνοάμυνα όσο ισχύει το συμβόλαιο.',
+  req:[['Data center σε Άμστερνταμ, Βρυξέλλες, Φρανκφούρτη ή Παρίσι',()=>hasDC(['ams','bru','fra','par'])],['Κυβερνοάμυνα ≥ 50',()=>defense('p')>=50],['Φήμη ΕΕ ≥ 55',()=>P().rep.EU>=55]]},
+ interpol:{org:'INTERPOL',t:'Παγκόσμιο δίκτυο ανταλλαγής πληροφοριών',reg:null,cost:4,rev:3.5,months:48,rep:{EU:2,US:2,CN:2},def:5,perk:'+5 κυβερνοάμυνα όσο ισχύει το συμβόλαιο.',
+  req:[['Data centers σε 3 ηπείρους',()=>continents('p').size>=3],['Κυβερνοάμυνα ≥ 45',()=>defense('p')>=45]]},
+ un:{org:'ΟΗΕ (UN)',t:'Ψηφιακή υποδομή ανθρωπιστικής βοήθειας',reg:null,cost:3,rev:2.5,months:60,rep:{EU:3,US:3,CN:3},
+  req:[['Data center στην Αφρική',()=>opDC('p').some(d=>ctOf(d.c)==='Αφρική')],['Καθαρή ενέργεια ≥ 50%',()=>P().green>=50]]},
+ nato1:{org:'ΝΑΤΟ (NATO)',t:'Θωρακισμένο Sea Cable Βορείου Ατλαντικού',reg:'US',cost:6,rev:6,months:72,rep:{EU:3,US:3},def:5,el:()=>S.hq!=='CN',perk:'+5 κυβερνοάμυνα όσο ισχύει το συμβόλαιο.',
+  req:[['Δικό σας Sea Cable Ευρώπης–Β. Αμερικής',()=>ownCable(x=>ctOf(x)==='Ευρώπη',x=>ctOf(x)==='Β. Αμερική',1)],['Κυβερνοάμυνα ≥ 60',()=>defense('p')>=60]]},
+ nato2:{org:'ΝΑΤΟ (NATO)',t:'Edge κόμβοι στην ανατολική πτέρυγα',reg:'EU',cost:4,rev:3,months:60,rep:{EU:3},el:()=>S.hq!=='CN',
+  req:[['Data center σε Βαρσοβία, Βουκουρέστι, Ελσίνκι, Σόφια ή Βουδαπέστη',()=>hasDC(['war','buc','hel','sof','bud'])],['Κυβερνοάμυνα ≥ 50',()=>defense('p')>=50]]},
+ ec:{org:'Ευρωπαϊκή Επιτροπή',t:'Sovereign cloud για δημόσιες υπηρεσίες',reg:'EU',cost:5,rev:4.5,months:60,rep:{EU:5},el:()=>S.hq==='EU',
+  req:[['Data centers σε 3 πόλεις της ΕΕ',()=>euCities()>=3],['Φήμη ΕΕ ≥ 65',()=>P().rep.EU>=65]]},
+ esa:{org:'ESA (Ευρωπαϊκός Οργανισμός Διαστήματος)',t:'Επεξεργασία δορυφορικών δεδομένων Copernicus',reg:'EU',cost:4,rev:3,months:48,rep:{EU:3},el:()=>S.hq!=='CN',
+  req:[['AI Campus σε πόλη της ΕΕ',()=>opDC('p').some(d=>d.t==='ai'&&cityOf(d.c).reg==='EU')],['Καθαρή ενέργεια ≥ 60%',()=>P().green>=60]]},
+ wb:{org:'Παγκόσμια Τράπεζα',t:'Συνδεσιμότητα Ανατολικής και Δυτικής Αφρικής',reg:'US',cost:4,rev:3,months:60,rep:{EU:2,US:2},
+  req:[['Δικό σας καλώδιο προς αφρικανική πόλη',()=>ownCable(x=>ctOf(x)==='Αφρική',x=>true,0)],['Data center στην Αφρική',()=>opDC('p').some(d=>ctOf(d.c)==='Αφρική')]]},
+ medlink:{org:'Κοινοπραξία MedLink (φανταστική)',t:'Sea Cable Ευρώπης–Μέσης Ανατολής',reg:'EU',cost:4,rev:3.5,months:60,rep:{EU:2},
+  req:[['Δικό σας Sea Cable από πόλη της ΕΕ προς Μέση Ανατολή ή Αφρική',()=>ownCable(x=>cityOf(x).reg==='EU',x=>['Μέση Ανατολή','Αφρική'].includes(ctOf(x)),1)]]},
+ orion:{org:'Orion Health',t:'Cloud για 300 ευρωπαϊκά νοσοκομεία',reg:'EU',cost:3,rev:3.5,months:48,rep:{EU:2},
+  req:[['Data centers σε 4 πόλεις της ΕΕ',()=>euCities()>=4],['Κυβερνοάμυνα ≥ 60',()=>defense('p')>=60]]},
+ aster:{org:'AsterBank (φανταστική τράπεζα)',t:'Δίκτυο χαμηλής καθυστέρησης για συναλλαγές',reg:'US',cost:4,rev:4,months:48,rep:{EU:2,US:2},
+  req:[['Data center στο Λονδίνο ή τη Φρανκφούρτη',()=>hasDC(['lon','fra'])],['Data center στη Νέα Υόρκη ή στο Άσμπερν',()=>hasDC(['nyc','ash'])]]},
+ asean:{org:'ASEAN',t:'Περιφερειακό cloud Νοτιοανατολικής Ασίας',reg:null,cost:4,rev:3.5,months:60,rep:{CN:2,US:1},
+  req:[['Data center σε Σιγκαπούρη, Κουάλα Λουμπούρ, Μπανγκόκ, Τζακάρτα ή Μανίλα',()=>hasDC(['sin','kul','bkk','jkt','mnl'])],['Κυβερνοάμυνα ≥ 40',()=>defense('p')>=40]]}};
+Object.assign(TEND,{
+ itu:{org:'ITU (Διεθνής Ένωση Τηλεπικοινωνιών, ΟΗΕ)',t:'Συνδεσιμότητα αγροτικών περιοχών',reg:null,cost:3,rev:2.5,months:48,rep:{EU:2,US:2,CN:2},
+  req:[['Data center στην Αφρική ή τη Νότια Αμερική',()=>opDC('p').some(d=>['Αφρική','Ν. Αμερική'].includes(ctOf(d.c)))],['Δικό σας καλώδιο (Ground ή Sea) σε λειτουργία',()=>S.edges.some(e=>e.own==='p'&&!e.left)]]},
+ who:{org:'ΠΟΥ (WHO)',t:'Cloud για επιδημιολογική επιτήρηση',reg:null,cost:3,rev:3,months:48,rep:{EU:2,US:2,CN:2},
+  req:[['Data centers σε 2 ηπείρους',()=>continents('p').size>=2],['Πράσινη ενέργεια ≥ 50%',()=>P().green>=50],['Κυβερνοάμυνα ≥ 40',()=>defense('p')>=40]]},
+ frontex:{org:'FRONTEX',t:'Ασφαλής αποθήκευση δεδομένων επιτήρησης συνόρων',reg:'EU',cost:4,rev:3.5,months:60,rep:{EU:3},el:()=>S.hq==='EU',
+  req:[['Data center σε Βαρσοβία, Αθήνα, Χανιά ή Μαδρίτη',()=>hasDC(['war','ath','cha','mad'])],['Κυβερνοάμυνα ≥ 55',()=>defense('p')>=55]]},
+ enisa:{org:'ENISA',t:'Ευρωπαϊκό κέντρο ασκήσεων κυβερνοασφάλειας',reg:'EU',cost:3,rev:2.5,months:48,rep:{EU:4},def:5,perk:'+5 κυβερνοάμυνα όσο ισχύει το συμβόλαιο.',el:()=>S.hq!=='CN',
+  req:[['Cyber Range & Red Team σε λειτουργία',()=>hasB('sec','red')],['Data center σε πόλη της ΕΕ',()=>euCities()>=1]]},
+ eib:{org:'Ευρωπαϊκή Τράπεζα Επενδύσεων',t:'Χρηματοδότηση πράσινων data centers',reg:'EU',cost:2,rev:3,months:60,rep:{EU:3},
+  req:[['Πράσινη ενέργεια ≥ 70%',()=>P().green>=70],['Hydro, Geothermal, Offshore Wind ή Desert Solar σε λειτουργία',()=>(P().pw||[]).some(x=>!x.left&&x.t!=='smr')||hasB('cb','desert')]]},
+ au:{org:'Αφρικανική Ένωση',t:'Ψηφιακή ταυτότητα πολιτών',reg:null,cost:3,rev:3,months:60,rep:{EU:2,US:2,CN:2},
+  req:[['Data centers σε 2 αφρικανικές πόλεις',()=>new Set(opDC('p').filter(d=>ctOf(d.c)==='Αφρική').map(d=>d.c)).size>=2],['Κυβερνοάμυνα ≥ 45',()=>defense('p')>=45]]},
+ mercosur:{org:'Mercosur',t:'Πλατφόρμα ψηφιακού εμπορίου Νότιας Αμερικής',reg:null,cost:3,rev:3,months:48,rep:{US:2},
+  req:[['Data center σε Σάο Πάολο, Σαντιάγο, Μπογκοτά ή Φορταλέζα',()=>hasDC(['sao','scl','bog','for'])]]},
+ gulf:{org:'Ταμείο Ψηφιακής Ανάπτυξης του Κόλπου (φανταστικό)',t:'AI cloud για την περιοχή του Κόλπου',reg:null,cost:5,rev:5,months:60,rep:{US:2},
+  req:[['Data center σε Ντουμπάι ή Ριάντ',()=>hasDC(['dxb','riy'])],['AI Campus σε λειτουργία (οπουδήποτε)',()=>nOf('ai')>=1]]},
+ asiahealth:{org:'EastCare Telemedicine',t:'Τηλεϊατρική για Ιαπωνία και Κορέα',reg:null,cost:3,rev:3,months:48,rep:{CN:1,US:1},
+  req:[['Data center σε Τόκιο ή Σεούλ',()=>hasDC(['tyo','sel'])],['Κυβερνοάμυνα ≥ 50',()=>defense('p')>=50]]},
+ helix:{org:'Helix Motors',t:'Edge δίκτυο για αυτόνομα οχήματα',reg:null,cost:3,rev:3,months:48,rep:{EU:1,US:1},
+  req:[['3 Edge Data Centers σε λειτουργία',()=>nOf('edge')>=3]]},
+ nimbus:{org:'Nimbus Games',t:'Servers για παγκόσμιο online παιχνίδι',reg:null,cost:3,rev:3.5,months:48,rep:{US:1},
+  req:[['Data centers σε 3 ηπείρους',()=>continents('p').size>=3],['Κυβερνοάμυνα ≥ 40 (για επιθέσεις DDoS)',()=>defense('p')>=40]]},
+ polaris:{org:'Polaris Shipping',t:'Δορυφορική και υποθαλάσσια σύνδεση λιμανιών',reg:null,cost:4,rev:3.5,months:60,rep:{EU:1},
+  req:[['2 δικά σας Sea Cables σε λειτουργία',()=>nSea()>=2]]},
+ lumen:{org:'Lumen Pharma',t:'AI για ανακάλυψη φαρμάκων',reg:null,cost:4,rev:4.5,months:48,rep:{EU:2},
+  req:[['AI Campus σε λειτουργία',()=>nOf('ai')>=1],['Κυβερνοάμυνα ≥ 55',()=>defense('p')>=55]]},
+ stream:{org:'StreamWave',t:'Δίκτυο διανομής βίντεο',reg:null,cost:3,rev:3,months:48,rep:{EU:1,US:1},
+  req:[['6 data centers σε λειτουργία',()=>opDC('p').length>=6]]},
+ aurora:{org:'Aurora Orbital',t:'Επίγειοι σταθμοί για δορυφόρους',reg:null,cost:3,rev:3,months:48,rep:{US:1},
+  req:[['Satellite Ground Station σε λειτουργία',()=>hasB('cb','sat')]]},
+ nordheat:{org:'NordHeat',t:'Τηλεθέρμανση με θερμότητα data centers',reg:'EU',cost:2,rev:2.5,months:60,rep:{EU:3},
+  req:[['Heat Reuse Network σε λειτουργία',()=>hasB('cb','heat')]]}});
+Object.assign(TEND,{
+ rescue:{org:'rescEU (Μηχανισμός Πολιτικής Προστασίας ΕΕ)',t:'Στόλος drones για πυρκαγιές και πλημμύρες (φανταστικό συμβόλαιο)',reg:'EU',cost:3,rev:3.5,months:48,rep:{EU:4},el:()=>S.hq!=='CN',
+  req:[['Drone Factory σε λειτουργία',()=>hasB('ind','drone')],['Data center σε πόλη της ΕΕ',()=>euCities()>=1]]},
+ eda:{org:'EDA (Ευρωπαϊκός Οργανισμός Άμυνας)',t:'Ασφαλή drones επιτήρησης υποδομών (φανταστικό συμβόλαιο)',reg:'EU',cost:5,rev:5,months:60,rep:{EU:3},def:5,el:()=>S.hq!=='CN',perk:'+5 κυβερνοάμυνα όσο ισχύει το συμβόλαιο.',
+  req:[['Drone Factory σε λειτουργία',()=>hasB('ind','drone')],['Κυβερνοάμυνα ≥ 60',()=>defense('p')>=60]]},
+ chipco:{org:'Vireo Motors',t:'Chips για αυτόνομα οχήματα',reg:null,cost:4,rev:4.5,months:48,rep:{EU:1,US:1},
+  req:[['Semiconductor Foundry ή Advanced Chip Packaging Plant σε λειτουργία',()=>hasB('ind','foundry')||hasB('ind','pack')]]},
+ qnet:{org:'Ευρωπαϊκή Επιτροπή (EuroQCI)',t:'Κβαντικά ασφαλές δίκτυο επικοινωνιών',reg:'EU',cost:5,rev:4,months:60,rep:{EU:4},def:5,el:()=>S.hq==='EU',perk:'+5 κυβερνοάμυνα όσο ισχύει το συμβόλαιο.',
+  req:[['Quantum Computing Lab σε λειτουργία',()=>hasB('ind','quantum')],['Fiber Optic Cable Plant σε λειτουργία',()=>hasB('ind','fiber')]]}});
+const tReqOK=t=>TEND[t.id].req.every(r=>r[1]());
+const tChance=t=>{const q=TEND[t.id],r=q.reg?P().rep[q.reg]:P().rep[hqReg()];return Math.max(.1,Math.min(.92,.35+.12*t.lob+(r-50)/200+(defense('p')>=60?.05:0)))};
+function openTender(){S.usedAt=S.usedAt||{};const ids=Object.keys(TEND).filter(id=>(S.usedAt[id]==null||S.m-S.usedAt[id]>=72)&&!(S.tenders||[]).some(t=>t.id===id)&&!(S.contracts||[]).some(x=>x.id===id)&&(!TEND[id].el||TEND[id].el()));if(!ids.length)return false;
+  const ok=ids.filter(id=>TEND[id].req.some(r=>r[1]())),pool=ok.length&&Math.random()<.6?ok:ids,id=pool[Math.floor(Math.random()*pool.length)],q=TEND[id];S.usedAt[id]=S.m;S.usedT=[...(S.usedT||[]),id];const t={id,open:S.m,close:S.m+12,bid:0,lob:0};S.tenders=[...(S.tenders||[]),t];
+  log(`Νέος διαγωνισμός: ${q.org}, «${q.t}». Κλείνει σε 12 μήνες.`);
+  fire({title:`Διαγωνισμός: ${q.org}`,tag:'Διαγωνισμός · φανταστικό συμβόλαιο',real:'',src:[],game:`«${q.t}». Συμβόλαιο ${fmt(q.rev)} εκ. € τον μήνα για ${q.months/12} χρόνια, και φήμη ${Object.entries(q.rep).map(([r,v])=>REG[r]+' +'+v).join(', ')}. ${q.perk||''} Προϋποθέσεις (πρέπει να ισχύουν όταν κλείσει ο διαγωνισμός, σε 12 μήνες): ${q.req.map(r=>(r[1]()?'✓ ':'○ ')+r[0]).join(' · ')}. Με lobbying (6 επιρροή) αυξάνετε την πιθανότητα να κερδίσετε.`,
+   choices:[[`Υποβολή προσφοράς (${q.cost} εκ. €)`,()=>{P().cash-=q.cost;t.bid=1;log(`Υποβάλατε προσφορά στον διαγωνισμό ${q.org}.`)}],['Αργότερα',()=>{}]]});return true}
+function tLobby(t){if(S.inf<6||t.lob>=3)return;S.inf-=6;const q=TEND[t.id];if(Math.random()<.08){t.lob=Math.max(0,t.lob-1);P().bonus[q.reg||hqReg()]-=4;log(`Σκάνδαλο: το lobbying σας για τον διαγωνισμό ${q.org} έγινε πρωτοσέλιδο (φήμη −4).`)}else{t.lob++;log(`Lobbying για τον διαγωνισμό ${q.org}: πιθανότητα ${Math.round(tChance(t)*100)}%.`)}render()}
+function closeTender(t){const q=TEND[t.id];S.tenders=S.tenders.filter(x=>x!==t);const rv=['h','n','k'][Math.floor(Math.random()*3)];
+  let msg,win=false;if(!t.bid)msg=`Δεν υποβάλατε προσφορά. Το συμβόλαιο πήρε η ${S.comps[rv].name}.`;
+  else if(!tReqOK(t))msg=`Η προσφορά σας απορρίφθηκε γιατί δεν πληρούσατε: ${q.req.filter(r=>!r[1]()).map(r=>r[0]).join(', ')}. Το συμβόλαιο πήρε η ${S.comps[rv].name}.`;
+  else if(Math.random()<tChance(t)){win=true;S.contracts=[...(S.contracts||[]),{id:t.id,rev:q.rev,left:q.months}];S.won=(S.won||0)+1;for(const r in q.rep)P().bonus[r]+=q.rep[r];msg=`Κερδίσατε! Συμβόλαιο ${fmt(q.rev)} εκ. € τον μήνα για ${q.months/12} χρόνια. ${q.perk||''}`}
+  else msg=`Πληρούσατε τις προϋποθέσεις, αλλά προτιμήθηκε η ${S.comps[rv].name}. Περισσότερο lobbying και υψηλότερη φήμη βοηθούν.`;
+  if(!win)S.comps[rv].cash+=q.rev*6;log(`Διαγωνισμός ${q.org}: ${win?'τον κερδίσατε':'χάθηκε'}.`);
+  if(t.bid)fire({title:`Αποτέλεσμα διαγωνισμού: ${q.org}`,tag:'Διαγωνισμός · φανταστικό συμβόλαιο',real:'',src:[],game:msg})}
+// ===== κυβερνοεπιθέσεις
+function cyberAttack(){const p=P(),dc=opDC('p');if(!dc.length)return;const d=dc[Math.floor(Math.random()*dc.length)],city=d.c,def=defense('p');
+  const sea=S.edges.filter(e=>e.own==='p'&&!e.land&&!e.left&&!e.cut);const types=['ddos','ransom','supply',...(sea.length?['apt']:[])],ty=types[Math.floor(Math.random()*types.length)];
+  let pr=Math.max(.08,1-def/100);if(ty==='ddos'&&(p.sec||[]).some(x=>!x.left&&x.t==='shield'&&x.c===city))pr/=2;const ok=Math.random()<pr;
+  const ev={tag:'Κυβερνοεπίθεση · φανταστικό γεγονός',real:'',src:[]};const blocked=()=>{p.bonus.EU+=1;return `Η κυβερνοάμυνά σας (${def}/100) την απέκρουσε! Τα μέσα επαινούν την εταιρεία σας (+1 φήμη ΕΕ).`};
+  if(ty==='ddos'){ev.title='Επίθεση DDoS';const loss=Math.round(4+dc.length*.5);ev.game=`Τεράστιος όγκος ψεύτικης κίνησης κατά των data centers σας στην πόλη ${nm(city)}. `+(ok?(p.cash-=loss,['EU','US','CN'].forEach(r=>p.bonus[r]-=2),`Η υπηρεσία έπεσε για ώρες: −${loss} εκ. € και −2 φήμη παντού. Ένα DDoS Shield στην πόλη μειώνει τον κίνδυνο στο μισό.`):blocked())}
+  if(ty==='ransom'){ev.title='Επίθεση ransomware';if(ok){ev.game=`Ransomware κρυπτογράφησε συστήματα στα κέντρα σας στην πόλη ${nm(city)}. Οι επιτιθέμενοι ζητούν λύτρα.`;ev.choices=[['Πληρωμή λύτρων (20 εκ. €, −2 φήμη)',()=>{p.cash-=20;['EU','US','CN'].forEach(r=>p.bonus[r]-=2);log('Πληρώσατε λύτρα 20 εκ. €.')}],['Άρνηση: επαναφορά από αντίγραφα',()=>{dc.filter(x=>x.c===city).forEach(x=>x.left=3);['EU','US','CN'].forEach(r=>p.bonus[r]-=1);log(`Τα κέντρα σας στην πόλη ${nm(city)} επανέρχονται σε 3 μήνες.`)}]]}else ev.game='Απόπειρα ransomware εντοπίστηκε έγκαιρα. '+blocked()}
+  if(ty==='supply'){ev.title='Επίθεση στην εφοδιαστική αλυσίδα';ev.game='Κακόβουλος κώδικας σε ενημέρωση λογισμικού ενός προμηθευτή. '+(ok?(p.cash-=10,p.bonus.EU-=3,'Χρειάστηκε μεγάλος καθαρισμός: −10 εκ. € και −3 φήμη ΕΕ.'):blocked())}
+  if(ty==='apt'){const e=sea[Math.floor(Math.random()*sea.length)];ev.title='Κρατική επίθεση σε καλώδιο';ev.game=`Ομάδα που υποστηρίζεται από κράτος στοχεύει τα συστήματα ελέγχου του Sea Cable ${nm(e.a)}–${nm(e.b)}. `+(ok?(e.cut=S.m+4,graph(),'Το καλώδιο τίθεται εκτός λειτουργίας για 4 μήνες.'):blocked())}
+  fire(ev)}
+const DIFF={easy:{n:'Εύκολο',cash:230,rc:.7,per:8},norm:{n:'Κανονικό',cash:150,rc:1,per:6},hard:{n:'Δύσκολο',cash:110,rc:1.3,per:5}};
+const COL={p:'var(--p)',h:'var(--h)',n:'var(--n)',k:'var(--k)',m:'var(--m)'};
+const CONT={is:'Ευρώπη',eu:'Ευρώπη',ie:'Ευρώπη',uk:'Ευρώπη',crete:'Ευρώπη',cy:'Ευρώπη',me:'Μέση Ανατολή',af:'Αφρική',na:'Β. Αμερική',sa:'Ν. Αμερική',as:'Ασία',kr:'Ασία',tw:'Ασία',jp:'Ασία',ph:'Ασία',id:'Ασία',au:'Ωκεανία'};
+let S;
+
+function newState(name,hq,start,sc='world',df='norm'){
+  const edges=[],grp={};C.forEach(c=>(grp[c.grp]=grp[c.grp]||[]).push(c.id));
+  for(const g in grp){const L=grp[g],th=g==='eu'?1300:g==='af'?4200:2600;
+    for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const d=km(L[i],L[j]);if(d<th)edges.push({a:L[i],b:L[j],km:d,land:1,own:null})}}
+  EXTRA_LAND.forEach(([a,b])=>edges.push({a,b,km:km(a,b),land:1,own:null}));
+  [['rek','dub'],['rek','cph'],['lon','ams'],['lon','par'],['lon','dub'],['lon','lis'],['mrs','alx'],['mrs','tun'],['cha','alx'],['cha','ath'],['lim','tlv'],['lim','ath'],['alx','dxb'],['dxb','mum'],['mum','sin'],['che','sin'],['sin','hkg'],['hkg','tyo'],['sha','tyo'],['sel','tyo'],['tpe','hkg'],['mnl','hkg'],['sin','jkt'],['sin','per'],['per','syd'],['syd','lax'],['tyo','sea'],['tyo','lax'],['nyc','lon'],['nyc','dub'],['ash','lis'],['mia','for'],['for','lis'],['lag','lis'],['cpt','lag'],['mba','dxb'],['mba','cpt'],['cas','lis'],['mia','bog'],['scl','lax'],['sao','for'],['mex','mia']]
+    .forEach(([a,b])=>edges.push({a,b,km:km(a,b),land:0,own:'m',left:0}));
+  const comp=(id,name,hq)=>({id,name,hq,cash:150,price:'norm',dcs:[],fac:[],parks:[],sp:[],pw:[],cb:[],sec:[],ind:[],rs:[],tm:[],eco:[],tech:{ai:0,qu:0,sw:0,hw:0},rp:0,rpt:0,pat:0,rep:{EU:35,US:35,CN:35},bonus:{EU:0,US:0,CN:0},served:0,rev:0,cost:0,cov:0,green:0,net:0});
+  const s={m:0,name,hq,inf:5,loan:0,speed:0,sel:null,mode:null,from:null,over:false,flags:{},log:[],edges,gen:1,mods:[],nextRand:40,
+    dem:C.map(c=>c.dem),comps:{p:comp('p',name,hq),h:comp('h','Helion Cloud','US'),n:comp('n','Nordvik Data','EU'),k:comp('k','Kestrel Silicon','other')},flow:0,load:{}};
+  s.comps.h.price='low';s.comps.h.cash=260;s.comps.k.cash=200;
+  s.scen=sc;s.diff=df;s.months=(SCEN.find(x=>x.id===sc)||SCEN[0]).months;const dd=DIFF[df]||DIFF.norm;s.comps.p.cash=dd.cash;['h','n','k'].forEach(k=>s.comps[k].cash=Math.round(s.comps[k].cash*dd.rc));
+  s.comps.p.dcs.push({c:start,t:'reg',left:0,ppa:false,gen:1});
+  s.comps.h.dcs.push({c:'ash',t:'reg',left:0,gen:1},{c:'dal',t:'reg',left:0,gen:1},{c:'fra',t:'reg',left:0,gen:1});
+  s.comps.n.dcs.push({c:'sto',t:'reg',left:0,ppa:true,gen:1},{c:'ams',t:'edge',left:0,ppa:true,gen:1});
+  s.comps.k.dcs.push({c:'tpe',t:'reg',left:0,gen:1},{c:'sin',t:'edge',left:0,gen:1});s.comps.k.fac.push({c:'tpe',left:0});
+  return s;
+}
+
+// ---------- δίκτυο ----------
+let D,NX;
+function graph(){
+  const n=C.length;D=[...Array(n)].map(()=>new Float64Array(n).fill(Infinity));NX=[...Array(n)].map(()=>new Int16Array(n).fill(-1));
+  for(let i=0;i<n;i++){D[i][i]=0;NX[i][i]=i}
+  S.edges.forEach(e=>{if(e.left>0||e.cut)return;const i=IDX[e.a],j=IDX[e.b],w=e.km*(e.land&&!e.own?1.15:1);if(w<D[i][j]){D[i][j]=D[j][i]=w;NX[i][j]=j;NX[j][i]=i}});
+  for(let k=0;k<n;k++){const Dk=D[k];for(let i=0;i<n;i++){const dik=D[i][k];if(dik===Infinity)continue;const Di=D[i];for(let j=0;j<n;j++)if(dik+Dk[j]<Di[j]){Di[j]=dik+Dk[j];NX[i][j]=NX[i][k]}}}
+}
+const ek=(a,b)=>a<b?a+'|'+b:b+'|'+a;
+function edgeMap(){const m={};S.edges.forEach(e=>{if(e.left>0||e.cut)return;const k=ek(e.a,e.b);const w=e.km*(e.land&&!e.own?1.15:1),o=m[k];if(!o||w<o.km*(o.land&&!o.own?1.15:1))m[k]=e});return m}
+function path(i,j){if(NX[i][j]<0)return[];const p=[i];let g=0;while(i!==j&&g++<80){i=NX[i][j];p.push(i)}return p}
+
+// ---------- κανόνες ----------
+const mod=k=>S.mods.filter(x=>x.k===k&&x.until>S.m);
+const eff=d=>Math.pow(.85,Math.max(0,S.gen-d.gen));
+const genFor=k=>S.gen+(hasT(k,'hw',4)&&[60,120,180,240].some(m=>m>S.m&&m-S.m<=12)?1:0);
+const facDisc=k=>Math.min(.24,S.comps[k].fac.filter(f=>!f.left).length*.08)+(spOp(k,'fab').length?.1:0);
+function buildTime(c,t,who){const city=cityOf(c),comp=S.comps[who];let permit=city.permit;if(S.flags.cada&&ZONES.includes(c))permit=Math.min(permit,3);if(t==='uw')permit=Math.ceil(permit/2);mod('permit').forEach(x=>{if(x.reg===city.reg)permit+=4});
+  let w=permit+(indOn(who,'bess')?Math.ceil(city.grid/2):city.grid)+SIZE[t].build;if(t==='ai'){if(S.flags.exportCN&&(comp.hq==='CN'||city.reg==='CN')&&!spOp(who,'dch').length)w+=6;if(S.flags.lic&&LICENSE.includes(c))w+=4}if(indOn(who,'robot'))w=Math.ceil(w*.9);if(hasT(who,'sw',1))w=Math.ceil(w*.9);const tf=(1-.03*tlv(who,'tech'))*(1-stE(who,'build'));if(tf<1)w=Math.max(1,Math.ceil(w*tf));return w}
+function costOf(c,t,who){const comp=S.comps[who],city=cityOf(c);let x=SIZE[t].cost;
+  if(t==='ai'&&S.flags.chips&&city.reg==='EU'&&comp.hq==='EU')x*=.8;if((t==='ai'||t==='hyp')&&S.flags.chipsUS&&city.reg==='US'&&comp.hq==='US')x*=.8;
+  if(t==='ai'&&S.flags.exportCN&&(comp.hq==='CN'||city.reg==='CN')&&!spOp(who,'dch').length)x*=1.4;if((t==='ai'||t==='hyp')&&mod('chipshort').length&&!indOn(who,'foundry'))x*=1.25;if((t==='ai'||t==='hyp')&&indOn(who,'foundry'))x*=.9;if(indOn(who,'pack'))x*=.95;if(indOn(who,'print3d'))x*=.95;if((t==='ai'||t==='hyp')&&hasT(who,'hw',3))x*=.9;if((t==='ai'||t==='hyp')&&indOn(who,'gpu'))x*=.95;if(t==='ai'||t==='hyp')x*=1-stE(who,'aic');x*=1-facDisc(who);return Math.round(x)}
+function opexOf(d,k){const city=cityOf(d.c);let e=city.en;e*=Math.min(S.comps[k].parks.some(p=>p.c===d.c&&!p.left)?.8:1,pwF(k,d.c),...cbOn(k,d.c).map(x=>CB[x.t].e||1));if(spOp(k,'edw').some(x=>x.c===d.c))e*=.7;if(indOn(k,'cool'))e*=.95;if(hasT(k,'ai',2))e*=.95;if(hasT(k,'hw',1))e*=.95;e*=(1-.02*tlv(k,'net'))*(1-stE(k,'opex'));
+  mod('energy').forEach(x=>{if(city.reg===x.reg)e*=1.4});mod('heat').forEach(x=>{if(x.cities.includes(d.c))e*=1.3});return SIZE[d.t].opex*e*(d.ppa?1.3:1)}
+function greenOf(d,k){if(d.ppa||pwOn(k,d.c).length||cbOn(k,d.c).some(x=>CB[x.t].green)||S.comps[k].parks.some(p=>p.c===d.c&&!p.left))return 100;const g=cityOf(d.c).gr;return cbOn(k,d.c).some(x=>CB[x.t].dirty)?Math.min(g,20):g}
+const opDC=k=>S.comps[k].dcs.filter(d=>!d.left);
+const continents=k=>new Set(opDC(k).map(d=>CONT[cityOf(d.c).grp]));
+function value(k){const c=S.comps[k];let v=c.cash-(k==='p'?S.loan:0);c.dcs.forEach(d=>v+=SIZE[d.t].cost*.7*eff(d));v+=c.fac.length*60+c.parks.length*25;(c.sp||[]).forEach(x=>v+=SPEC[x.t].cost*.6);(c.pw||[]).forEach(x=>v+=PW[x.t].cost*.6);(c.cb||[]).forEach(x=>v+=CB[x.t].cost*.6);(c.sec||[]).forEach(x=>v+=SEC[x.t].cost*.4);(c.ind||[]).forEach(x=>v+=IND[x.t].cost*.6);(c.rs||[]).forEach(x=>v+=RS[x.t].cost*.6);(c.eco||[]).forEach(x=>v+=ECO[x.t].cost*.6);S.edges.forEach(e=>{if(e.own===k&&e.cost)v+=e.cost*.7});return v}
+const hqReg=()=>S.hq;
+
+// ---------- μηνιαίος κύκλος ----------
+function step(){
+  S.m++;
+  S.edges.forEach(e=>{if(e.left>0){e.left--;if(!e.left){if(e.own==='p')log(`Το καλώδιο ${nm(e.a)}–${nm(e.b)} λειτουργεί.`);graph()}}});
+  let fixed=false;S.edges.forEach(e=>{if(e.cut&&e.cut<=S.m){e.cut=0;fixed=true}});if(fixed){graph();log('Επισκευάστηκαν τα κομμένα καλώδια.')}
+  for(const k in S.comps){const c=S.comps[k];
+    c.dcs.forEach(d=>{if(d.left>0){d.left--;if(!d.left&&k==='p')log(`Το data center σας στην πόλη ${nm(d.c)} λειτουργεί.`)}});
+    c.fac.forEach(f=>{if(f.left>0){f.left--;if(!f.left&&k==='p')log(`Το AI Server Factory στην πόλη ${nm(f.c)} λειτουργεί.`)}});
+    c.parks.forEach(f=>{if(f.left>0){f.left--;if(!f.left&&k==='p')log(`Το Renewable Energy Park στην πόλη ${nm(f.c)} λειτουργεί.`)}});
+    (c.cb||[]).forEach(f=>{if(f.left>0){f.left--;if(!f.left){const q=CB[f.t];if(q.rep)for(const r in q.rep)c.bonus[r]+=q.rep[r];if(q.dem)S.dem[IDX[f.c]]*=q.dem;if(k==='p')log(`${ICON[f.t]} ${q.n} στην πόλη ${nm(f.c)} λειτουργεί.`)}}});
+    (c.ind||[]).forEach(f=>{if(f.left>0){f.left--;if(!f.left){if(f.t==='quantum'){c.rep.EU+=3;c.rep.US+=3;c.rep.CN+=3}if(f.t==='euv'){const r=c.hq==='other'?'US':c.hq;c.bonus[r]+=3}if(k==='p')log(`${ICON[f.t]} ${IND[f.t].n} στην πόλη ${nm(f.c)} λειτουργεί.`)}}});
+    (c.eco||[]).forEach(f=>{if(f.left>0){f.left--;if(!f.left){if(f.t==='g5')S.dem[IDX[f.c]]*=1.1;if(f.t==='leo')C.forEach((x,i)=>{if(REMOTE.includes(CONT[x.grp]))S.dem[i]*=1.1});if(k==='p')log(`${ICON[f.t]} ${ECO[f.t].n} στην πόλη ${nm(f.c)} λειτουργεί.`)}}});
+    (c.rs||[]).forEach(f=>{if(f.left>0){f.left--;if(!f.left){const q=RS[f.t],r=cityOf(f.c).reg;if(q.rep&&REG[r])c.bonus[r]+=q.rep;if(k==='p')log(`${ICON[f.t]} ${q.n} στην πόλη ${nm(f.c)} λειτουργεί (+${q.pts} πόντοι έρευνας τον μήνα).`)}}});
+    (c.sec||[]).forEach(f=>{if(f.left>0){f.left--;if(!f.left&&k==='p')log(`${ICON[f.t]} ${SEC[f.t].n} στην πόλη ${nm(f.c)} λειτουργεί. Κυβερνοάμυνα: ${defense('p')}.`)}});
+    (c.pw||[]).forEach(f=>{if(f.left>0){f.left--;if(!f.left&&k==='p')log(`${ICON[f.t]} ${PW[f.t].n} στην πόλη ${nm(f.c)} λειτουργεί.`)}});
+    (c.sp||[]).forEach(f=>{if(f.left>0){f.left--;if(!f.left){const q=SPEC[f.t];c.bonus[q.reg]+=q.rep;if(k==='p')log(`${ICON[f.t]} ${q.n} στην πόλη ${nm(f.c)} λειτουργεί (+${q.rep} φήμη ${REG[q.reg]}).`)}}})}
+  const g=S.m<60?1.009:S.m<180?1.005:1.003,slow=mod('recession').length?.5:1;S.dem=S.dem.map((x,i)=>x*(1+(g-1)*slow)*(S.scen==='afr'&&C[i].grp==='af'?1.004:1));
+  const em=edgeMap(),K=Object.values(S.comps),load={};let total=0,through=0;
+  K.forEach(c=>{c.served=0;c.rev=0;c.cost=0;c.alloc=[]});
+  const sov=mod('sov').length;
+  C.forEach((city,i)=>{const D0=S.dem[i];total+=D0;let sum=.3;const opts=[];
+    K.forEach(c=>{const op=opDC(c.id);if(!op.length)return;let best=null,bl=Infinity;op.forEach(d=>{const l=D[i][IDX[d.c]];if(l<bl){bl=l;best=d}});if(bl>9000)return;
+      const rep=REG[city.reg]?(.55+c.rep[city.reg]/100*.9):.9;let sc=Math.exp(-bl/1500)*PRICE[c.price].a*rep*attF(c,i);if(sov&&city.reg==='EU'&&c.hq==='EU')sc*=1.2;sum+=sc;opts.push([c,best,sc])});
+    opts.forEach(([c,d,sc])=>c.alloc.push([i,IDX[d.c],D0*sc/sum]))});
+  K.forEach(c=>{const op=opDC(c.id),cap=op.reduce((a,d)=>a+SIZE[d.t].cap+(d.giga?40:0),0)*(indOn(c.id,'storage')?1.05:1)*(hasT(c.id,'sw',2)?1.05:1),want=c.alloc.reduce((a,x)=>a+x[2],0),f=want>cap?cap/Math.max(want,1e-9):1;
+    const cw=op.reduce((a,d)=>a+SIZE[d.t].cap,0)||1,rate=op.reduce((a,d)=>a+SIZE[d.t].cap*SIZE[d.t].rate*eff(d),0)/cw;
+    c.alloc.forEach(x=>{x[2]*=f;c.served+=x[2]});c.rev=c.served*UNIT*rate*PRICE[c.price].r;
+    op.forEach(d=>c.cost+=opexOf(d,c.id));c.fac.forEach(f=>{if(!f.left){c.rev+=1.5;c.cost+=.4}});spOp(c.id).forEach(x=>{c.rev+=SPEC[x.t].rev*(x.t==='aif'&&S.flags.eucomp&&c.id==='p'?2:1);c.cost+=SPEC[x.t].opex});(c.cb||[]).forEach(x=>{if(!x.left&&CB[x.t].rev)c.rev+=CB[x.t].rev});(c.sec||[]).forEach(x=>{if(!x.left)c.cost+=SEC[x.t].cost*.008});(c.ind||[]).forEach(x=>{if(!x.left){c.rev+=IND[x.t].rev;c.cost+=IND[x.t].cost*.006}});(c.rs||[]).forEach(x=>{if(!x.left)c.cost+=RS[x.t].opex});ecoOp(c.id).forEach(x=>{if(x.t==='hub'){const ct=CONT[cityOf(x.c).grp];c.rev+=op.filter(d=>CONT[cityOf(d.c).grp]===ct).length;c.cost+=.5}else c.cost+=ECO[x.t].cost*.008});{const nai=op.filter(d=>d.t==='ai'||d.t==='hyp');const aiw=nai.reduce((a,d)=>a+SIZE[d.t].cap,0)/cw,boost=(hasT(c.id,'ai',1)?.05:0)+(hasT(c.id,'qu',4)?.1:0)+.02*tlv(c.id,'ai')+stE(c.id,'aib');c.rev*=1+boost*aiw;if(hasT(c.id,'ai',3))c.rev+=1.5*nai.length}
+    c.green=op.reduce((a,d)=>a+SIZE[d.t].cap*greenOf(d,c.id),0)/cw});
+  K.forEach(c=>c.alloc.forEach(([i,j,u])=>{const p=path(i,j);let viaP=c.id==='p';
+    for(let q=0;q<p.length-1;q++){const e=em[ek(C[p[q]].id,C[p[q+1]].id)];if(!e)continue;const key=ek(e.a,e.b);load[key]=(load[key]||0)+u;
+      if(e.own&&e.own!==c.id){const fee=u*.015;c.cost+=fee;if(S.comps[e.own])S.comps[e.own].rev+=fee}if(e.own==='p')viaP=true}
+    if(viaP)through+=u}));
+  {const sh={},tot={};C.forEach((c,i)=>{const ct=CONT[c.grp];tot[ct]=(tot[ct]||0)+S.dem[i]});K.forEach(c=>c.alloc.forEach(([i,j,u])=>{const ct=CONT[C[i].grp];(sh[ct]=sh[ct]||{})[c.id]=(sh[ct][c.id]||0)+u}));S.share=sh;S.ctot=tot}
+  staff();opsMonthly();research();
+  if(S.flags.giga)S.comps.p.rev+=5;
+  (S.contracts||[]).forEach(x=>{if(x.left>0){S.comps.p.rev+=x.rev;x.left--;if(!x.left){log(`Έληξε το συμβόλαιο με ${TEND[x.id].org}.`);if(tReqOK(x))S.renew=[...(S.renew||[]),x.id]}}});S.contracts=(S.contracts||[]).filter(x=>x.left>0);
+  S.comps.p.cost+=S.loan*.006;
+  K.forEach(c=>{c.net=c.rev-c.cost;c.cash+=c.net;c.cov=total?c.served/total*100:0});
+  S.load=load;S.flow=total?through/total*100:0;
+  S.inf+=.4+.3*spOp('p','aif').length+.5*opDC('p').filter(d=>cityOf(d.c).reg===hqReg()).length;
+  K.forEach(c=>{for(const r of['EU','US','CN']){const n=opDC(c.id).filter(d=>cityOf(d.c).reg===r).length;
+    const base=30+(c.hq===r?12:0)+((c.hq==='US'&&r==='CN')||(c.hq==='CN'&&r!=='CN')?-12:0)+Math.min(25,n*4)+(c.green-50)*(r==='EU'?.25:.08)+c.bonus[r]+(S.flags.nis2&&r==='EU'?Math.max(-4,Math.min(4,(defense(c.id)-40)*.1)):0);
+    c.rep[r]+=(Math.max(0,Math.min(100,base))-c.rep[r])*.08}});
+  let firedNow=false;for(const ev of EVENTS){if(!S.flags['ev_'+ev.id]&&ev.when()===S.m){S.flags['ev_'+ev.id]=1;fire(ev);firedNow=true}}
+  if(S.m===S.nextRand){S.nextRand+=18+Math.floor(Math.random()*15);while(EVENTS.some(e=>!S.flags['ev_'+e.id]&&Math.abs(e.when()-S.nextRand)<4))S.nextRand+=4;if(firedNow)S.nextRand=S.m+4;else{fire(RANDOM[Math.floor(Math.random()*RANDOM.length)]);firedNow=true}}
+  if((S.renew||[]).length&&!firedNow){const id=S.renew.shift(),q=TEND[id],cost=Math.max(2,Math.round(q.rev));firedNow=true;
+    fire({title:`Ανανέωση συμβολαίου: ${q.org}`,tag:'Συμβόλαιο · φανταστικό',real:'',src:[],game:`Ο οργανισμός είναι ικανοποιημένος και προτείνει ανανέωση του «${q.t}» για ${q.months/12} χρόνια ακόμη (+${fmt(q.rev)} εκ. € τον μήνα), χωρίς νέο διαγωνισμό.`,
+     choices:[[`Ανανέωση (${cost} εκ. €)`,()=>{P().cash-=cost;S.contracts.push({id,rev:q.rev,left:q.months});S.won=(S.won||0)+1;log(`Ανανεώσατε το συμβόλαιο με ${q.org}.`)}],['Όχι',()=>{}]]})}
+  (S.tenders||[]).slice().forEach(t=>{if(S.m>=t.close&&!firedNow){closeTender(t);firedNow=true}});
+  if(S.m>=(S.nextTender??6)&&!firedNow&&(S.tenders||[]).length<3){S.nextTender=S.m+6+Math.floor(Math.random()*5);if(openTender())firedNow=true}
+  if(S.pendStar&&!firedNow){S.pendStar=0;starNews();firedNow=true}
+  rivalDark();if(S.pendDark&&!firedNow){if(darkNews())firedNow=true}
+  if(S.pendAward&&!firedNow){const a=S.pendAward;S.pendAward=null;fire({title:'🏆 Κερδίσατε βραβείο!',tag:'Βραβεία · φανταστικό γεγονός',real:'',src:[],game:`Η εταιρεία σας κέρδισε: ${a.map(x=>'«'+x+'»').join(', ')}. +2 φήμη σε όλες τις περιοχές για κάθε βραβείο.`});firedNow=true}
+  if(S.m>=(S.nextCy??20)&&!firedNow){S.nextCy=S.m+10+Math.floor(Math.random()*7);if(cyberCard())firedNow=true}
+  if(S.m>6&&Math.random()<.03*(scen().cyber||1))S.pendAtk=1;
+  if(S.pendAtk&&!firedNow){S.pendAtk=0;cyberAttack();firedNow=true}
+  ['h','n','k'].forEach(k=>{if(Math.random()<.012*(scen().cyber||1)&&Math.random()>defense(k)/100){const c=S.comps[k];c.cash-=8;for(const r in c.bonus)c.bonus[r]-=2;log(`Κυβερνοεπίθεση: η ${c.name} δέχτηκε επιτυχημένη επίθεση (−8 εκ. €).`)}});
+  {const per=(DIFF[S.diff]||DIFF.norm).per;['h','n','k'].forEach((k,i)=>{if(S.m%per===i*2)rival(k)})}
+  if(S.m%12===0)save();
+  if(S.comps.p.cash<-120)return end(false,'Η εταιρεία σας χρεοκόπησε: το ταμείο έπεσε κάτω από −120 εκ. €. Συμβουλή: χτίζετε σταδιακά, κοιτάτε το «Αποτέλεσμα/μήνα» πάνω, και πάρτε δάνειο πριν το ταμείο γίνει αρνητικό.');
+  if(S.m>=(S.months||MONTHS)){const gl=goals(),ok=gl.every(x=>x[1]);return end(ok,ok?'Πετύχατε όλους τους στόχους του σεναρίου.':'Δεν πετύχατε όλους τους στόχους. Λείπουν: '+gl.filter(x=>!x[1]).map(x=>x[0]).join(' · ')+'.')}
+  render();
+}
+// ===== έρευνα
+const rsOp=k=>(S.comps[k].rs||[]).filter(x=>!x.left);
+const rpRate=k=>{const c=S.comps[k];if(k!=='p'){const dd=DIFF[S.diff]||DIFF.norm;return (2+S.m/30)*dd.rc*({h:1.1,n:.95,k:1.05}[k]||1)*(S.scen==='race'?1.25:1)+stE(k,'rp')}return rsOp(k).reduce((a,x)=>a+RS[x.t].pts,0)+.5*(tlv(k,'sw')+tlv(k,'ai'))+stE(k,'rp')};
+function unlock(k,b){const c=S.comps[k],l=tl(k,b);if(l>=4)return false;const cost=TCOST[l];if(c.rp<cost)return false;c.rp-=cost;c.tech[b]=l+1;const key=b+(l+1),nm2=TECH[b][l][0];
+  if(b==='sw'&&l+1===4)['EU','US','CN'].forEach(r=>c.bonus[r]+=5);
+  S.pat=S.pat||{};S.patInc=S.patInc||[];const h=S.pat[key];
+  if(!h){S.pat[key]=k;c.pat=(c.pat||0)+1;S.patInc.push({k,amt:.5*(l+1),until:S.m+120});if(k==='p')log(`🔬 Ερευνήσατε «${nm2}» πρώτοι: πατέντα με έσοδα ${fmt(.5*(l+1))} εκ. € τον μήνα για 10 χρόνια.`);else log(`🔬 Η ${c.name} πήρε την πατέντα «${nm2}».`)}
+  else{const fee=5*(l+1);c.cash-=fee;S.comps[h].cash+=fee;if(k==='p')log(`🔬 Ερευνήσατε «${nm2}». Πληρώσατε άδεια ${fee} εκ. € στην ${S.comps[h].name}, που έχει την πατέντα.`);else if(h==='p')log(`🔬 Η ${c.name} σας πλήρωσε άδεια ${fee} εκ. € για την πατέντα «${nm2}».`)}
+  return true}
+function research(){for(const k in S.comps){const c=S.comps[k];c.tech=c.tech||{ai:0,qu:0,sw:0,hw:0};const r=rpRate(k);c.rp=(c.rp||0)+r;c.rpt=(c.rpt||0)+r;
+    if(k!=='p'){const order=[RFOC[k],...Object.keys(BR).filter(b=>b!==RFOC[k]).sort((a,b)=>tl(k,a)-tl(k,b))];for(const b of order){if(tl(k,b)<4){if(b!==RFOC[k]&&tl(k,RFOC[k])<4&&tl(k,RFOC[k])<=tl(k,b))continue;unlock(k,b);break}}}}
+  (S.patInc||[]).forEach(x=>{if(S.m<x.until)S.comps[x.k].rev+=x.amt});S.patInc=(S.patInc||[]).filter(x=>S.m<x.until)}
+const rsRank=()=>{const v=['p','h','n','k'].map(k=>S.comps[k].rpt||0);return [...v].sort((a,b)=>b-a).indexOf(v[0])+1};
+function buildRs(c,t){const q=RS[t];if(P().cash<q.cost)return;P().cash-=q.cost;P().rs=P().rs||[];P().rs.push({c,t,left:q.build});log(`Ξεκινήσατε ${q.n} στην πόλη ${nm(c)} (${q.cost} εκ. €).`);render()}
+// ===== οικονομία
+const ECO={hub:{n:'Regional Hub',cost:60,build:10,d:'Περιφερειακό κέντρο υπηρεσιών (cloud, consulting, AI models ως υπηρεσία). Ένα ανά ήπειρο: +1 εκ. € τον μήνα για κάθε data center σας στην ήπειρο και +5% προτίμηση πελατών σε όλη την ήπειρο.'},
+ g5:{n:'5G Antenna Grid',cost:20,build:4,d:'Δίκτυο κεραιών 5G στην πόλη: η ζήτηση της πόλης αυξάνεται 10% και οι πελάτες της σας προτιμούν κατά 10%.'},
+ leo:{n:'Satellite Constellation',cost:120,build:14,from:36,d:'Δικός σας αστερισμός δορυφόρων χαμηλής τροχιάς (ένας ανά εταιρεία, από το 2030): +10% ζήτηση και +10% προτίμηση πελατών σε Αφρική, Ν. Αμερική και Ωκεανία. Ανοίγει διαγωνισμό της ESA.'}};
+const REMOTE=['Αφρική','Ν. Αμερική','Ωκεανία'];
+const ecoOp=(k,t)=>(S.comps[k].eco||[]).filter(x=>!x.left&&(!t||x.t===t));
+function ecoWhy(c,t){const p=P(),q=ECO[t],own=p.eco||[];if(q.from&&S.m<q.from)return 'διαθέσιμο από το 2030';
+  if(t==='hub'&&own.some(x=>x.t==='hub'&&CONT[cityOf(x.c).grp]===CONT[cityOf(c).grp]))return 'υπάρχει ήδη στην ήπειρο';if(t==='g5'&&own.some(x=>x.t==='g5'&&x.c===c))return 'υπάρχει ήδη';if(t==='leo'&&own.some(x=>x.t==='leo'))return 'υπάρχει ήδη';return ''}
+function buildEco(c,t){const q=ECO[t];if(ecoWhy(c,t)||P().cash<q.cost)return;P().cash-=q.cost;P().eco=P().eco||[];P().eco.push({c,t,left:q.build});log(`Ξεκινήσατε ${q.n} στην πόλη ${nm(c)} (${q.cost} εκ. €).`);render()}
+const dcVal=d=>SIZE[d.t].cost*eff(d);
+const acqPrice=(k,d)=>Math.round(dcVal(d)*(S.comps[k].cash<40?1.1:1.5));
+function acquire(k,j){const c=S.comps[k],d=c.dcs[j];if(!d||d.left||c.dcs.length<2)return;const pr=acqPrice(k,d);if(P().cash<pr)return;P().cash-=pr;c.cash+=pr;c.dcs.splice(j,1);P().dcs.push({...d,ppa:false});log(`💼 Εξαγοράσατε το ${SIZE[d.t].n} της ${c.name} στην πόλη ${nm(d.c)} για ${pr} εκ. €.`);render()}
+const gRep=k=>{const r=S.comps[k].rep;return (r.EU+r.US+r.CN)/3};
+// ===== κυβερνοεπιχειρήσεις, επενδύσεις, κυρώσεις, βραβεία
+const OPS={blue:{n:'Άσκηση Blue Team',ic:'🔵',cost:4,cd:6,d:'Άσκηση άμυνας για όλο το προσωπικό: +5 κυβερνοάμυνα για 2 χρόνια.'},
+ red:{n:'Red Team για πελάτη',ic:'🔴',cost:0,cd:6,d:'Δοκιμή διείσδυσης (penetration test) ως υπηρεσία: +6 εκ. € και +1 φήμη στην έδρα. Χρειάζεται 2 ομάδες White hackers.'},
+ intl:{n:'Διεθνής άσκηση',ic:'🌐',cost:8,cd:12,d:'Κοινή άσκηση κυβερνοάμυνας με οργανισμούς και εταιρείες: +3 φήμη στην έδρα.'},
+ spy:{n:'Κατασκοπεία',ic:'🕶️',cost:10,cd:6,dark:1,d:'Υποκλοπή δεδομένων έρευνας: +20 πόντοι έρευνας.'},
+ sab:{n:'Δολιοφθορά',ic:'🕶️',cost:15,cd:6,dark:1,d:'Καθυστέρηση 6 μηνών σε κατασκευή του αντιπάλου (ή −15 εκ. € αν δεν χτίζει).'},
+ dis:{n:'Παραπληροφόρηση',ic:'🕶️',cost:8,cd:6,dark:1,d:'Εκστρατεία στα μέσα: ο αντίπαλος χάνει 5 φήμη παντού.'}};
+const SANC=[['san_ru','Ρωσία'],['san_ir','Ιράν'],['san_kp','Β. Κορέα']];
+const STUPS=['Quillbyte AI','Fernhollow Robotics','Tidepool Quantum','Kitebridge Health','Lumora Edge','Basalt Security','Orchard Analytics','Vantis Photonics'];
+const hasRed=()=>secOp('p','red').length>0;
+const opChance=k=>Math.max(.1,Math.min(.9,.4+.04*tlv('p','hack')+(hasRed()?.1:0)+(stE('p','def')?.1:0)-(defense(k)-40)/200));
+const opDetect=k=>Math.max(.1,Math.min(.7,.3+defense(k)/300-.02*tlv('p','hack')));
+const opReady=id=>(S.opCd||{})[id]==null||S.m>=S.opCd[id];
+function caught(why){const p=P();p.cash-=why==='san'?40:20;for(const r in p.bonus)p.bonus[r]-=why==='san'?15:8;if(S.ally){S.ally=0;log('🛡 Αποβληθήκατε από τη Cyber Alliance.')}}
+function runOp(id,k){const q=OPS[id],p=P();if(!opReady(id)||p.cash<q.cost)return;if(id==='red'&&tms('p','hack').length<2)return;
+  p.cash-=q.cost;S.opCd=S.opCd||{};S.opCd[id]=S.m+q.cd;const hq=p.hq;
+  if(id==='blue'){S.blueUntil=S.m+24;return log('🔵 Άσκηση Blue Team: +5 κυβερνοάμυνα για 2 χρόνια.')}
+  if(id==='red'){p.cash+=6;p.bonus[hq]+=1;return log('🔴 Ολοκληρώσατε δοκιμή διείσδυσης για πελάτη: +6 εκ. € και +1 φήμη.')}
+  if(id==='intl'){p.bonus[hq]+=3;return log('🌐 Η διεθνής άσκηση πήγε καλά: +3 φήμη στην έδρα.')}
+  const c=S.comps[k],ok=Math.random()<opChance(k),det=Math.random()<opDetect(k)+(ok?0:.2);let msg='';
+  if(ok){if(id==='spy'){p.rp=(p.rp||0)+20;msg=`Κλέψατε δεδομένα έρευνας από την ${c.name}: +20 πόντοι έρευνας.`}
+    if(id==='sab'){const d=c.dcs.find(x=>x.left>0)||(c.ind||[]).find(x=>x.left>0);if(d){d.left+=6;msg=`Δολιοφθορά: μια κατασκευή της ${c.name} καθυστερεί 6 μήνες.`}else{c.cash-=15;msg=`Δολιοφθορά: η ${c.name} έχασε 15 εκ. €.`}}
+    if(id==='dis'){for(const r in c.bonus)c.bonus[r]-=5;msg=`Παραπληροφόρηση: η ${c.name} χάνει 5 φήμη παντού.`}}
+  else msg=`Η επιχείρηση «${q.n}» κατά της ${c.name} απέτυχε.`;
+  if(det){caught('op');msg+=' Η επιχείρηση αποκαλύφθηκε! Πρόστιμο 20 εκ. € και −8 φήμη σε όλες τις περιοχές.'}
+  log('🕶️ '+msg);return msg}
+function invest(i,amt){const p=P(),o=(S.offers||[])[i];if(!o||p.cash<amt)return;p.cash-=amt;S.inv=[...(S.inv||[]),{n:o,amt,at:S.m+36+Math.floor(Math.random()*25)}];S.offers.splice(i,1);log(`📈 Επενδύσατε ${amt} εκ. € στη startup ${o}.`)}
+function opsMonthly(){const p=P();
+  if(S.ally)p.cost+=.5;
+  let illegal=0;SANC.forEach(([f])=>{if(S.flags[f]&&(S.sell||{})[f]){illegal++;p.rev+=3}});
+  if(illegal&&Math.random()<.035*illegal){S.sell={};caught('san');log('🚫 Αποκαλύφθηκαν οι πωλήσεις σας σε αγορές υπό κυρώσεις! Πρόστιμο 40 εκ. € και −15 φήμη σε όλες τις περιοχές. Οι πωλήσεις σταμάτησαν.')}
+  if(!S.offers||S.m%12===0)S.offers=STUPS.slice().sort(()=>Math.random()-.5).slice(0,2);
+  (S.inv||[]).forEach(x=>{if(!x.done&&S.m>=x.at){x.done=1;const r=Math.random(),m=r<.5?0:r<.85?2:5;x.ret=x.amt*m;p.cash+=x.ret;log(m?`📈 Η ${x.n} πέτυχε: η επένδυσή σας ${x.amt} εκ. € έγινε ${x.ret} εκ. €.`:`📉 Η ${x.n} έκλεισε. Χάσατε την επένδυση των ${x.amt} εκ. €.`)}});
+  if(S.m%24===12)awards()}
+function awards(){const L=['p','h','n','k'],best=f=>L.slice().sort((a,b)=>f(b)-f(a))[0];
+  const A=[['Πράσινο cloud της χρονιάς',best(k=>S.comps[k].green+gRep(k)/10)],['Καινοτομία AI',best(k=>(S.comps[k].rpt||0)+gRep(k))],['Κυβερνοασφάλεια',best(k=>defense(k)+gRep(k)/10)]];
+  const mine=[];A.forEach(([n,k])=>{for(const r in S.comps[k].bonus)S.comps[k].bonus[r]+=2;if(k==='p')mine.push(n);log(`🏆 Βραβείο «${n}»: ${S.comps[k].name} (+2 φήμη παντού).`)});
+  if(mine.length)S.pendAward=mine}
+function rivalDark(){if(S.m<24)return;['h','n','k'].forEach(k=>{if(!S.pendDark&&Math.random()<.012*(scen().cyber||1))S.pendDark={k,ty:['spy','sab','dis'][Math.floor(Math.random()*3)]}})}
+function darkNews(){const {k,ty}=S.pendDark;S.pendDark=null;const p=P(),c=S.comps[k],def=defense('p'),ok=Math.random()>def/100*.9,att=Math.random()<def/120;
+  let what='';if(ok){if(ty==='spy'){p.rp=Math.max(0,(p.rp||0)-10);c.rp=(c.rp||0)+15;what='Κλάπηκαν δεδομένα έρευνας (−10 πόντοι).'}
+    if(ty==='sab'){const d=p.dcs.find(x=>x.left>0);if(d){d.left+=4;what=`Δολιοφθορά: το κέντρο σας στην πόλη ${nm(d.c)} καθυστερεί 4 μήνες.`}else{p.cash-=10;what='Δολιοφθορά σε συστήματα: −10 εκ. €.'}}
+    if(ty==='dis'){for(const r in p.bonus)p.bonus[r]-=4;what='Εκστρατεία παραπληροφόρησης εναντίον σας: −4 φήμη παντού.'}}
+  else what=`Η κυβερνοάμυνά σας (${def}/100) απέκρουσε την επίθεση.`;
+  if(!att){log('🕶️ Κρυφή επιχείρηση εναντίον σας από άγνωστο δράστη. '+what);if(!ok)return false;
+    fire({title:'Κρυφή επιχείρηση εναντίον σας',tag:'Κυβερνοεπιχείρηση · φανταστικό γεγονός',real:'',src:[],game:what+' Δεν καταφέρατε να εντοπίσετε τον δράστη. Περισσότεροι White hackers και ισχυρότερη άμυνα βοηθούν στον εντοπισμό (attribution).'});return true}
+  const big=S.flags.cybsan,fine=big?35:20,rep=big?10:6;
+  fire({title:`Εντοπίσατε τον δράστη: ${c.name}`,tag:'Κυβερνοεπιχείρηση · φανταστικό γεγονός',real:'',src:[],
+    game:`${what} Οι αναλυτές σας απέδειξαν (attribution) ότι πίσω από την επιχείρηση βρίσκεται η ${c.name}. Τι κάνετε;`,
+    choices:[[`Δημόσια καταγγελία (πρόστιμο ${fine} εκ. € και −${rep} φήμη στον αντίπαλο)`,()=>{c.cash-=fine;for(const r in c.bonus)c.bonus[r]-=rep;p.bonus[p.hq]+=2;log(`⚖️ Καταγγείλατε την ${c.name}: πρόστιμο ${fine} εκ. € και −${rep} φήμη.${big?' Εφαρμόστηκαν οι κυρώσεις της ΕΕ για κυβερνοεπιθέσεις.':''}`)}],
+     ['Αντίποινα (δωρεάν παραπληροφόρηση)',()=>{const ok2=Math.random()<opChance(k);if(ok2){for(const r in c.bonus)c.bonus[r]-=5;log(`🕶️ Αντίποινα: η ${c.name} χάνει 5 φήμη παντού.`)}else log('🕶️ Τα αντίποινα απέτυχαν.');if(Math.random()<opDetect(k)*.5){caught('op');log('Τα αντίποινα αποκαλύφθηκαν: πρόστιμο 20 εκ. € και −8 φήμη.')}}],
+     ['Σιωπή',()=>{}]]});return true}
+const CYC=[
+ ()=>({title:'Αίτημα βοήθειας: κυβερνοεπίθεση στη Βαλμόρα',tag:'Κυβερνοεπιχείρηση · φανταστικό γεγονός',real:'',src:[],
+   game:'Η Δημοκρατία της Βαλμόρας (φανταστική χώρα) δέχεται μαζική επίθεση από την ομάδα «Ashen Tide» στα νοσοκομεία και στο ηλεκτρικό δίκτυο. Η ΕΕ, ο ΟΗΕ και το ΝΑΤΟ συντονίζουν αμυντική βοήθεια και ζητούν ειδικούς.',
+   choices:[['Αποστολή ομάδας (6 εκ. €)',()=>{P().cash-=6;P().bonus.EU+=3;P().bonus.US+=2;log('🤝 Βοηθήσατε τη Βαλμόρα: +3 φήμη ΕΕ, +2 φήμη ΗΠΑ.')},()=>P().cash>=6&&(tms('p','hack').length>=1||defense('p')>=40)],['Όχι',()=>{}]]}),
+ ()=>({title:'Takedown: ομάδα ransomware «Grey Lantern»',tag:'Κυβερνοεπιχείρηση · φανταστικό γεγονός',real:'',src:[],
+   game:'Η EUROPOL και η INTERPOL οργανώνουν επιχείρηση εξουδετέρωσης (takedown) της φανταστικής ομάδας ransomware «Grey Lantern» και ζητούν τεχνική υποστήριξη από εταιρείες. Η επιτυχία εξαρτάται από τους White hackers σας.',
+   choices:[['Συμμετοχή (5 εκ. €)',()=>{P().cash-=5;if(Math.random()<.5+.05*tlv('p','hack')){P().cash+=8;P().bonus.EU+=3;log('🚔 Το takedown πέτυχε: +8 εκ. € αμοιβή και +3 φήμη ΕΕ.')}else{P().bonus.EU-=2;log('🚔 Το takedown απέτυχε: −2 φήμη ΕΕ.')}},()=>P().cash>=5],['Όχι',()=>{}]]}),
+ ()=>({title:'Κρατική ομάδα σαρώνει τα δίκτυά σας',tag:'Κυβερνοεπιχείρηση · φανταστικό γεγονός',real:'',src:[],
+   game:'Ομάδα που υποστηρίζεται από την Ομοσπονδία Ταρκάν (φανταστικό κράτος) σαρώνει τα συστήματά σας για αδυναμίες. Οι αρχές της έδρας σας προτείνουν συντονισμένη απάντηση.',
+   choices:[['Ενίσχυση άμυνας (8 εκ. €)',()=>{P().cash-=8;S.blueUntil=Math.max(S.blueUntil||0,S.m)+24;log('🛡 Ενισχύσατε την άμυνα: +5 κυβερνοάμυνα για 2 χρόνια.')},()=>P().cash>=8],
+    ['Αντεπίθεση με εντολή των αρχών (6 εκ. €)',()=>{P().cash-=6;if(Math.random()<.45+.04*tlv('p','hack')){P().bonus[P().hq]+=3;log('🎯 Η αντεπίθεση εξουδετέρωσε την υποδομή της ομάδας: +3 φήμη.')}else{P().bonus[P().hq]-=3;S.pendAtk=1;log('🎯 Η αντεπίθεση απέτυχε: −3 φήμη, και η ομάδα ετοιμάζει επίθεση.')}},()=>P().cash>=6],
+    ['Αγνόηση',()=>{S.pendAtk=1}]]}),
+ ()=>({title:'Κέντρα internet έκτακτης ανάγκης',tag:'Κυβερνοεπιχείρηση · φανταστικό γεγονός',real:'',src:[],
+   game:'Ισχυρός σεισμός σε φανταστική περιοχή της Μεσογείου έκοψε τα δίκτυα. Ο ευρωπαϊκός μηχανισμός πολιτικής προστασίας (rescEU) ζητά από εταιρείες να στήσουν προσωρινά κέντρα internet έκτακτης ανάγκης.',
+   choices:[['Δωρεάν κέντρα (5 εκ. €)',()=>{P().cash-=5;for(const r in P().bonus)P().bonus[r]+=2;log('🆘 Στήσατε κέντρα internet έκτακτης ανάγκης: +2 φήμη παντού.')},()=>P().cash>=5],['Όχι',()=>{}]]}),
+ ()=>S.ally||S.allyAsked?null:({title:'Πρόσκληση στη Cyber Alliance',tag:'Κυβερνοεπιχείρηση · φανταστικό γεγονός',real:'',src:[],
+   game:'Η Cyber Alliance (φανταστική συμμαχία εταιρειών και οργανισμών) ανταλλάσσει πληροφορίες για απειλές. Συνδρομή 3 εκ. € και 0,5 εκ. € τον μήνα: +5 κυβερνοάμυνα. Προσοχή: αν αποκαλυφθεί dark op σας ή πωλήσεις υπό κυρώσεις, σας διώχνουν.',
+   choices:[['Ένταξη (3 εκ. €)',()=>{S.allyAsked=1;P().cash-=3;S.ally=1;log('🛡 Μπήκατε στη Cyber Alliance: +5 κυβερνοάμυνα.')},()=>P().cash>=3],['Όχι',()=>{S.allyAsked=1}]]}),
+ ()=>{const k=['h','n','k'].find(x=>S.comps[x].cash<30&&opDC(x).length>=2);if(!k)return null;const c=S.comps[k],j=c.dcs.findIndex(d=>!d.left),d=c.dcs[j];if(j<0)return null;const pr=Math.round(dcVal(d)*.8);
+   return {title:`Ευκαιρία εξαγοράς: ${c.name}`,tag:'Οικονομία · φανταστικό γεγονός',real:'',src:[],game:`Η ${c.name} έχει πρόβλημα ρευστότητας και πουλά το ${SIZE[d.t].n} της στην πόλη ${nm(d.c)} στο 80% της αξίας του: ${pr} εκ. €.`,
+    choices:[[`Αγορά (${pr} εκ. €)`,()=>{if(c.dcs[j]!==d)return;P().cash-=pr;c.cash+=pr;c.dcs.splice(j,1);P().dcs.push({...d,ppa:false});log(`💼 Εξαγοράσατε το ${SIZE[d.t].n} της ${c.name} στην πόλη ${nm(d.c)}.`)},()=>P().cash>=pr],['Όχι',()=>{}]]}}];
+function cyberCard(){const L=CYC.map((f,i)=>[i,f()]).filter(x=>x[1]&&x[0]!==S.lastCy);if(!L.length)return false;const x=L[Math.floor(Math.random()*L.length)];S.lastCy=x[0];fire(x[1]);return true}
+function opsPanel(){const was=S.speed;setSpeed(0);const p=P();
+  const draw=()=>{const R=['h','n','k'];const opB=id=>{const q=OPS[id],cd=!opReady(id),need=id==='red'&&tms('p','hack').length<2;
+     if(q.dark)return `<div class="tnode"><b>${q.ic} ${q.n} (${q.cost} εκ. €)</b><span class="small">${q.d}</span>${cd?`<span class="small">Ξανά σε ${S.opCd[id]-S.m} μήνες</span>`:`<div class="row">${R.map(k=>`<button data-op="${id}:${k}" ${p.cash<q.cost?'disabled':''} title="Επιτυχία ${Math.round(opChance(k)*100)}% · αποκάλυψη ${Math.round(opDetect(k)*100)}%"><span style="color:${COL[k]}">●</span> ${esc(S.comps[k].name.split(' ')[0])} ${Math.round(opChance(k)*100)}%</button>`).join('')}</div>`}</div>`;
+     return `<div class="tnode"><b>${q.ic} ${q.n}${q.cost?` (${q.cost} εκ. €)`:''}</b><span class="small">${q.d}</span>${cd?`<span class="small">Ξανά σε ${S.opCd[id]-S.m} μήνες</span>`:`<div class="row"><button data-op="${id}:" ${p.cash<q.cost||need?'disabled':''}>${need?'Χρειάζονται 2 White hackers':'Εκτέλεση'}</button></div>`}</div>`};
+   const sanc=SANC.filter(([f])=>S.flags[f]);
+   $('mbox').innerHTML=`<span class="tag">Επιχειρήσεις</span><h2>🎯 Επιχειρήσεις</h2>
+   <p>Κυβερνοάμυνα ${defense('p')}/100 · White hackers επίπεδο ${tlv('p','hack')} · ${hasRed()?'Cyber Range & Red Team ✓':'χωρίς Cyber Range & Red Team'} · ${S.ally?'μέλος Cyber Alliance':'όχι μέλος Cyber Alliance'} · <b>Παγκόσμια φήμη ${fmt(gRep('p'))}</b> (μέσος όρος ΕΕ, ΗΠΑ, Κίνας).</p>
+   <div class="ops"><h3>🛡 Άμυνα και ασκήσεις</h3><div class="staff">${['blue','red','intl'].map(opB).join('')}</div>
+   <h3>🕶️ Dark operations κατά αντιπάλων</h3><p class="small">Κρυφές επιχειρήσεις κατά φανταστικών εταιρειών. Η πιθανότητα επιτυχίας ανεβαίνει με White hackers, Cyber Range & Red Team και τη σταρ κυβερνοασφάλειας, και πέφτει με την άμυνα του στόχου. Αν αποκαλυφθείτε: πρόστιμο 20 εκ. € και −8 φήμη σε όλες τις περιοχές. Οι αντίπαλοι κάνουν κι αυτοί dark ops εναντίον σας.</p><div class="staff">${['spy','sab','dis'].map(opB).join('')}</div>
+   <h3>🚫 Αγορές υπό κυρώσεις</h3>${sanc.length?`<p class="small">Πωλήσεις μέσω μεσαζόντων: +3 εκ. € τον μήνα για κάθε αγορά, αλλά κάθε μήνα περίπου 3,5% κίνδυνος αποκάλυψης ανά αγορά (πρόστιμο 40 εκ. €, −15 φήμη παντού, αποβολή από τη Cyber Alliance).</p><div class="row">${sanc.map(([f,n])=>`<button data-sell="${f}" class="${(S.sell||{})[f]?'pri':''}">${(S.sell||{})[f]?'✓ Πωλήσεις σε':'Χωρίς πωλήσεις σε'} ${n}</button>`).join('')}</div>`:'<p class="small">Οι κάρτες κυρώσεων (Ρωσία, Β. Κορέα, Ιράν) εμφανίζονται κατά τη διάρκεια του παιχνιδιού.</p>'}
+   <h3>📈 Επενδύσεις σε startups</h3><p class="small">Η απόδοση φαίνεται σε 3–5 χρόνια: 50% πιθανότητα να χαθούν τα χρήματα, 35% να διπλασιαστούν, 15% να πενταπλασιαστούν. Νέες startups κάθε χρόνο.</p>
+   <div class="row">${(S.offers||[]).map((o,i)=>`<span class="small"><b>${esc(o)}</b>:</span><button data-inv="${i}:10" ${p.cash<10?'disabled':''}>10 εκ. €</button><button data-inv="${i}:25" ${p.cash<25?'disabled':''}>25 εκ. €</button>`).join('')||'<span class="small">Καμία διαθέσιμη startup αυτή τη στιγμή.</span>'}</div>
+   ${(S.inv||[]).length?`<p class="small">${S.inv.map(x=>`${esc(x.n)}: ${x.amt} εκ. € → ${x.done?x.ret+' εκ. €':'σε εξέλιξη'}`).join(' · ')}</p>`:''}
+   <h3>🏆 Βραβεία</h3><p class="small">Κάθε 2 χρόνια απονέμονται τα βραβεία «Πράσινο cloud της χρονιάς», «Καινοτομία AI» και «Κυβερνοασφάλεια» (+2 φήμη παντού). Μετράνε η καθαρή ενέργεια, ο δείκτης Research, η κυβερνοάμυνα και η παγκόσμια φήμη.</p></div>
+   <div class="row"><button class="pri" id="tclose">Κλείσιμο</button></div>`;
+   const res=$('mbox').querySelector('.ops');
+   $('mbox').querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{const [id,k]=b.dataset.op.split(':');const m=runOp(id,k||null);render();draw();if(m)$('mbox').querySelector('.ops').insertAdjacentHTML('afterbegin',`<p class="ok">${esc(m)}</p>`)});
+   $('mbox').querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>{S.sell=S.sell||{};S.sell[b.dataset.sell]=!S.sell[b.dataset.sell];render();draw()});
+   $('mbox').querySelectorAll('[data-inv]').forEach(b=>b.onclick=()=>{const [i,a]=b.dataset.inv.split(':');invest(+i,+a);render();draw()});
+   $('tclose').onclick=()=>{$('modal').classList.remove('show');$('mbox').classList.remove('wide');setSpeed(was);render()}};
+  if(!S.offers)S.offers=STUPS.slice().sort(()=>Math.random()-.5).slice(0,2);
+  $('mbox').classList.add('wide');draw();$('modal').classList.add('show')}
+// ===== προσωπικό
+const SPC={tech:{n:'Τεχνικοί και εργάτες',ic:'👷',d:'−3% χρόνος κατασκευής ανά επίπεδο'},net:{n:'Network/IT engineers',ic:'🌐',d:'−2% λειτουργικό κόστος (opex) ανά επίπεδο'},sw:{n:'Software engineers',ic:'💻',d:'+0,5 πόντος έρευνας τον μήνα και +2 κυβερνοάμυνα ανά επίπεδο'},hw:{n:'Hardware/Chip engineers',ic:'🔧',d:'−3% κόστος εργοστασίων Βιομηχανίας ανά επίπεδο'},ai:{n:'AI engineers',ic:'🧠',d:'+2% έσοδα AI και +0,5 πόντος έρευνας ανά επίπεδο'},hack:{n:'White hackers',ic:'🛡️',d:'+4 κυβερνοάμυνα ανά επίπεδο'}};
+const TMAX=5,HIRE=5,SAL={j:.3,s:.6};
+const STARS=[{id:'okafor',n:'Dr. Lina Okafor-Varga',f:'AI',e:{rp:3,aib:.05},d:'+3 πόντοι έρευνας τον μήνα και +5% έσοδα AI'},{id:'halv',n:'Prof. Teodor Halvorsen',f:'Quantum',e:{rp:4},d:'+4 πόντοι έρευνας τον μήνα'},{id:'cast',n:'Mira Castellanos',f:'Κυβερνοασφάλεια',e:{def:15},d:'+15 κυβερνοάμυνα'},{id:'sod',n:'Arjun Sødergren',f:'Chips',e:{indc:.1,aic:.05},d:'−10% κόστος Βιομηχανίας και −5% κόστος AI Campus/Hyperscale'},{id:'ilunga',n:'Yusuf Ilunga-Moreau',f:'Δίκτυα',e:{opex:.08},d:'−8% λειτουργικό κόστος'},{id:'kuro',n:'Hana Kurosawa-Bell',f:'Κατασκευές',e:{build:.1},d:'−10% χρόνος κατασκευής'}];
+const tms=(k,s)=>(S.comps[k].tm||[]).filter(x=>!s||x.s===s);
+const tlv=(k,s)=>tms(k,s).reduce((a,x)=>a+(x.sr?2:1),0);
+const stE=(k,e)=>(S.starsHired||[]).filter(x=>x.k===k&&S.m<x.until).reduce((a,x)=>a+((STARS.find(z=>z.id===x.id)||{e:{}}).e[e]||0),0);
+const salary=k=>tms(k).reduce((a,x)=>a+(x.sr?SAL.s:SAL.j),0);
+const fastTrain=k=>(S.comps[k].cb||[]).some(x=>!x.left&&x.t==='acad')||rsOp(k).some(x=>x.t==='uni');
+const indCost=(k,t)=>Math.round(IND[t].cost*(1-.03*tlv(k,'hw'))*(1-stE(k,'indc')));
+const myRep=k=>{const c=S.comps[k];return c.hq==='other'?Math.max(...Object.values(c.rep)):c.rep[c.hq]};
+const rkOf=k=>{const L=['p','h','n','k'],v=L.map(x=>S.comps[x].rpt||0);return [...v].sort((a,b)=>b-a).indexOf(v[L.indexOf(k)])+1};
+const starScore=(k,b)=>b*(1+(myRep(k)+gRep(k))/200+({1:.3,2:.2,3:.1}[rkOf(k)]||0));
+function staff(){const p=P();p.tm=p.tm||[];const need=fastTrain('p')?18:36;
+  p.tm.forEach(x=>{x.age=(x.age||0)+1;if(!x.sr&&x.age>=need){x.sr=1;log(`👥 Μια ομάδα ${SPC[x.s].n} έγινε senior (διπλό μπόνους).`)}});p.cost+=salary('p');
+  if(!S.starPlan){const L=STARS.map(x=>x.id).sort(()=>Math.random()-.5),n=Math.random()<.5?2:3;let m=S.m+20+Math.floor(Math.random()*12);S.starPlan=[];
+    for(let i=0;i<n;i++){if(m>(S.months||300)-8)break;S.starPlan.push({id:L[i],at:m});m+=48+Math.floor(Math.random()*25)}}
+  const so=S.starOpen;if(so&&S.m>=so.until){S.starOpen=null;const st=STARS.find(z=>z.id===so.id),bids={};if(so.bid)bids.p=so.bid;
+    ['h','n','k'].forEach(k=>{const c=S.comps[k];if(c.cash>25&&Math.random()<.6)bids[k]=Math.round(Math.min(c.cash*.2,8+Math.random()*30))});
+    const ks=Object.keys(bids).sort((a,b)=>starScore(b,bids[b])-starScore(a,bids[a]));
+    if(!ks.length)log(`⭐ ${st.n} δεν δέχτηκε καμία πρόταση και έμεινε στην πανεπιστημιακή έρευνα.`);
+    else{const w=ks[0];S.comps[w].cash-=bids[w];S.starsHired=S.starsHired||[];S.starsHired.push({id:st.id,k:w,until:S.m+120});
+      log(w==='p'?`⭐ ${st.n} έρχεται στην εταιρεία σας για 10 χρόνια (${bids.p} εκ. €): ${st.d}.`:`⭐ ${st.n} επέλεξε την ${S.comps[w].name}${so.bid?' αντί για εσάς':''}.`)}}
+  (S.starsHired||[]).forEach(x=>{if(x.until===S.m)log(`⭐ ${STARS.find(z=>z.id===x.id).n} αποσύρθηκε από την ${S.comps[x.k].name}.`)});
+  const nx=(S.starPlan||[])[0];if(nx&&S.m>=nx.at&&!S.starOpen){S.starPlan.shift();S.starOpen={id:nx.id,until:S.m+3,bid:0};S.pendStar=1}}
+function starNews(){const so=S.starOpen;if(!so)return;const st=STARS.find(z=>z.id===so.id);
+  fire({title:`⭐ Σταρ στην αγορά: ${st.n}`,tag:'Φανταστικό γεγονός · Προσωπικό',real:'',src:[],
+    game:`${st.n} (${st.f}) ψάχνει νέο εργοδότη για τα επόμενα 10 χρόνια. Όφελος: ${st.d}. Όλες οι εταιρείες μπορούν να κάνουν προσφορά μέσα σε 3 μήνες. Κερδίζει το καλύτερο σκορ: προσφορά × (1 + φήμη στην έδρα/100 + μπόνους θέσης στον δείκτη Research). Πληρώνετε μόνο αν κερδίσετε. Μπορείτε να αλλάξετε την προσφορά από το κουμπί «👥 Προσωπικό».`,
+    choices:[...[20,35,50].map(v=>[`Προσφορά ${v} εκ. €`,()=>{so.bid=v;log(`⭐ Κάνατε προσφορά ${v} εκ. € στην/στον ${st.n}.`)},()=>P().cash>=v]),['Όχι τώρα',()=>{}]]})}
+function hire(s){const p=P();if(tms('p',s).length>=TMAX||p.cash<HIRE)return;p.cash-=HIRE;p.tm.push({s,age:0,sr:0});log(`👥 Προσλάβατε junior ομάδα: ${SPC[s].n}.`)}
+function letGo(s){const p=P(),L=p.tm.filter(x=>x.s===s);if(!L.length)return;const x=L.find(y=>!y.sr)||L[0];p.tm.splice(p.tm.indexOf(x),1);log(`👥 Μια ομάδα ${SPC[s].n} αποχώρησε.`)}
+function scholar(s){const p=P();if(tms('p',s).length>=TMAX||p.cash<10||(S.schNext||0)>S.m)return;p.cash-=10;p.tm.push({s,age:0,sr:0});p.bonus[p.hq]=(p.bonus[p.hq]||0)+1;S.schNext=S.m+12;log(`🎓 Υποτροφίες: νέα junior ομάδα ${SPC[s].n} και +1 φήμη ${REG[p.hq]||''}.`)}
+function staffPanel(){const was=S.speed;setSpeed(0);const p=P();p.tm=p.tm||[];
+  const draw=()=>{const ft=fastTrain('p'),so=S.starOpen,st=so&&STARS.find(z=>z.id===so.id);
+   $('mbox').innerHTML=`<span class="tag">Προσωπικό και ταλέντα</span><h2>👥 Προσωπικό</h2>
+   <p>Μισθοί: <b>${fmt(salary('p'))} εκ. € τον μήνα</b> · ${p.tm.length} ομάδες · ταμείο ${fmt(p.cash)} εκ. €.</p>
+   <p class="small">Μια junior ομάδα κοστίζει ${HIRE} εκ. € εφάπαξ και ${fmt(SAL.j)} εκ. € τον μήνα. Γίνεται senior σε ${ft?18:36} μήνες ${ft?'(γρήγορη εκπαίδευση χάρη σε Digital Skills Academy ή University Partnership)':'(σε 18 αν έχετε Digital Skills Academy ή University Partnership)'}. Η senior ομάδα δίνει διπλό μπόνους (επίπεδο 2) και κοστίζει ${fmt(SAL.s)} εκ. € τον μήνα. Έως ${TMAX} ομάδες ανά ειδικότητα. Οι υποτροφίες (scholarships) κοστίζουν 10 εκ. €, φέρνουν δωρεάν junior ομάδα και +1 φήμη στην έδρα, μία φορά ανά 12 μήνες.</p>
+   <div class="staff">${Object.keys(SPC).map(s=>{const q=SPC[s],L=tms('p',s),j=L.filter(x=>!x.sr).length,sr=L.length-j,lv=tlv('p',s);
+     return `<div class="tnode ${lv?'done':''}"><b>${q.ic} ${esc(q.n)}</b><span class="small">${esc(q.d)}</span><span class="small">Junior ${j} · Senior ${sr} · <b>επίπεδο ${lv}</b></span><div class="row"><button data-hire="${s}" ${L.length>=TMAX||p.cash<HIRE?'disabled':''}>+ Πρόσληψη</button><button data-let="${s}" ${L.length?'':'disabled'}>− Αποχώρηση</button>${s==='ai'||s==='sw'?`<button data-sch="${s}" ${L.length>=TMAX||p.cash<10||(S.schNext||0)>S.m?'disabled':''}>🎓 Υποτροφίες</button>`:''}</div></div>`}).join('')}</div>
+   <h3>⭐ Σταρ</h3>
+   ${st?`<p><b>${esc(st.n)}</b> (${esc(st.f)}) ψάχνει εργοδότη έως ${dateOf(so.until).split(' · ')[0]}. Όφελος για 10 χρόνια: ${esc(st.d)}. Η προσφορά σας μετράει μαζί με τη φήμη σας στην έδρα (${fmt(myRep('p'))}) και τη θέση σας στον δείκτη Research (${rkOf('p')}η). Πληρώνετε μόνο αν κερδίσετε.</p>
+   <div class="row">${[10,20,35,50].map(v=>`<button data-bid="${v}" class="${so.bid===v?'pri':''}" ${p.cash<v?'disabled':''}>${v} εκ. €</button>`).join('')}<span class="small">${so.bid?`Προσφορά σας: ${so.bid} εκ. € · σκορ ${fmt(starScore('p',so.bid))}`:'Δεν έχετε κάνει προσφορά.'}</span></div>`:'<p class="small">Κανένας σταρ στην αγορά αυτή τη στιγμή. Σε κάθε παιχνίδι εμφανίζονται 2 ή 3, περίπου ανά 5 χρόνια.</p>'}
+   ${(S.starsHired||[]).length?`<p class="small">${S.starsHired.map(x=>{const z=STARS.find(y=>y.id===x.id);return `<span style="color:${COL[x.k]}">●</span> ${esc(z.n)} → ${esc(S.comps[x.k].name)}${S.m>=x.until?' (αποσύρθηκε)':''}`}).join(' · ')}</p>`:''}
+   <div class="row"><button class="pri" id="tclose">Κλείσιμο</button></div>`;
+   const q=(a,f)=>$('mbox').querySelectorAll(`[${a}]`).forEach(x=>x.onclick=()=>{f(x.getAttribute(a));render();draw()});
+   q('data-hire',hire);q('data-let',letGo);q('data-sch',scholar);q('data-bid',v=>{if(S.starOpen)S.starOpen.bid=+v});
+   $('tclose').onclick=()=>{$('modal').classList.remove('show');$('mbox').classList.remove('wide');setSpeed(was);render()}};
+  $('mbox').classList.add('wide');draw();$('modal').classList.add('show')}
+function techPanel(){const was=S.speed;setSpeed(0);const p=P();
+  const draw=()=>{const R=['p','h','n','k'].map(k=>`<span style="color:${COL[k]}">●</span> ${esc(S.comps[k].name)}: ${fmt(S.comps[k].rpt||0)}`).join(' · ');
+   $('mbox').innerHTML=`<span class="tag">Έρευνα και τεχνολογίες</span><h2>🔬 Δέντρο τεχνολογιών</h2>
+   <p>Διαθέσιμοι πόντοι: <b>${fmt(p.rp||0)}</b> · +${fmt(rpRate('p'))} τον μήνα από ${rsOp('p').length} κτίρια έρευνας. Χτίστε Research Lab, University Partnership και Center of Excellence από την καρτέλα «🔬 Έρευνα» των κατασκευών.</p>
+   <p class="small">Δείκτης Research (σύνολο πόντων): ${R}. Όποιος φτάσει πρώτος σε ένα επίπεδο παίρνει πατέντα (0,5 × επίπεδο εκ. € τον μήνα για 10 χρόνια). Όποιος φτάσει αργότερα πληρώνει άδεια 5 × επίπεδο εκ. € στον κάτοχο.</p>
+   <div class="tree">${Object.keys(BR).map(b=>`<div class="tcol"><h3>${BR[b].ic} ${BR[b].n}</h3>${TECH[b].map((t,i)=>{const done=tl('p',b)>i,next=tl('p',b)===i,h=(S.pat||{})[b+(i+1)];
+     return `<div class="tnode ${done?'done':''}"><b>${i+1}. ${esc(t[0])}</b><span class="small">${esc(t[1])}</span><span class="small">${h?`Πατέντα: <span style="color:${COL[h]}">${esc(S.comps[h].name)}</span>`:'Πατέντα: ελεύθερη'}</span>${done?'<span class="ok">✓ Ερευνήθηκε</span>':next?`<button data-tu="${b}" ${p.rp<TCOST[i]?'disabled':''}>Έρευνα (${TCOST[i]} πόντοι)${h&&h!=='p'?` + άδεια ${5*(i+1)} εκ. €`:''}</button>`:`<span class="small">${TCOST[i]} πόντοι</span>`}</div>`}).join('')}</div>`).join('')}</div>
+   <div class="row"><button class="pri" id="tclose">Κλείσιμο</button></div>`;
+   $('mbox').querySelectorAll('[data-tu]').forEach(x=>x.onclick=()=>{unlock('p',x.dataset.tu);render();draw()});
+   $('tclose').onclick=()=>{$('modal').classList.remove('show');$('mbox').classList.remove('wide');setSpeed(was);render()}};
+  $('mbox').classList.add('wide');draw();$('modal').classList.add('show')}
+const leadConts=()=>Object.keys(S.share||{}).filter(ct=>{const o=S.share[ct],me=o.p||0;return me>0&&me>=.1*(S.ctot[ct]||1)&&Object.entries(o).every(([k,v])=>k==='p'||v<me)});
+const scen=()=>SCEN.find(x=>x.id===(S.scen||'world'))||SCEN[0];
+function goals(){return scen().goals()}
+function rival(k){const c=S.comps[k];const has=new Set(c.dcs.map(d=>d.c));
+  const old=c.dcs.find(d=>!d.left&&S.gen-d.gen>=2);if(old&&c.cash>SIZE[old.t].cost*.4+30){c.cash-=Math.round(SIZE[old.t].cost*.4);old.gen=S.gen;old.left=2;return}
+  const score=x=>{let s=S.dem[IDX[x.id]];if(k==='h')s*=x.reg==='US'?1.6:x.reg==='CN'?0:1;if(k==='n')s*=x.reg==='EU'?(x.gr/50):x.grp==='uk'?.6:0;if(k==='k')s*=['as','tw','kr','jp','id','ph','au'].includes(x.grp)?(x.reg==='CN'?.7:1.5):.15;return s};
+  const pick=C.filter(x=>!has.has(x.id)&&score(x)>0).sort((a,b)=>score(b)-score(a))[0];
+  let t=null,city=pick;const ai=c.dcs.filter(d=>d.t==='ai').length;
+  if(S.m>=30&&ai<1+Math.floor(S.m/90)){const home=k==='h'?'phx':k==='n'?'sto':'kul';if(c.cash>costOf(home,'ai',k)+30){t='ai';city=cityOf(home)}}
+  if(!t&&pick){if(c.cash>costOf(pick.id,'reg',k)+30)t='reg';else if(c.cash>costOf(pick.id,'edge',k)+30)t='edge'}
+  if(!t)return;c.cash-=costOf(city.id,t,k);c.dcs.push({c:city.id,t,left:buildTime(city.id,t,k),ppa:k==='n',gen:genFor(k)});
+  log(`${c.name}: ανακοίνωσε ${SIZE[t].n} στην πόλη ${city.name}.`)}
+
+// ---------- κάρτες ----------
+const EVENTS=[
+{id:'sanru',when:()=>6,title:'Κυρώσεις της ΕΕ κατά της Ρωσίας',tag:'Πραγματική πολιτική · ΕΕ',
+ real:'Ο Κανονισμός (ΕΕ) 833/2014 του Συμβουλίου θεσπίζει περιοριστικά μέτρα λόγω των ενεργειών της Ρωσίας στην Ουκρανία. Από το 2022 έχει επεκταθεί πολλές φορές, με απαγορεύσεις εξαγωγών αγαθών διπλής χρήσης και προηγμένης τεχνολογίας, όπως ημιαγωγοί και εξοπλισμός υπολογιστών.',
+ game:'Απαγορεύεται να πουλάτε AI servers, chips και υπηρεσίες cloud στη ρωσική αγορά. Από το κουμπί «🎯 Επιχειρήσεις» μπορείτε να πουλάτε μέσω μεσαζόντων (+3 εκ. € τον μήνα), αλλά κάθε μήνα υπάρχει κίνδυνος αποκάλυψης: πρόστιμο 40 εκ. € και −15 φήμη σε όλες τις περιοχές.',
+ src:[['EUR-Lex, Κανονισμός 833/2014','https://eur-lex.europa.eu/eli/reg/2014/833/oj'],['Ευρωπαϊκή Επιτροπή, μέτρα για τη Ρωσία','https://taxation-customs.ec.europa.eu/customs/international-affairs/eu-measures-following-russian-invasion-ukraine_en']],apply(){S.flags.san_ru=1}},
+{id:'sankp',when:()=>62,title:'Κυρώσεις κατά της Βόρειας Κορέας',tag:'Πραγματική πολιτική · ΟΗΕ και ΕΕ',
+ real:'Ο Κανονισμός (ΕΕ) 2017/1509 του Συμβουλίου εφαρμόζει τις κυρώσεις του Συμβουλίου Ασφαλείας του ΟΗΕ κατά της ΛΔ Κορέας, από την απόφαση 1718 (2006) και μετά, και προσθέτει αυτόνομα μέτρα της ΕΕ.',
+ game:'Απαγορεύονται οι πωλήσεις τεχνολογίας στη Β. Κορέα. Οι πωλήσεις μέσω μεσαζόντων από το «🎯 Επιχειρήσεις» φέρνουν +3 εκ. € τον μήνα, με τον ίδιο κίνδυνο προστίμου και απώλειας φήμης.',
+ src:[['EUR-Lex, Κανονισμός 2017/1509','https://eur-lex.europa.eu/eli/reg/2017/1509/oj']],apply(){S.flags.san_kp=1}},
+{id:'sanir',when:()=>76,title:'Επαναφορά κυρώσεων κατά του Ιράν',tag:'Πραγματική πολιτική · ΟΗΕ και ΕΕ',
+ real:'Στα τέλη Σεπτεμβρίου 2025 επανήλθαν οι κυρώσεις του Συμβουλίου Ασφαλείας του ΟΗΕ κατά του Ιράν (μηχανισμός snapback). Η ΕΕ τις επανέφερε με την Απόφαση (ΚΕΠΠΑ) 2025/1972 και τον Κανονισμό (ΕΕ) 2025/1982.',
+ game:'Απαγορεύονται οι πωλήσεις προηγμένης τεχνολογίας στο Ιράν. Οι πωλήσεις μέσω μεσαζόντων από το «🎯 Επιχειρήσεις» φέρνουν +3 εκ. € τον μήνα, με κίνδυνο προστίμου και απώλειας φήμης.',
+ src:[['EUR-Lex, Κανονισμός 2025/1982','https://eur-lex.europa.eu/eli/reg/2025/1982/oj'],['EUR-Lex, Απόφαση 2025/1972','https://eur-lex.europa.eu/eli/dec/2025/1972/oj/eng']],apply(){S.flags.san_ir=1}},
+{id:'cybsan',when:()=>84,title:'Κυρώσεις της ΕΕ για κυβερνοεπιθέσεις',tag:'Πραγματική πολιτική · ΕΕ',
+ real:'Ο Κανονισμός (ΕΕ) 2019/796 του Συμβουλίου επιτρέπει περιοριστικά μέτρα (δέσμευση κεφαλαίων, απαγόρευση εισόδου) κατά προσώπων και οντοτήτων που ευθύνονται για κυβερνοεπιθέσεις που απειλούν την Ένωση ή τα κράτη μέλη της.',
+ game:'Όταν εντοπίζετε και καταγγέλλετε αντίπαλο που σας επιτέθηκε, η ποινή του γίνεται βαρύτερη: πρόστιμο 35 αντί για 20 εκ. € και −10 αντί για −6 φήμη.',
+ src:[['EUR-Lex, Κανονισμός 2019/796','https://eur-lex.europa.eu/eli/reg/2019/796/oj']],apply(){S.flags.cybsan=1}},
+{id:'chips',when:()=>1,title:'European Chips Act',tag:'Πραγματική πολιτική · ΕΕ',
+ real:'Κανονισμός (ΕΕ) 2023/1781 της 13ης Σεπτεμβρίου 2023, σε ισχύ από 21/9/2023. Στόχος: να διπλασιαστεί το μερίδιο της ΕΕ στην παγκόσμια αγορά ημιαγωγών από 10% σε τουλάχιστον 20% έως το 2030.',
+ game:'Εταιρείες με έδρα στην ΕΕ χτίζουν AI Campus σε πόλεις της ΕΕ με 20% χαμηλότερο κόστος.',src:[['EUR-Lex, Κανονισμός 2023/1781','https://eur-lex.europa.eu/eli/reg/2023/1781/oj'],['Συμβούλιο της ΕΕ','https://www.consilium.europa.eu/en/policies/eu-chips-industry/']],apply(){S.flags.chips=1}},
+{id:'chipsus',when:()=>4,title:'CHIPS and Science Act (ΗΠΑ)',tag:'Πραγματική πολιτική · ΗΠΑ',
+ real:'Νόμος των ΗΠΑ που υπογράφηκε στις 9 Αυγούστου 2022, με κίνητρα για την παραγωγή ημιαγωγών στις ΗΠΑ.',
+ game:'Εταιρείες με έδρα στις ΗΠΑ χτίζουν AI Campus σε πόλεις των ΗΠΑ με 20% χαμηλότερο κόστος.',src:[['Λευκός Οίκος, Fact Sheet (2022)','https://bidenwhitehouse.archives.gov/briefing-room/statements-releases/2022/08/09/fact-sheet-chips-and-science-act-will-lower-costs-create-jobs-strengthen-supply-chains-and-counter-china']],apply(){S.flags.chipsUS=1}},
+{id:'aif',when:()=>8,title:'AI Factories',tag:'Πραγματική πολιτική · ΕΕ',
+ real:'Η ΕΕ έχει επιλέξει 19 AI Factories και 13 «κεραίες» (antennas) σε 16 χώρες. Η ελληνική AI Factory ονομάζεται Faros.',
+ game:'Συνεργασία με τη Faros: 10 εκ. € αν έχετε data center στην Ελλάδα, αλλιώς 18 εκ. €. Δίνει μόνιμα +10 φήμη στην ΕΕ.',src:[['Ευρωπαϊκή Επιτροπή, AI Factories','https://digital-strategy.ec.europa.eu/pt/policies/ai-factories']],
+ choices:[['Συνεργασία με τη Faros',()=>{const gr=S.comps.p.dcs.some(d=>cityOf(d.c).cc==='Ελλάδα'),c=gr?10:18;S.comps.p.cash-=c;S.comps.p.bonus.EU+=10;log(`Συνεργασία με την AI Factory Faros (${c} εκ. €).`)}],['Όχι τώρα',()=>{S.comps.n.bonus.EU+=5;log('Η Nordvik Data συνεργάζεται με μια σκανδιναβική AI Factory.')}]]},
+{id:'expcn',when:()=>12,title:'Έλεγχοι εξαγωγών chips προς την Κίνα',tag:'Πραγματική πολιτική · ΗΠΑ',
+ real:'Από τις 15/1/2026 οι εξαγωγές chips όπως το H200 προς την Κίνα εξετάζονται κατά περίπτωση και υπό αυστηρούς όρους. Σύμφωνα με αναφορές, η Κίνα δεν εγκρίνει εισαγωγές H200 πέρα από εξαιρέσεις.',
+ game:'Για εταιρείες με έδρα την Κίνα και για όλα τα AI Campus σε κινεζικές πόλεις: +40% κόστος και +6 μήνες κατασκευής.',src:[['Covington & Burling (2026)','https://www.cov.com/news-and-insights/insights/2026/01/us-commerce-department-revises-license-review-policy-for-exports-of-certain-advanced-computing-commodities-to-china-and-macau']],apply(){S.flags.exportCN=1}},
+{id:'lic',when:()=>18,title:'Άδειες για AI chips σε data centers πέντε χωρών',tag:'Πραγματική πολιτική · ΗΠΑ',
+ real:'Τον Νοέμβριο του 2026 ανακοινώθηκε απαίτηση άδειας των ΗΠΑ για αποστολές προηγμένων chips σε data centers σε Σιγκαπούρη, Μαλαισία, Ταϊλάνδη, Ινδονησία και Βραζιλία. (Οι λεπτομέρειες του κανόνα δεν έχουν επαληθευτεί πλήρως.)',
+ game:'Τα AI Campus σε Σιγκαπούρη, Κουάλα Λουμπούρ, Μπανγκόκ, Τζακάρτα και Σάο Πάολο χρειάζονται 4 μήνες περισσότερους.',src:[['Bloomberg Law (2026)','https://news.bgov.com/artificial-intelligence/us-moves-to-curb-remote-access-to-nvidias-advanced-ai-chips-1']],apply(){S.flags.lic=1}},
+{id:'cada',when:()=>24,title:'Cloud and AI Development Act (πρόταση)',tag:'Πραγματική πολιτική · ΕΕ (πρόταση)',
+ real:'Πρόταση της Επιτροπής της 3ης Ιουνίου 2026. Στόχος ο τριπλασιασμός της χωρητικότητας data centers της ΕΕ σε 5-7 χρόνια. Στις ζώνες επιτάχυνσης η απόφαση για την άδεια βγαίνει μέσα σε 12 μήνες. Η σύνδεση στο δίκτυο ρεύματος δεν καλύπτεται.',
+ game:'Ψηφίζεται τον μήνα 44. Με lobbying (10 επιρροή) ψηφίζεται τον μήνα 32. Μετά, στις ζώνες επιτάχυνσης (Αθήνα, Χανιά, Σόφια, Βουκουρέστι, Μαδρίτη, Λισαβόνα, Μασσαλία, Κοπεγχάγη, Στοκχόλμη, Ελσίνκι) η αδειοδότηση διαρκεί το πολύ 3 μήνες. Η αναμονή για ρεύμα μένει ίδια.',
+ src:[['Ευρωπαϊκή Επιτροπή, πρόταση CADA','https://digital-strategy.ec.europa.eu/en/library/proposal-cloud-and-ai-development-act-cada'],['Norton Rose Fulbright (2026)','https://www.nortonrosefulbright.com/en/insights/publications/2026/11/the-cloud-and-ai-development-act-data-centre-permitting-and-the']],
+ choices:[['Lobbying για ταχύτερη ψήφιση (10 επιρροή)',()=>{S.cadaM=32;S.inf-=10;log('Το lobbying σας επιτάχυνε τον CADA.')},()=>S.inf>=10],['Αναμονή',()=>{}]]},
+{id:'cadaok',when:()=>S.cadaM||44,title:'Ψηφίστηκε ο Cloud and AI Development Act',tag:'Φανταστικό γεγονός',real:'Στην πραγματικότητα ο CADA είναι ακόμη πρόταση (Δεκέμβριος 2026). Το παιχνίδι υποθέτει ότι ψηφίζεται χωρίς αλλαγές.',
+ game:'Στις ζώνες επιτάχυνσης η αδειοδότηση διαρκεί πλέον το πολύ 3 μήνες.',src:[],apply(){S.flags.cada=1}},
+{id:'cut1',when:()=>30,title:'Κοπή καλωδίου στην Ερυθρά Θάλασσα',tag:'Εμπνευσμένο από πραγματικό γεγονός',
+ real:'Τον Σεπτέμβριο του 2025 κόπηκαν υποθαλάσσια καλώδια στην Ερυθρά Θάλασσα (SMW4, IMEWE, FALCON GCX). Η σύνδεση επιβαρύνθηκε σε Ινδία, Πακιστάν και Μέση Ανατολή.',
+ game:'Το καλώδιο Αλεξάνδρεια–Ντουμπάι κόβεται για 6 μήνες. Η κίνηση στρέφεται σε άλλες διαδρομές, αν υπάρχουν.',src:[['Fortune / AP (2025)','https://fortune.com/2025/09/08/red-sea-cable-cuts-disrupt-internet-in-asia-middle-east-houthis-deny-involvement-as-microsoft-warns-of-disruption/']],
+ apply(){cut(['alx|dxb'],6)},hidden:1},
+{id:'giga',when:()=>36,title:'Πρόσκληση για AI Gigafactories',tag:'Πραγματική πολιτική · ΕΕ',
+ real:'Η EuroHPC άνοιξε στις 30/7/2026 πρόσκληση για έως 7 AI Gigafactories σε τουλάχιστον 7 κράτη μέλη, με επιλογή αρχές του 2027.',
+ game:'Η απόφαση βγαίνει τον μήνα 52. Χρειάζεστε AI Campus σε λειτουργία σε πόλη της ΕΕ, φήμη στην ΕΕ ≥ 55 και καθαρή ενέργεια ≥ 60%. Αν επιλεγείτε: +40 μονάδες χωρητικότητας, συμβόλαιο 5 εκ. € τον μήνα, +12 φήμη στην ΕΕ.',
+ src:[['EuroHPC JU (2026)','https://www.eurohpc-ju.europa.eu/eurohpc-joint-undertaking-launches-ai-gigafactories-call-2026-07-30_en']],
+ choices:[['Υποβολή πρότασης (5 εκ. €)',()=>{S.comps.p.cash-=5;S.flags.applied=1;log('Υποβάλατε πρόταση για AI Gigafactory.')}],['Όχι',()=>{}]]},
+{id:'gres',when:()=>52,title:'Αποτελέσματα AI Gigafactories',tag:'Σενάριο παιχνιδιού',real:'',game:'',src:[],hidden:1,
+ apply(){const p=S.comps.p,d=p.dcs.find(d=>d.t==='ai'&&!d.left&&cityOf(d.c).reg==='EU');const ok=S.flags.applied&&d&&p.rep.EU>=55&&p.green>=60;
+  if(ok){S.flags.giga=1;p.bonus.EU+=12;d.giga=1;this.game='Η πρότασή σας επιλέχθηκε! Το AI Campus σας γίνεται AI Gigafactory.'}
+  else this.game=S.flags.applied?'Η πρότασή σας δεν επιλέχθηκε. Χρειαζόταν AI Campus σε λειτουργία στην ΕΕ, φήμη ≥ 55 και καθαρή ενέργεια ≥ 60%.':'Δεν υποβάλατε πρόταση.';
+  if(S.comps.n.dcs.some(d=>d.t==='ai'&&!d.left)){S.comps.n.bonus.EU+=12;this.game+=' Η Nordvik Data επιλέχθηκε για Gigafactory.'}}},
+{id:'nis2',when:()=>15,title:'Οδηγία NIS2 για την κυβερνοασφάλεια',tag:'Πραγματική πολιτική · ΕΕ',
+ real:'Η Οδηγία (ΕΕ) 2022/2555 (NIS2) εφαρμόζεται από τις 18 Οκτωβρίου 2024. Οι πάροχοι υπηρεσιών data centers και cloud περιλαμβάνονται στις οντότητες που πρέπει να λαμβάνουν μέτρα κυβερνοασφάλειας και να αναφέρουν σοβαρά περιστατικά.',
+ game:'Από τώρα η φήμη στην ΕΕ εξαρτάται και από την κυβερνοάμυνα: κάτω από 40 χάνετε σταδιακά έως 4 μονάδες, πάνω από 40 κερδίζετε έως 4.',src:[['Ευρωπαϊκή Επιτροπή (2024)','https://digital-strategy.ec.europa.eu/en/news/new-rules-boost-cybersecurity-eus-critical-entities-and-networks'],['Shoosmiths, NIS2 και data centres','https://shoosmiths.com/insights/articles/nis2-is-here-what-data-centre-providers-customers-europe-cybersecurity-regime']],apply(){S.flags.nis2=1}},
+{id:'aiact',when:()=>21,title:'AI Act: υποχρεώσεις συμμόρφωσης',tag:'Πραγματική πολιτική · ΕΕ',
+ real:'Ο Κανονισμός (ΕΕ) 2024/1689 για την τεχνητή νοημοσύνη (AI Act) τέθηκε σε ισχύ την 1η Αυγούστου 2024. Οι υποχρεώσεις εφαρμόζονται σταδιακά.',
+ game:'Μπορείτε να επενδύσετε σε ομάδα συμμόρφωσης (10 εκ. €, +5 φήμη ΕΕ) ή να κάνετε το ελάχιστο (−4 φήμη ΕΕ).',src:[['EUR-Lex, Κανονισμός 2024/1689','https://eur-lex.europa.eu/eli/reg/2024/1689/oj']],
+ choices:[['Ομάδα συμμόρφωσης (10 εκ. €)',()=>{P().cash-=10;P().bonus.EU+=5;log('Επενδύσατε σε συμμόρφωση με τον AI Act (+5 φήμη ΕΕ).')}],['Το ελάχιστο',()=>{P().bonus.EU-=4;log('Κάνατε την ελάχιστη συμμόρφωση με τον AI Act (−4 φήμη ΕΕ).')}]]},
+{id:'dataact',when:()=>27,title:'Data Act: εύκολη αλλαγή παρόχου cloud',tag:'Πραγματική πολιτική · ΕΕ',
+ real:'Ο Κανονισμός (ΕΕ) 2023/2854 (Data Act) εφαρμόζεται από τις 12 Σεπτεμβρίου 2025. Περιλαμβάνει κανόνες που διευκολύνουν τους πελάτες να αλλάζουν πάροχο cloud.',
+ game:'Οι πελάτες στην ΕΕ αλλάζουν πάροχο πιο εύκολα: όποιος έχει χαμηλή τιμολόγηση κερδίζει 15% περισσότερη προτίμηση στις πόλεις της ΕΕ.',src:[['EUR-Lex, Κανονισμός 2023/2854','https://eur-lex.europa.eu/eli/reg/2023/2854/oj']],apply(){S.flags.dataAct=1}},
+{id:'eed',when:()=>33,title:'Υποχρέωση αναφοράς ενέργειας για data centers',tag:'Πραγματική πολιτική · ΕΕ',
+ real:'Η Οδηγία για την ενεργειακή απόδοση (ΕΕ) 2023/1791 και ο κατ’ εξουσιοδότηση Κανονισμός (ΕΕ) 2024/1364 υποχρεώνουν τα data centers με εγκατεστημένη ισχύ τουλάχιστον 500 kW να δημοσιεύουν στοιχεία ενεργειακής απόδοσης σε ευρωπαϊκή βάση δεδομένων.',
+ game:'Δημοσιεύονται τα στοιχεία: εταιρείες με καθαρή ενέργεια ≥ 60% παίρνουν +3 φήμη ΕΕ, κάτω από 40% χάνουν 3.',src:[['EUR-Lex, Κανονισμός 2024/1364','https://eur-lex.europa.eu/eli/reg_del/2024/1364/oj'],['Ευρωπαϊκή Επιτροπή, Energy performance of data centres','https://energy.ec.europa.eu/topics/energy-efficiency/energy-efficiency-targets-directive-and-rules/energy-efficiency-directive/energy-performance-data-centres_en']],
+ apply(){Object.values(S.comps).forEach(c=>{if(c.green>=60)c.bonus.EU+=3;else if(c.green<40)c.bonus.EU-=3})}},
+{id:'cablesec',when:()=>40,title:'Σχέδιο δράσης της ΕΕ για την ασφάλεια των καλωδίων',tag:'Πραγματική πολιτική · ΕΕ',
+ real:'Τον Φεβρουάριο του 2025 η Επιτροπή και ο Ύπατος Εκπρόσωπος παρουσίασαν σχέδιο δράσης για την ασφάλεια των υποθαλάσσιων καλωδίων (πρόληψη, ανίχνευση, απόκριση και αποκατάσταση, αποτροπή), με χρηματοδότηση για έργα καλωδίων και σκάφη επισκευής.',
+ game:'Τα Sea Cables που ξεκινούν ή καταλήγουν σε πόλη της ΕΕ κοστίζουν 25% λιγότερο.',src:[['Ευρωπαϊκή Επιτροπή (2025)','https://digital-strategy.ec.europa.eu/en/news/commission-and-high-representative-present-strong-actions-enhance-security-submarine-cables'],['EU Action Plan on Cable Security','https://digital-strategy.ec.europa.eu/en/library/eu-action-plan-cable-security-joint-communication']],apply(){S.flags.cablesec=1}},
+{id:'csa',when:()=>48,title:'Cyber Solidarity Act',tag:'Πραγματική πολιτική · ΕΕ',
+ real:'Ο Κανονισμός (ΕΕ) 2025/38 της 19ης Δεκεμβρίου 2024 (Cyber Solidarity Act) δημιουργεί ευρωπαϊκό σύστημα έγκαιρης προειδοποίησης για κυβερνοαπειλές και μηχανισμό έκτακτης ανάγκης, με αποθεματικό κυβερνοασφάλειας.',
+ game:'Εταιρείες με έδρα στην ΕΕ συνδέονται με το ευρωπαϊκό σύστημα προειδοποίησης: +10 κυβερνοάμυνα.',src:[['EUR-Lex, Κανονισμός 2025/38','https://eur-lex.europa.eu/eli/reg/2025/38/oj'],['Ευρωπαϊκή Επιτροπή, Cyber Solidarity','https://digital-strategy.ec.europa.eu/en/policies/cyber-solidarity']],apply(){S.flags.csa=1}},
+{id:'dna',when:()=>56,title:'Digital Networks Act',tag:'Πραγματική πολιτική · ΕΕ (πρόταση)',
+ real:'Στις 21 Ιανουαρίου 2026 η Επιτροπή πρότεινε τον Κανονισμό Digital Networks Act, με απλούστερους κανόνες για τα δίκτυα επικοινωνιών. Είναι ακόμη πρόταση.',
+ game:'Το παιχνίδι υποθέτει ότι ψηφίζεται: τα καλώδια (Ground και Sea) που αγγίζουν πόλη της ΕΕ χτίζονται 25% γρηγορότερα.',src:[['Ευρωπαϊκή Επιτροπή (21/1/2026)','https://commission.europa.eu/news-and-media/news/supporting-digital-connectivity-simpler-rules-2026-01-21_en'],['Πρόταση DNA','https://digital-strategy.ec.europa.eu/en/library/proposal-regulation-digital-networks-act-dna']],apply(){S.flags.dna=1}},
+{id:'cyberfund',when:()=>70,title:'Ευρωπαϊκό Ταμείο Κυβερνοάμυνας',tag:'Φανταστικό γεγονός · ΕΕ',real:'',src:[],
+ game:'Για εταιρείες με έδρα στην ΕΕ, τα Security Operations Center και DDoS Shield κοστίζουν 40% λιγότερο.',apply(){S.flags.cyberfund=1}},
+{id:'glabel',when:()=>90,title:'Ευρωπαϊκό Πράσινο Σήμα Data Center',tag:'Φανταστικό γεγονός · ΕΕ',real:'',src:[],
+ game:'Οι εταιρείες με καθαρή ενέργεια ≥ 80% παίρνουν το σήμα: +5 φήμη ΕΕ τώρα και 10% μεγαλύτερη προτίμηση από τους πελάτες της ΕΕ.',apply(){S.flags.glabel=1;Object.values(S.comps).forEach(c=>{if(c.green>=80)c.bonus.EU+=5})}},
+{id:'heat',when:()=>105,title:'Οδηγία για την επαναχρησιμοποίηση θερμότητας',tag:'Φανταστικό γεγονός · ΕΕ',real:'',src:[],
+ game:'Τα Heat Reuse Networks κοστίζουν 30% λιγότερο. Όσοι έχουν ήδη ένα παίρνουν +4 φήμη ΕΕ.',apply(){S.flags.heat=1;Object.values(S.comps).forEach(c=>{if((c.cb||[]).some(x=>x.t==='heat'&&!x.left))c.bonus.EU+=4})}},
+{id:'eucomp',when:()=>135,title:'Ευρωπαϊκή Ένωση Υπολογιστικής Ισχύος',tag:'Φανταστικό γεγονός · ΕΕ',real:'',src:[],
+ game:'Η EuroHPC ανοίγει σε ιδιωτικούς εταίρους. Με συμμετοχή (15 εκ. €) οι AI Factories σας αποδίδουν διπλά έσοδα και παίρνετε +3 φήμη ΕΕ.',
+ choices:[['Συμμετοχή (15 εκ. €)',()=>{P().cash-=15;S.flags.eucomp=1;P().bonus.EU+=3;log('Συμμετέχετε στην Ευρωπαϊκή Ένωση Υπολογιστικής Ισχύος.')}],['Όχι',()=>{}]]},
+{id:'qci',when:()=>150,title:'Ευρωπαϊκό δίκτυο κβαντικής επικοινωνίας',tag:'Εμπνευσμένο από πραγματική πρωτοβουλία (EuroQCI)',real:'Η ΕΕ αναπτύσσει την πρωτοβουλία EuroQCI για ασφαλή κβαντική επικοινωνία. Τα αποτελέσματα στο παιχνίδι είναι φανταστικά.',src:[['Ευρωπαϊκή Επιτροπή, EuroQCI','https://digital-strategy.ec.europa.eu/en/policies/european-quantum-communication-infrastructure-euroqci']],
+ game:'Το Quantum-Safe Encryption κοστίζει 30% λιγότερο και δίνει +5 επιπλέον κυβερνοάμυνα.',apply(){S.flags.qci=1}},
+{id:'aiact2',when:()=>200,title:'AI Act 2.0',tag:'Φανταστικό γεγονός · ΕΕ',real:'',src:[],
+ game:'Αναθεώρηση του AI Act για τα μοντέλα αιχμής. Οι εταιρείες με AI Campus στην ΕΕ πρέπει να επιλέξουν: ανεξάρτητος έλεγχος (12 εκ. €, +4 φήμη ΕΕ) ή μεταφορά εκπαίδευσης εκτός ΕΕ (−5 φήμη ΕΕ).',
+ choices:[['Ανεξάρτητος έλεγχος (12 εκ. €)',()=>{P().cash-=12;P().bonus.EU+=4}],['Εκτός ΕΕ',()=>{P().bonus.EU-=5}]]},
+...[60,120,180,240].map((m,i)=>({id:'gen'+i,when:()=>m,title:`Νέα γενιά chips (γενιά ${i+2})`,tag:'Φανταστικό γεγονός',real:'',
+ game:'Κυκλοφορεί νέα γενιά AI chips. Τα data centers παλαιότερων γενεών αποδίδουν 15% λιγότερο για κάθε γενιά που μένουν πίσω. Αναβαθμίστε τα από τον πίνακα της πόλης (40% του κόστους κατασκευής, 2 μήνες εκτός λειτουργίας).',src:[],apply(){S.gen=i+2}}))
+];
+const RANDOM=[
+{title:'Κοπή καλωδίων σε θαλάσσιο πέρασμα',tag:'Φανταστικό γεγονός',real:'',game:'',src:[],apply(){const o=[['alx|dxb','alx|mrs'],['lon|nyc','dub|nyc'],['mum|sin','che|sin'],['hkg|sin','hkg|tyo']][Math.floor(Math.random()*4)];cut(o,5);this.game=`Κόπηκαν τα καλώδια ${o.map(x=>x.split('|').map(nm).join('–')).join(' και ')} για 5 μήνες. Όποιος έχει εναλλακτικές διαδρομές κρατά τους πελάτες του.`}},
+{title:'Ενεργειακή κρίση στην Ευρώπη',tag:'Φανταστικό γεγονός',real:'',game:'Για 12 μήνες η ενέργεια στις πόλεις της ΕΕ κοστίζει 40% περισσότερο. Τα Renewable Energy Parks μειώνουν το πλήγμα.',src:[],apply(){S.mods.push({k:'energy',reg:'EU',until:S.m+12})}},
+{title:'Νέο κύμα εφαρμογών AI',tag:'Φανταστικό γεγονός',real:'',game:'Η ζήτηση αυξάνεται απότομα κατά 15% σε όλο τον κόσμο. Όποιος έχει ελεύθερη χωρητικότητα κερδίζει.',src:[],apply(){S.dem=S.dem.map(x=>x*1.15)}},
+{title:'Παγκόσμια ύφεση',tag:'Φανταστικό γεγονός',real:'',game:'Για 18 μήνες η ζήτηση μεγαλώνει με τον μισό ρυθμό. Προσέξτε τα έξοδά σας.',src:[],apply(){S.mods.push({k:'recession',until:S.m+18})}},
+{title:'Καύσωνας και λειψυδρία',tag:'Φανταστικό γεγονός',real:'',game:'Για 12 μήνες η ψύξη κοστίζει 30% περισσότερο σε Ντουμπάι, Ριάντ, Φοίνιξ, Ντάλας, Μαδρίτη και Αθήνα.',src:[],apply(){S.mods.push({k:'heat',cities:['dxb','riy','phx','dal','mad','ath'],until:S.m+12})}},
+{title:'Κανόνες κυριαρχίας δεδομένων στην ΕΕ',tag:'Φανταστικό γεγονός',real:'',game:'Για 24 μήνες οι πελάτες σε πόλεις της ΕΕ προτιμούν εταιρείες με ευρωπαϊκή έδρα (+20% ελκυστικότητα).',src:[],apply(){S.mods.push({k:'sov',until:S.m+24})}},
+{title:'Κυβερνοεπίθεση DDoS',tag:'Φανταστικό γεγονός',real:'',game:'',src:[],apply(){const k=['p','h','n','k'][Math.floor(Math.random()*4)],c=S.comps[k];for(const r in c.bonus)c.bonus[r]-=4;c.cash-=8;this.game=`Η ${c.name} δέχτηκε μεγάλη επίθεση DDoS: −8 εκ. € και −4 φήμη παντού.`}},
+{title:'Επιδότηση πράσινων data centers',tag:'Φανταστικό γεγονός',real:'',game:'Όσες εταιρείες έχουν καθαρή ενέργεια ≥ 70% λαμβάνουν 15 εκ. € και +3 φήμη στην ΕΕ.',src:[],apply(){Object.values(S.comps).forEach(c=>{if(c.green>=70){c.cash+=15;c.bonus.EU+=3}})}},
+{title:'Σεισμός',tag:'Φανταστικό γεγονός',real:'',game:'',src:[],apply(){const L=['tyo','ist','mex','lax','mnl','jkt','tpe','ath','cha','scl','rek'],mine=L.filter(c=>P().dcs.some(d=>d.c===c)),pool=mine.length&&Math.random()<.5?mine:L,c=pool[Math.floor(Math.random()*pool.length)];let n=0;Object.values(S.comps).forEach(cc=>cc.dcs.forEach(d=>{if(d.c===c&&!d.left){d.left=3;n++}}));this.game=`Ισχυρός σεισμός στην πόλη ${nm(c)}. ${n?`${n} data centers τίθενται εκτός λειτουργίας για 3 μήνες για ελέγχους.`:'Δεν υπήρχαν data centers στην περιοχή.'}`}},
+{title:'Τυφώνας',tag:'Φανταστικό γεγονός',real:'',game:'',src:[],apply(){const L=['hkg','szx','tpe','mnl','tyo','mia','sha'],c=L[Math.floor(Math.random()*L.length)];let n=0;Object.values(S.comps).forEach(cc=>cc.dcs.forEach(d=>{if(d.c===c&&!d.left){d.left=2;n++}}));this.game=`Τυφώνας χτυπά την πόλη ${nm(c)}. ${n?`${n} data centers κλείνουν για 2 μήνες.`:'Δεν υπήρχαν data centers στην περιοχή.'}`}},
+{title:'Έλλειψη AI chips',tag:'Φανταστικό γεγονός',real:'',game:'Η ζήτηση για chips ξεπερνά την παραγωγή. Για 12 μήνες τα AI Campus και Hyperscale Campus κοστίζουν 25% περισσότερο.',src:[],apply(){S.mods.push({k:'chipshort',until:S.m+12})}},
+{title:'Ξηρασία',tag:'Φανταστικό γεγονός',real:'',game:'Χαμηλή στάθμη στα ποτάμια. Για 12 μήνες τα Hydro Power Plants δίνουν πράσινη ενέργεια, αλλά χωρίς έκπτωση στο κόστος.',src:[],apply(){S.mods.push({k:'drought',until:S.m+12})}},
+{title:'Καθυστερήσεις στις άδειες',tag:'Φανταστικό γεγονός',real:'',game:'',src:[],apply(){const r=['EU','US','CN'][Math.floor(Math.random()*3)];S.mods.push({k:'permit',reg:r,until:S.m+12});this.game=`Οι υπηρεσίες στην περιοχή ${REG[r]} έχουν μεγάλο φόρτο. Για 12 μήνες κάθε νέα άδεια εκεί διαρκεί 4 μήνες περισσότερο.`}},
+{title:'Ηλιακή καταιγίδα',tag:'Φανταστικό γεγονός',real:'',game:'',src:[],apply(){const L=S.edges.filter(e=>!e.land&&!e.left&&!e.cut&&e.km>6000).sort(()=>Math.random()-.5).slice(0,3);L.forEach(e=>e.cut=S.m+3);graph();this.game=L.length?`Μια ισχυρή ηλιακή καταιγίδα βλάπτει τους ενισχυτές σε ${L.length} μεγάλα υποθαλάσσια καλώδια: ${L.map(e=>nm(e.a)+'–'+nm(e.b)).join(', ')}. Επισκευή σε 3 μήνες.`:'Μια ηλιακή καταιγίδα περνά χωρίς ζημιές.'}},
+{title:'Πρόταση από επενδυτικό ταμείο',tag:'Φανταστικό γεγονός',real:'',game:'Ένα ξένο επενδυτικό ταμείο προσφέρει 50 εκ. € για μειοψηφικό ποσοστό. Η κυβέρνηση της έδρας σας δεν το βλέπει θετικά (−4 φήμη στην έδρα).',src:[],choices:[['Αποδοχή (+50 εκ. €)',()=>{P().cash+=50;P().bonus[hqReg()]-=4;log('Δεχτήκατε επένδυση 50 εκ. € από ξένο ταμείο.')}],['Απόρριψη',()=>{}]]},
+{title:'Παγκόσμια σύνοδος για την ασφάλεια της AI',tag:'Φανταστικό γεγονός',real:'',game:'Μπορείτε να στείλετε αντιπροσωπεία (6 επιρροή). Δίνει +3 φήμη σε ΕΕ, ΗΠΑ και Κίνα.',src:[],choices:[['Συμμετοχή (6 επιρροή)',()=>{S.inf-=6;['EU','US','CN'].forEach(r=>P().bonus[r]+=3);log('Η εταιρεία σας συμμετείχε στη σύνοδο για την ασφάλεια της AI (+3 φήμη παντού).')},()=>S.inf>=6],['Όχι',()=>{}]]},
+{title:'Διαρροή δεδομένων σε αντίπαλο',tag:'Φανταστικό γεγονός',real:'',game:'',src:[],apply(){const k=['h','n','k'][Math.floor(Math.random()*3)],c=S.comps[k];for(const r in c.bonus)c.bonus[r]-=5;this.game=`Η ${c.name} παραδέχεται διαρροή δεδομένων πελατών: −5 φήμη παντού. Ευκαιρία για εσάς να κερδίσετε πελάτες.`}},
+{title:'Έκρηξη ζήτησης στην Ασία',tag:'Φανταστικό γεγονός',real:'',game:'Νέες υπηρεσίες AI γίνονται δημοφιλείς στην Ασία: η ζήτηση στις ασιατικές πόλεις αυξάνεται κατά 20%.',src:[],apply(){C.forEach((c,i)=>{if(CONT[c.grp]==='Ασία')S.dem[i]*=1.2})}},
+];
+function cut(keys,months){S.edges.forEach(e=>{if(!e.land&&keys.includes(ek(e.a,e.b))&&!e.left)e.cut=S.m+months});graph()}
+function fire(ev){if(ev.apply)ev.apply.call(ev);log(`Κάρτα: ${ev.title}`);
+  const was=S.speed;setSpeed(0);const ch=ev.choices||[['Συνέχεια',()=>{}]];
+  $('mbox').innerHTML=`<span class="tag ${ev.tag.startsWith('Φανταστικό')?'fic':''}">${esc(ev.tag)}</span><h2>${esc(ev.title)}</h2>
+   ${ev.real?`<h3>Τι ισχύει στην πραγματικότητα</h3><p>${esc(ev.real)}</p>`:''}<h3>Στο παιχνίδι</h3><p>${esc(ev.game)}</p>
+   ${ev.src.length?`<h3>Πηγές</h3><p>${ev.src.map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join(' · ')}</p>`:''}
+   <div class="row">${ch.map((c,i)=>`<button data-c="${i}" class="${i?'':'pri'}" ${c[2]&&!c[2]()?'disabled':''}>${esc(c[0])}</button>`).join('')}</div>`;
+  $('modal').classList.add('show');
+  $('mbox').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ch[+b.dataset.c][1]();$('modal').classList.remove('show');setSpeed(was);render()});
+  $('mbox').querySelector('button:not(:disabled)')?.focus()}
+
+// ---------- ενέργειες παίκτη ----------
+const P=()=>S.comps.p;
+function build(c,t){const cost=costOf(c,t,'p');if(P().cash<cost)return;P().cash-=cost;P().dcs.push({c,t,left:buildTime(c,t,'p'),ppa:false,gen:genFor('p')});log(`Ξεκινήσατε ${SIZE[t].n} στην πόλη ${nm(c)} (${cost} εκ. €).`);render()}
+function buildFac(c){if(P().cash<90)return;P().cash-=90;P().fac.push({c,left:12});log(`Ξεκινήσατε AI Server Factory στην πόλη ${nm(c)} (90 εκ. €).`);render()}
+function buildSp(c,t){const q=SPEC[t];if(P().cash<q.cost)return;P().cash-=q.cost;P().sp=P().sp||[];P().sp.push({c,t,left:q.build});log(`Ξεκινήσατε ${q.n} στην πόλη ${nm(c)} (${q.cost} εκ. €).`);render()}
+function buildPw(c,t){const q=PW[t];if(P().cash<q.cost)return;P().cash-=q.cost;P().pw=P().pw||[];P().pw.push({c,t,left:q.build});log(`Ξεκινήσατε ${q.n} στην πόλη ${nm(c)} (${q.cost} εκ. €).`);render()}
+function buildCb(c,t){const q=CB[t],cost=cbCost(t);if(P().cash<cost)return;P().cash-=cost;P().cb=P().cb||[];P().cb.push({c,t,left:q.build});log(`Ξεκινήσατε ${q.n} στην πόλη ${nm(c)} (${cost} εκ. €).`);render()}
+const cbCost=t=>Math.round(CB[t].cost*(t==='heat'&&S.flags.heat?.7:1));
+const secCost=t=>Math.round(SEC[t].cost*((t==='soc'||t==='shield')&&S.flags.cyberfund&&S.hq==='EU'?.6:1)*(t==='qse'&&S.flags.qci?.7:1));
+function buildInd(c,t){const q=IND[t],ic=indCost('p',t);if(indLock('p',t)||P().cash<ic||(P().ind||[]).some(x=>x.t===t))return;P().cash-=ic;P().ind=P().ind||[];P().ind.push({c,t,left:q.build});log(`Ξεκινήσατε ${q.n} στην πόλη ${nm(c)} (${ic} εκ. €).`);render()}
+function buildSec(c,t){const q=SEC[t],cost=secCost(t);if(P().cash<cost)return;P().cash-=cost;P().sec=P().sec||[];P().sec.push({c,t,left:q.build});log(`Ξεκινήσατε ${q.n} στην πόλη ${nm(c)} (${cost} εκ. €).`);render()}
+function buildPark(c){if(P().cash<40)return;P().cash-=40;P().parks.push({c,left:8});log(`Ξεκινήσατε Renewable Energy Park στην πόλη ${nm(c)} (40 εκ. €).`);render()}
+function upgrade(j){const d=P().dcs[j],c=Math.round(SIZE[d.t].cost*.4);if(P().cash<c)return;P().cash-=c;d.gen=genFor('p');d.left=2;log(`Αναβάθμιση του ${SIZE[d.t].n} στην πόλη ${nm(d.c)} (${c} εκ. €).`);render()}
+function cableSpec(a,b,land){const d=km(a,b),eu=cityOf(a).reg==='EU'||cityOf(b).reg==='EU',f=!land&&eu&&S.flags.cablesec?.75:1,g=eu&&S.flags.dna?.75:1;const fb=indOn('p','fiber')?.8:1;return land?{d,cost:Math.round((5+d*.012)*fb),w:Math.round((6+d/500)*g)}:{d,cost:Math.round((10+d*.025)*f*fb),w:Math.round((12+d/1000)*g)}}
+const canLand=(a,b)=>cityOf(a).grp===cityOf(b).grp||EXTRA_LAND.some(([x,y])=>ek(x,y)===ek(a,b));
+function validTarget(b){const a=S.from;if(!a||a===b)return false;return S.mode==='sea'?cityOf(b).coast&&km(a,b)<=14000:canLand(a,b)&&km(a,b)<=3500}
+function startCable(c,land){S.mode=land?'land':'sea';S.from=c;$('hint').textContent=land?'Επιλέξτε πόλη προορισμού στην ίδια ξηρά, έως 3.500 km (Esc για ακύρωση)':'Επιλέξτε παράκτια πόλη προορισμού, έως 14.000 km (Esc για ακύρωση)';$('hint').style.display='block';render()}
+function cancelMode(){S.mode=null;S.from=null;$('hint').style.display='none'}
+function finishCable(b){const a=S.from,land=S.mode==='land',ok=validTarget(b);cancelMode();
+  if(!ok){if(a!==b)log(land?'Το Ground Cable πρέπει να ενώνει πόλεις στην ίδια ξηρά, έως 3.500 km.':'Το Sea Cable χρειάζεται παράκτια πόλη προορισμού, έως 14.000 km.');render();return}
+  if(S.edges.some(e=>e.own==='p'&&ek(e.a,e.b)===ek(a,b)&&!!e.land===land)){log('Έχετε ήδη τέτοιο καλώδιο σε αυτή τη διαδρομή.');render();return}
+  const{d,cost,w}=cableSpec(a,b,land);if(P().cash<cost){log(`Δεν έχετε αρκετά χρήματα για το καλώδιο (${cost} εκ. €).`);render();return}
+  P().cash-=cost;S.edges.push({a,b,km:d,land:land?1:0,own:'p',left:w,cost});log(`Ξεκινήσατε ${land?'Ground Cable':'Sea Cable'} ${nm(a)}–${nm(b)}: ${d.toLocaleString('el-GR')} km, ${cost} εκ. €, ${w} μήνες.`);render()}
+
+// ---------- χάρτης: μετακίνηση και ζουμ ----------
+const WORLD={x:0,y:20,w:2000,h:880};let VB={...WORLD};const svg=$('map');
+const VIEWS={'Κόσμος':WORLD,'Ευρώπη':{x:930,y:130,w:300,h:220},'Β. Αμερική':{x:250,y:150,w:520,h:330},'Ασία':{x:1350,y:200,w:500,h:380},'Αφρική & Μ. Ανατολή':{x:950,y:250,w:450,h:420},'Ν. Αμερική':{x:450,y:400,w:400,h:400}};
+$('views').innerHTML=Object.keys(VIEWS).map(k=>`<button data-v="${k}">${k}</button>`).join('');
+$('views').querySelectorAll('button').forEach(b=>b.onclick=()=>fit(VIEWS[b.dataset.v]));
+function fit(r){const W=svg.clientWidth||800,H=svg.clientHeight||500,asp=W/H;let w=r.w,h=r.h;if(w/h<asp)w=h*asp;else h=w/asp;VB={x:r.x+r.w/2-w/2,y:r.y+r.h/2-h/2,w,h};clampVB();draw()}
+function clampVB(){const W=svg.clientWidth||800,H=svg.clientHeight||500,asp=W/H;VB.w=Math.max(120,Math.min(2600,VB.w));VB.h=VB.w/asp;VB.x=Math.max(-300,Math.min(2300-VB.w,VB.x));VB.y=Math.max(-250,Math.min(1150-VB.h,VB.y))}
+function zoomAt(f,px,py){const r=svg.getBoundingClientRect(),fx=(px-r.left)/r.width,fy=(py-r.top)/r.height,ux=VB.x+fx*VB.w,uy=VB.y+fy*VB.h;VB.w*=f;clampVB();VB.x=ux-fx*VB.w;VB.y=uy-fy*VB.h;clampVB();draw()}
+let raf=0;function draw(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;drawMap()})}
+svg.addEventListener('wheel',e=>{e.preventDefault();zoomAt(Math.exp(e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
+const ptrs=new Map();let moved=0,pinch0=null;
+svg.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size===1)moved=0;if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y)}});
+svg.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const p=ptrs.get(e.pointerId),dx=e.clientX-p.x,dy=e.clientY-p.y;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size===1){moved+=Math.abs(dx)+Math.abs(dy);if(moved>5){if(!svg.hasPointerCapture(e.pointerId))svg.setPointerCapture(e.pointerId);svg.classList.add('drag');const r=svg.getBoundingClientRect();VB.x-=dx/r.width*VB.w;VB.y-=dy/r.height*VB.h;clampVB();draw()}}
+  else if(ptrs.size===2&&pinch0){const[a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y);moved=99;if(d>0){zoomAt(pinch0/d,(a.x+b.x)/2,(a.y+b.y)/2);pinch0=d}}});
+const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=null;svg.classList.remove('drag')};
+svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+svg.addEventListener('click',e=>{if(moved>5)return;const g=e.target.closest('.city');if(g)cityClick(g.dataset.id)});
+$('zin').onclick=()=>{const r=svg.getBoundingClientRect();zoomAt(.7,r.left+r.width/2,r.top+r.height/2)};
+$('zout').onclick=()=>{const r=svg.getBoundingClientRect();zoomAt(1.4,r.left+r.width/2,r.top+r.height/2)};
+$('zall').onclick=()=>fit(WORLD);
+new ResizeObserver(()=>{clampVB();draw()}).observe(svg);
+function cityClick(id){if(S.mode)finishCable(id);else{S.sel=id;render();if(innerWidth<960)$('cityPanel').scrollIntoView({behavior:'smooth',block:'start'})}}
+
+function drawMap(){
+  if(!S)return;const k=VB.w/(svg.clientWidth||800);svg.setAttribute('viewBox',`${VB.x} ${VB.y} ${VB.w} ${VB.h}`);
+  let h=`<path d="${LAND}" fill="var(--land)" stroke="#22365a" stroke-width="${.8*k}"/><path d="${BORDERS}" fill="none" stroke="#1c2d49" stroke-width="${.6*k}"/>`;
+  const lv=Object.values(S.load),mx=Math.max(1,...lv),inView=(x,y)=>x>VB.x-60&&x<VB.x+VB.w+60&&y>VB.y-60&&y<VB.y+VB.h+60;
+  S.edges.forEach(e=>{const[ax,ay]=XY[e.a],[bx,by]=XY[e.b];const ld=S.load[ek(e.a,e.b)]||0,pub=e.land&&!e.own;
+    const segs=Math.abs(bx-ax)>1000?[[ax,ay,bx+(ax<bx?-2000:2000),by],[ax+(ax<bx?2000:-2000),ay,bx,by]]:[[ax,ay,bx,by]];
+    segs.forEach(([x1,y1,x2,y2])=>{if(Math.max(x1,x2)<VB.x-60||Math.min(x1,x2)>VB.x+VB.w+60||Math.max(y1,y2)<VB.y-60||Math.min(y1,y2)>VB.y+VB.h+60)return;
+    let d;if(pub)d=`M${x1},${y1}L${x2},${y2}`;else{const dx=x2-x1,dy=y2-y1,b=e.land?.06:.15;d=`M${x1},${y1}Q${((x1+x2)/2-dy*b).toFixed(1)},${((y1+y2)/2+dx*b).toFixed(1)} ${x2},${y2}`}
+    if(pub)h+=`<path d="${d}" stroke="#2b4266" stroke-width="${k}" opacity=".4" fill="none"/>`;
+    else h+=`<path d="${d}" fill="none" stroke="${e.cut?'var(--bad)':COL[e.own]}" stroke-width="${(e.own==='p'?2.6:1.8)*k}" ${e.left>0?`stroke-dasharray="${3*k} ${6*k}" opacity=".6"`:e.cut?`stroke-dasharray="${2*k} ${4*k}"`:'opacity=".8"'}/>`;
+    if(ld>.5&&!e.cut&&!e.left)h+=`<path class="flow" d="${d}" fill="none" stroke="${pub?'#7fb7ff':'#fff'}" stroke-width="${(.8+ld/mx*3)*k}" opacity="${pub?.5:.75}" stroke-dasharray="${6*k} ${10*k}" style="--do:${-32*k}"/>`})});
+  if(S.from){const[x,y]=XY[S.from];h+=`<circle cx="${x}" cy="${y}" r="${16*k}" fill="none" stroke="var(--warn)" stroke-width="${2*k}"/>`}
+  C.forEach((c,i)=>{const[x,y]=XY[c.id];if(!inView(x,y))return;const r=(3+Math.sqrt(S.dem[i])*1.1)*k;let marks='',off=0;
+    for(const q of['p','h','n','k']){const cc=S.comps[q];
+      cc.dcs.forEach(d=>{if(d.c!==c.id)return;const a=-Math.PI/2+off*.9;off++;const rr=r+6*k;marks+=`<circle cx="${(x+Math.cos(a)*rr).toFixed(1)}" cy="${(y+Math.sin(a)*rr).toFixed(1)}" r="${(d.t==='ai'?5.5:d.t==='reg'?4.5:3.5)*k}" fill="${d.left?'none':COL[q]}" stroke="${COL[q]}" stroke-width="${1.5*k}" ${d.left?`stroke-dasharray="${2*k} ${2*k}"`:''}/>`});
+      [...cc.fac,...cc.parks,...(cc.sp||[])].forEach(f=>{if(f.c!==c.id)return;const a=-Math.PI/2+off*.9;off++;const rr=r+6*k,s=3.6*k,X=(x+Math.cos(a)*rr).toFixed(1),Y=(y+Math.sin(a)*rr).toFixed(1);marks+=`<rect x="${X-s}" y="${Y-s}" width="${2*s}" height="${2*s}" fill="${f.left?'none':COL[q]}" stroke="${COL[q]}" stroke-width="${1.2*k}" transform="rotate(45 ${X} ${Y})"/>`})}
+    const sel=S.sel===c.id,tgt=S.mode&&validTarget(c.id),mine=S.comps.p.dcs.some(d=>d.c===c.id);
+    const lab=k<.75||sel||mine||(k<1.6&&S.dem[i]>=12);
+    h+=`<g class="city" data-id="${c.id}"><circle cx="${x}" cy="${y}" r="${r+8*k}" fill="transparent"/><circle cx="${x}" cy="${y}" r="${r}" fill="${tgt?'var(--warn)':'#cfe3ff'}" opacity="${S.mode&&!tgt?.35:.9}" stroke="${sel?'#fff':'none'}" stroke-width="${2.5*k}"/>${marks}${lab?`<text x="${x+r+7*k}" y="${y+4*k}" font-size="${13*k}" fill="#d5e0ef" stroke="#08101d" stroke-width="${3*k}" paint-order="stroke">${c.name}</text>`:''}</g>`});
+  svg.innerHTML=h;
+}
+
+// ---------- πίνακες ----------
+const fmt=x=>(x<0?'−':'')+Math.abs(x).toLocaleString('el-GR',{maximumFractionDigits:Math.abs(x)<10?1:0});
+const MN=['Ιαν','Φεβ','Μαρ','Απρ','Μαΐ','Ιουν','Ιουλ','Αυγ','Σεπ','Οκτ','Νοε','Δεκ'];
+const dateOf=m=>`${MN[m%12]} ${2027+Math.floor(m/12)} · μήνας ${m}/${S&&S.months||MONTHS}`;
+function meter(lab,val,txt,max,goal,col){return `<div class="meter"><div class="l"><span>${lab}</span><b>${txt}</b></div><div class="bar"><i style="width:${Math.max(0,Math.min(100,val/max*100))}%;${col?'background:'+col:''}"></i>${goal!=null?`<u style="left:${goal/max*100}%"></u>`:''}</div></div>`}
+function render(){
+  const p=P(),hr=hqReg();
+  $('date').textContent=dateOf(S.m).replace(' · μήνας ',' · ');$('cash').textContent=fmt(p.cash)+' εκ. €';$('cash').style.color=p.cash<0?'var(--bad)':'';
+  $('net').textContent=(p.net>=0?'+':'')+fmt(p.net)+' εκ. €';$('net').style.color=p.net<0?'var(--bad)':'var(--n)';$('inf').textContent=Math.floor(S.inf);
+  $('meters').innerHTML=meter('Έσοδα',p.rev*12,fmt(p.rev*12)+' εκ. €',600)+meter('Κάλυψη',p.cov,fmt(p.cov)+'%',30)+meter('Πράσινη ενέργεια',p.green,fmt(p.green)+'%',100)
+   +['EU','US','CN'].map(r=>meter(`Φήμη ${REG[r]}${r===hr?' ★':''}`,p.rep[r],fmt(p.rep[r]),100,r===hr?60:null,r===hr?'':'#5f7ea8')).join('')
+   +(()=>{const v=['p','h','n','k'].map(k=>S.comps[k].rpt||0);return meter(`Research · ${rsRank()}η`,v[0],fmt(v[0]),Math.max(...v,1),null,'#ffd166')})()+meter('Έλεγχος ροής',S.flow,fmt(S.flow)+'%',30)+meter('Κυβερνοάμυνα',defense('p'),defense('p')+'',100,null,'#c48cff')
+   +(()=>{const vs=['p','h','n','k'].map(value),mxv=Math.max(...vs,1),rank=[...vs].sort((a,b)=>b-a).indexOf(vs[0])+1;return meter(`Αξία · ${rank}η`,vs[0],fmt(vs[0])+' εκ. €',mxv)})();
+  $('goal').innerHTML=`<b>${esc(scen().n)} · στόχοι ${2026+Math.round((S.months||MONTHS)/12)}:</b> ${goals().map(([t,ok])=>`<span class="${ok?'ok':'no'}">${ok?'✓':'○'} ${t}</span>`).join('')}<span class="riv">Αντίπαλοι: ${['h','n','k'].map(k=>`<span style="color:${COL[k]}">●</span> ${S.comps[k].name} ${fmt(value(k))}`).join(' · ')}</span>`;
+  $('price').value=p.price;document.querySelectorAll('[data-lob]').forEach(b=>{b.disabled=S.inf<8;b.title=`Lobbying ${REG[b.dataset.lob]}: 8 επιρροή, +${b.dataset.lob===hr?4:3} φήμη (12% κίνδυνος σκανδάλου)`});$('repay').disabled=S.loan<100||p.cash<100;$('loan').disabled=S.loan>=400;
+  $('loanInfo').textContent=S.loan?`Δάνεια: ${S.loan} εκ. € (τόκος ${fmt(S.loan*.006)} εκ. € τον μήνα)`:'Χωρίς δάνεια.';
+  ['sp0','sp1','sp2','sp4','sp8'].forEach(id=>$(id).classList.toggle('on',S.speed===+id.slice(2)));
+  drawMap();cityPanel();
+  const upc=EVENTS.filter(e=>!e.hidden&&!S.flags['ev_'+e.id]&&e.when()<(S.months||MONTHS)).sort((a,b)=>a.when()-b.when()).slice(0,6);
+  $('tl').innerHTML=upc.map(e=>`<li><em>σε ${e.when()-S.m} μήνες</em><span>${esc(e.title)}</span></li>`).join('')+`<li><em>κάθε 1-2 χρόνια</em><span>Απρόβλεπτα γεγονότα: κρίσεις, κοπές καλωδίων, κύματα ζήτησης</span></li>`;
+  {const T=(S.tenders||[]).map((t,j)=>{const q=TEND[t.id];return `<li><b>${esc(q.org)}</b>: ${esc(q.t)} · <em>κλείνει σε ${t.close-S.m} μήνες</em><br><span class="rq">${q.req.map(r=>(r[1]()?'✓ ':'○ ')+esc(r[0])).join(' · ')}</span><br>${t.bid?`<span class="ok">Προσφορά ✓</span>`:`<button data-tbid="${j}" ${P().cash<q.cost?'disabled':''}>Προσφορά (${q.cost} εκ. €)</button>`}<button data-tlob="${j}" ${S.inf<6||t.lob>=3?'disabled':''} title="6 επιρροή, έως 3 φορές, 8% κίνδυνος σκανδάλου">Lobbying (6)</button> <span class="rq">πιθανότητα ${t.bid&&tReqOK(t)?Math.round(tChance(t)*100)+'%':'—'}</span></li>`}),
+   K=(S.contracts||[]).map(x=>`<li class="ct">✓ ${esc(TEND[x.id].org)}: +${fmt(x.rev)} εκ. €/μήνα, ${x.left} μήνες ακόμη</li>`);
+   $('tdl').innerHTML=[...K,...T].join('')||`<li class="rq">Κανένας ανοιχτός διαγωνισμός. Ο επόμενος σε περίπου ${Math.max(1,(S.nextTender??6)-S.m)} μήνες.</li>`;
+   $('tdl').querySelectorAll('[data-tbid]').forEach(b=>b.onclick=()=>{const t=S.tenders[+b.dataset.tbid],q=TEND[t.id];if(P().cash<q.cost)return;P().cash-=q.cost;t.bid=1;log(`Υποβάλατε προσφορά στον διαγωνισμό ${q.org}.`);render()});
+   $('tdl').querySelectorAll('[data-tlob]').forEach(b=>b.onclick=()=>tLobby(S.tenders[+b.dataset.tlob]))}
+  $('log').innerHTML=S.log.slice(0,8).map(([m,t])=>`<li><em>${MN[m%12]} ${2027+Math.floor(m/12)}</em><span>${esc(t)}</span></li>`).join('');
+}
+const UI={tab:'dc'};
+function cityPanel(){
+  let el=$('cityPanel'),bp=$('buildPanel');if(!S.sel){el.innerHTML='<h2>Επιλέξτε πόλη</h2><p class="small">Κάντε κλικ σε μια πόλη στον χάρτη. Σύρετε τον χάρτη με το ποντίκι για να μετακινηθείτε και χρησιμοποιήστε τη ροδέλα ή τα κουμπιά + και − για ζουμ.</p>';bp.innerHTML='<h2>Κατασκευές</h2><p class="small">Επιλέξτε πρώτα μια πόλη στον χάρτη.</p>';return}
+  const c=cityOf(S.sel),i=IDX[c.id],p=P(),zone=S.flags.cada&&ZONES.includes(c.id);
+  let h=`<h2>${esc(c.name)} <span class="small">· ${esc(c.cc)}${REG[c.reg]?' ('+REG[c.reg]+')':''}</span></h2>
+  <dl class="kv"><dt>Ζήτηση</dt><dd>${fmt(S.dem[i])} μονάδες</dd><dt>Κόστος ενέργειας</dt><dd>×${fmt(c.en)}</dd><dt>Καθαρή ενέργεια</dt><dd>${c.gr}%</dd>
+  <dt>Αδειοδότηση</dt><dd>${zone?Math.min(3,c.permit)+' μήνες (ζώνη επιτάχυνσης)':c.permit+' μήνες'}</dd><dt>Αναμονή ρεύματος</dt><dd>${c.grid} μήνες</dd><dt>Παράκτια</dt><dd>${c.coast?'Ναι':'Όχι'}</dd><dt>Φυσικοί πόροι</dt><dd>${[...Object.keys(PW).filter(t=>PW[t].sites&&PW[t].sites.includes(c.id)).map(t=>ICON[t]+' '+PW[t].res),...(SIZE.uw.sites.includes(c.id)?[ICON.uw+' Κατάλληλη για υποβρύχιο DC']:[])].join('<br>')||'Κανένας ιδιαίτερος'}</dd></dl>`;
+  el.innerHTML=h;h=`<h2>Κατασκευές · ${esc(c.name)}</h2>`;
+  const rows=[];for(const k of['p','h','n','k']){const cc=S.comps[k],dot=`<i class="dot" style="background:${COL[k]}"></i>`;
+    cc.dcs.forEach((d,j)=>{if(d.c!==c.id)return;const old=S.gen-d.gen;rows.push(`<div><span>${dot}${ICON[d.t]} ${esc(cc.name)} · ${SIZE[d.t].n}${d.giga?' (Gigafactory)':''} · γενιά ${d.gen}</span><span>${d.left?`σε ${d.left} μήνες`:'λειτουργεί'}${k==='p'?` <button data-ppa="${j}" title="100% πράσινη ενέργεια για αυτό το κέντρο, με 30% υψηλότερο λειτουργικό κόστος.">${d.ppa?'PPA ✓':'Πράσινο PPA'}</button>${old>0&&!d.left?` <button data-up="${j}">Αναβάθμιση ${Math.round(SIZE[d.t].cost*.4)} εκ.</button>`:''}`:!d.left&&cc.dcs.length>1?` <button data-acq="${k}:${j}" ${p.cash<acqPrice(k,d)?'disabled':''} title="Εξαγορά του κέντρου από την ${esc(cc.name)}. Τιμή 150% της αξίας του, ή 110% αν η εταιρεία έχει χαμηλό ταμείο.">💼 Εξαγορά ${acqPrice(k,d)} εκ.</button>`:''}</span></div>`)});
+    cc.fac.forEach(f=>{if(f.c===c.id)rows.push(`<div><span>${dot}${ICON.fac} ${esc(cc.name)} · AI Server Factory</span><span>${f.left?`σε ${f.left} μήνες`:'λειτουργεί'}</span></div>`)});
+    cc.parks.forEach(f=>{if(f.c===c.id)rows.push(`<div><span>${dot}${ICON.park} ${esc(cc.name)} · Renewable Energy Park</span><span>${f.left?`σε ${f.left} μήνες`:'λειτουργεί'}</span></div>`)});
+    (cc.cb||[]).forEach(f=>{if(f.c===c.id)rows.push(`<div><span>${dot}${ICON[f.t]} ${esc(cc.name)} · ${CB[f.t].n}</span><span>${f.left?`σε ${f.left} μήνες`:'λειτουργεί'}</span></div>`)});
+    (cc.ind||[]).forEach(f=>{if(f.c===c.id)rows.push(`<div><span>${dot}${ICON[f.t]} ${esc(cc.name)} · ${IND[f.t].n}</span><span>${f.left?`σε ${f.left} μήνες`:'λειτουργεί'}</span></div>`)});
+    (cc.eco||[]).forEach(f=>{if(f.c===c.id)rows.push(`<div><span>${dot}${ICON[f.t]} ${esc(cc.name)} · ${ECO[f.t].n}</span><span>${f.left?`σε ${f.left} μήνες`:'λειτουργεί'}</span></div>`)});
+    (cc.rs||[]).forEach(f=>{if(f.c===c.id)rows.push(`<div><span>${dot}${ICON[f.t]} ${esc(cc.name)} · ${RS[f.t].n}</span><span>${f.left?`σε ${f.left} μήνες`:'λειτουργεί'}</span></div>`)});
+    (cc.sec||[]).forEach(f=>{if(f.c===c.id)rows.push(`<div><span>${dot}${ICON[f.t]} ${esc(cc.name)} · ${SEC[f.t].n}</span><span>${f.left?`σε ${f.left} μήνες`:'λειτουργεί'}</span></div>`)});
+    (cc.pw||[]).forEach(f=>{if(f.c===c.id)rows.push(`<div><span>${dot}${ICON[f.t]} ${esc(cc.name)} · ${PW[f.t].n}</span><span>${f.left?`σε ${f.left} μήνες`:'λειτουργεί'}</span></div>`)});
+    (cc.sp||[]).forEach(f=>{if(f.c===c.id)rows.push(`<div><span>${dot}${ICON[f.t]} ${esc(cc.name)} · ${SPEC[f.t].n}</span><span>${f.left?`σε ${f.left} μήνες`:'λειτουργεί'}</span></div>`)})}
+  h+=rows.length?`<div class="own">${rows.join('')}</div>`:'<p class="small">Δεν υπάρχει ακόμη καμία κατασκευή σε αυτή την πόλη.</p>';
+  const B=(attr,ic,name,sub,dis,tt)=>`<button ${attr} ${dis?'disabled':''} ${tt?`title="${esc(tt)}"`:''}><b>${ic} ${name}</b><br><span class="small">${sub}</span></button>`;
+  const dcB=t=>{const cost=costOf(c.id,t,'p');return B(`data-b="${t}"`,ICON[t],SIZE[t].n,`${cost} εκ. € · ${buildTime(c.id,t,'p')} μήνες`,p.cash<cost,SIZE[t].d)};
+  const dcs=Object.keys(SIZE).filter(t=>!SIZE[t].reg&&(!SIZE[t].sites||SIZE[t].sites.includes(c.id))).map(dcB);
+  const en=[B('data-park',ICON.park,'Renewable Energy Park','40 εκ. € · 8 μήνες',p.cash<40||p.parks.some(f=>f.c===c.id),'Ηλιακά και χερσαία αιολικά: τα κέντρα σας στην πόλη γίνονται 100% πράσινα, με 20% φθηνότερη ενέργεια.'),
+    ...Object.keys(PW).filter(t=>!PW[t].sites||PW[t].sites.includes(c.id)).map(t=>{const q=PW[t],early=q.from&&S.m<q.from;return B(`data-pw="${t}"`,ICON[t],q.n,early?'διαθέσιμο από το 2032':`${q.cost} εκ. € · ${q.build} μήνες`,early||p.cash<q.cost||(p.pw||[]).some(x=>x.c===c.id&&x.t===t),q.d)})];
+  const inds=[B('data-fac',ICON.fac,'AI Server Factory','90 εκ. € · 12 μήνες',p.cash<90||p.fac.some(f=>f.c===c.id),'Data servers για AI: −8% στο κόστος κάθε νέου data center σας (έως −24%, μία ανά πόλη) και έσοδα από πωλήσεις.'),...Object.keys(IND).map(t=>{const q=IND[t],lk=indLock('p',t),early=!!lk,has=(p.ind||[]).find(x=>x.t===t);return B(`data-ind="${t}"`,ICON[t],q.n,lk==='tech'?`χρειάζεται «${TECH[q.tech[0]][q.tech[1]-1][0]}»`:lk?'διαθέσιμο από το 2036':has?`υπάρχει ήδη (${nm(has.c)})`:`${indCost('p',t)} εκ. € · ${q.build} μήνες`,early||!!has||p.cash<indCost('p',t),q.d)})];
+  const net=[B('data-land',ICON.land,'Ground Cable','προς πόλη στην ίδια ξηρά',false,'Χερσαίο καλώδιο οπτικών ινών. Πατήστε το και μετά την πόλη προορισμού.'),...(c.coast?[B('data-sea',ICON.sea,'Sea Cable','προς παράκτια πόλη',false,'Υποθαλάσσιο καλώδιο οπτικών ινών. Πατήστε το και μετά την πόλη προορισμού.')]:[])];
+  const spc=c.reg===S.hq?[...Object.keys(SIZE).filter(t=>SIZE[t].reg===S.hq).map(dcB),...Object.keys(SPEC).filter(t=>SPEC[t].reg===S.hq).map(t=>{const q=SPEC[t];return B(`data-sp="${t}"`,ICON[t],q.n,`${q.cost} εκ. € · ${q.build} μήνες`,p.cash<q.cost||(p.sp||[]).some(x=>x.c===c.id&&x.t===t),q.d)})]:[];
+  const ctn=CONT[c.grp],cbs=Object.keys(CB).filter(t=>CB[t].cont.includes(ctn)).map(t=>{const q=CB[t],cost=cbCost(t);return B(`data-cb="${t}"`,ICON[t],q.n,`${cost} εκ. € · ${q.build} μήνες`,p.cash<cost||(p.cb||[]).some(x=>x.c===c.id&&x.t===t),q.d)});
+  const rss=Object.keys(RS).map(t=>{const q=RS[t],own=(p.rs||[]),why=own.some(x=>x.c===c.id&&x.t===t)?'υπάρχει ήδη':t==='uni'&&!UNI.includes(c.id)?'όχι πανεπιστήμιο εδώ':t==='coe'&&own.some(x=>x.t==='coe'&&CONT[cityOf(x.c).grp]===CONT[c.grp])?'υπάρχει ήδη στην ήπειρο':t==='coe'&&!own.some(x=>x.t==='lab'&&x.c===c.id&&!x.left)?'χρειάζεται Research Lab εδώ':'';return B(`data-rs="${t}"`,ICON[t],q.n,why||`${q.cost} εκ. € · ${q.build} μήνες`,!!why||p.cash<q.cost,q.d)});
+  const secs=Object.keys(SEC).map(t=>{const q=SEC[t],cost=secCost(t),early=q.from&&S.m<q.from&&!(t==='qse'&&hasT('p','qu',2)),has=q.once?(p.sec||[]).some(x=>x.t===t):(p.sec||[]).some(x=>x.c===c.id&&x.t===t);return B(`data-sec="${t}"`,ICON[t],q.n,early?'διαθέσιμο από το 2035':has&&q.once?'υπάρχει ήδη':`${cost} εκ. € · ${q.build} μήνες`,early||has||p.cash<cost,q.d)});
+  const ecos=Object.keys(ECO).map(t=>{const q=ECO[t],why=ecoWhy(c.id,t);return B(`data-eco="${t}"`,ICON[t],q.n,why||`${q.cost} εκ. € · ${q.build} μήνες`,!!why||p.cash<q.cost,q.d)});
+  const sec=(t,a)=>`<h3 class="sph">${t}</h3><div class="bgrid">${a.join('')}</div>`;
+  const TABS=[['dc','🏢 Data centers',sec('Data centers',dcs)],['en','⚡ Ενέργεια',sec('Ενέργεια',en)],['ind','🏭 Βιομηχανία',sec('Βιομηχανία τεχνολογίας (ένα εργοστάσιο κάθε τύπου ανά εταιρεία)',inds)],['rs','🔬 Έρευνα',sec(`Κτίρια έρευνας (+${fmt(rpRate('p'))} πόντοι τον μήνα)`,rss)],['net','🔌 Δίκτυο',sec('Δίκτυο',net)],['eco','💼 Οικονομία',sec('Υπηρεσίες, κεραίες και δορυφόροι',ecos)],['sec','🛡 Ασφάλεια',sec(`Κυβερνοασφάλεια (άμυνα ${defense('p')}/100)`,secs)],
+   ['spc','★ Έδρα',spc.length?sec(`Ειδικές κατασκευές έδρας (${REG[S.hq]})`,spc):`<h3 class="sph">Ειδικές κατασκευές έδρας (${REG[S.hq]})</h3><p class="small">Χτίζονται μόνο σε πόλεις της περιοχής ${REG[S.hq]}.</p>`],
+   ...(cbs.length?[['cb','🌍 Ήπειρος',sec(`Κατασκευές ηπείρου: ${ctn}`,cbs)]]:[])];
+  if(!TABS.some(t=>t[0]===UI.tab))UI.tab='dc';
+  h+=`<div class="btabs">${TABS.map(t=>`<button data-tab="${t[0]}" class="${UI.tab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div>`+TABS.find(t=>t[0]===UI.tab)[2]+'<p class="small">Αφήστε τον δείκτη πάνω σε ένα κουμπί για να δείτε τι κάνει.</p>';
+  bp.innerHTML=h;el=bp;
+  el.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>build(c.id,b.dataset.b));
+  el.querySelectorAll('[data-ppa]').forEach(b=>b.onclick=()=>{const d=p.dcs[+b.dataset.ppa];d.ppa=!d.ppa;render()});
+  el.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>upgrade(+b.dataset.up));
+  el.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>buildSp(c.id,b.dataset.sp));el.querySelectorAll('[data-pw]').forEach(b=>b.onclick=()=>buildPw(c.id,b.dataset.pw));el.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{UI.tab=b.dataset.tab;cityPanel()});el.querySelectorAll('[data-cb]').forEach(b=>b.onclick=()=>buildCb(c.id,b.dataset.cb));el.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>buildRs(c.id,b.dataset.rs));el.querySelectorAll('[data-ind]').forEach(b=>b.onclick=()=>buildInd(c.id,b.dataset.ind));el.querySelectorAll('[data-sec]').forEach(b=>b.onclick=()=>buildSec(c.id,b.dataset.sec));el.querySelectorAll('[data-fac]').forEach(b=>b.onclick=()=>buildFac(c.id));el.querySelectorAll('[data-park]').forEach(b=>b.onclick=()=>buildPark(c.id));el.querySelectorAll('[data-eco]').forEach(b=>b.onclick=()=>buildEco(c.id,b.dataset.eco));el.querySelectorAll('[data-acq]').forEach(b=>b.onclick=()=>{const [k,j]=b.dataset.acq.split(':');acquire(k,+j)});
+  el.querySelectorAll('[data-land]').forEach(b=>b.onclick=()=>startCable(c.id,true));el.querySelector('[data-sea]')?.addEventListener('click',()=>startCable(c.id,false));
+}
+function log(t){S.log.unshift([S.m,t]);if(S.log.length>40)S.log.length=40}
+
+// ---------- αποθήκευση ----------
+const KEY='gdi-save-v3';
+function save(){try{const o={...S};localStorage.setItem(KEY,JSON.stringify(o));$('saveInfo').textContent=`Αυτόματη αποθήκευση: ${dateOf(S.m).split(' · ')[0]}, σε αυτόν τον browser.`}catch(e){$('saveInfo').textContent=''}}
+function loadSave(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');return j&&j.comps&&!j.over?j:null}catch(e){return null}}
+
+// ---------- χρόνος ----------
+let timer=null;
+function setSpeed(v){S.speed=v;clearInterval(timer);if(v&&!S.over)timer=setInterval(step,4000/v);['sp0','sp1','sp2','sp4','sp8'].forEach(id=>$(id).classList.toggle('on',S.speed===+id.slice(2)));if(!v&&S.m&&!S.over)save()}
+[0,1,2,4,8].forEach(v=>$('sp'+v).onclick=()=>setSpeed(v));
+$('price').onchange=e=>{P().price=e.target.value;render()};
+function lobby(r){if(S.inf<8)return;S.inf-=8;const g=r===hqReg()?4:3;if(Math.random()<.12){P().bonus[r]-=8;log(`Σκάνδαλο lobbying στην περιοχή ${REG[r]}! Τα μέσα ενημέρωσης επικρίνουν την εταιρεία σας (φήμη ${REG[r]} −8).`)}else{P().bonus[r]+=g;log(`Οι επαφές σας βελτίωσαν τη φήμη σας στην περιοχή ${REG[r]} (+${g}).`)}render()}
+document.querySelectorAll('[data-lob]').forEach(b=>b.onclick=()=>lobby(b.dataset.lob));
+$('loan').onclick=()=>{S.loan+=100;P().cash+=100;log('Πήρατε δάνειο 100 εκ. €.');render()};
+$('repay').onclick=()=>{S.loan-=100;P().cash-=100;log('Αποπληρώσατε 100 εκ. €.');render()};
+$('restart').onclick=()=>{setSpeed(0);cancelMode();save();
+  $('mbox').innerHTML=`<h2>Νέο παιχνίδι;</h2><p>Το τρέχον παιχνίδι αποθηκεύτηκε. Στην επόμενη οθόνη επιλέγετε όνομα, έδρα και πόλη για νέο ξεκίνημα, ή πατάτε «Συνέχεια» για να γυρίσετε στο τρέχον.</p><div class="row"><button class="pri" id="rsy">Ναι, στην αρχική οθόνη</button><button id="rsn">Άκυρο</button></div>`;
+  $('modal').classList.add('show');$('rsy').onclick=()=>startScreen();$('rsn').onclick=()=>{$('modal').classList.remove('show');render()}};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.mode){cancelMode();render()}if(e.key===' '&&e.target===document.body&&!$('modal').classList.contains('show')){e.preventDefault();setSpeed(S.speed?0:1)}});
+
+// ---------- οδηγός ----------
+const TOUR=[
+{t:'Καλώς ήρθατε!',el:null,h:'<p>Το παιχνίδι είναι σε <b>παύση</b>. Σε 12 σύντομα βήματα θα δείτε τι κάνει κάθε μέρος της οθόνης και κάθε σύστημα του παιχνιδιού. Τον οδηγό τον ξαναβλέπετε όποτε θέλετε με το κουμπί «? Οδηγίες».</p><p class="small">Τα κουμπιά πάνω δεξιά: <b>🔬 Έρευνα</b>, <b>👥 Προσωπικό</b>, <b>🎯 Επιχειρήσεις</b>, <b>? Οδηγίες</b>, <b>↺ Νέο παιχνίδι</b>. Σε μικρότερες οθόνες φαίνονται μόνο τα εικονίδια.</p>'},
+{t:'1. Ο παγκόσμιος χάρτης',el:'mapbox',h:'<ul><li><b>Σύρετε</b> τον χάρτη με το ποντίκι (ή το δάχτυλο) για να μετακινηθείτε. <b>Ροδέλα</b> ή κουμπιά <b>+ / −</b> για ζουμ, <b>⌂</b> για όλο τον κόσμο. Πάνω αριστερά υπάρχουν γρήγορες προβολές ανά ήπειρο.</li><li>Κάθε <b>φωτεινός κύκλος</b> είναι πόλη. Όσο μεγαλύτερος, τόσο μεγαλύτερη η ζήτηση. Τα ονόματα φαίνονται όταν κάνετε ζουμ.</li><li><b>Κουκκίδες</b> γύρω από την πόλη = data centers, <b>ρόμβοι</b> = εργοστάσια ή πάρκα ΑΠΕ. Τυρκουάζ είναι τα δικά σας. Γεμάτο σχήμα = λειτουργεί, διακεκομμένο = χτίζεται.</li><li><b>Λευκές κινούμενες γραμμές</b> = δεδομένα που ρέουν. Γκρι καμπύλες = υποθαλάσσια καλώδια της Meridian.</li></ul>'},
+{t:'2. Πόλη και κατασκευές',el:'buildPanel',h:'<p>Κάντε κλικ σε μια πόλη. <b>Αριστερά</b> βλέπετε τα στοιχεία της και <b>δεξιά</b> τις κατασκευές, σε καρτέλες:</p><ul><li><b>🏢 Data centers</b>: Edge, Regional, AI Campus (και Underwater σε κατάλληλες πόλεις).</li><li><b>⚡ Ενέργεια</b>: Renewable Energy Park, Hydro, Geothermal, Offshore Wind, SMR.</li><li><b>🏭 Βιομηχανία</b>: AI Server Factory και εργοστάσια τεχνολογίας (drones, chips, GPU, EUV, 3D Printing κ.ά.), ένα κάθε τύπου.</li><li><b>🔬 Έρευνα</b>: Research Lab, University Partnership, Center of Excellence.</li><li><b>🔌 Δίκτυο</b>: Ground Cable και Sea Cable. Πατήστε το και μετά την πόλη προορισμού (Esc για ακύρωση).</li><li><b>💼 Οικονομία</b>: Regional Hub (ένα ανά ήπειρο, πουλά υπηρεσίες), 5G Antenna Grid, Satellite Constellation (από το 2030).</li><li><b>🛡 Ασφάλεια</b>, <b>★ Έδρα</b> (ειδικές κατασκευές της περιοχής σας) και <b>🌍 Ήπειρος</b>.</li></ul><p>Στα κέντρα των αντιπάλων υπάρχει κουμπί <b>💼 Εξαγορά</b>: τα αγοράζετε στο 150% της αξίας τους, ή στο 110% αν ο αντίπαλος έχει χαμηλό ταμείο.</p>'},
+{t:'3. Πώς κερδίζετε πελάτες',el:'mapbox',h:'<p>Οι πελάτες κάθε πόλης προτιμούν το <b>κοντινότερο</b> data center στο δίκτυο, με καλή <b>τιμή</b> και καλή <b>φήμη</b>. Τα δικά σας καλώδια κάνουν τη διαδρομή πιο γρήγορη και φέρνουν πελάτες από μακριά. Όταν άλλες εταιρείες στέλνουν κίνηση από τα καλώδιά σας, σας πληρώνουν τέλη. Regional Hub, 5G και δορυφόροι αυξάνουν την προτίμηση.</p>'},
+{t:'4. Γενιές chips',el:'buildPanel',h:'<p>Κάθε 5 χρόνια βγαίνει νέα γενιά chips. Τα παλιά κέντρα αποδίδουν 15% λιγότερο για κάθε γενιά που μένουν πίσω. Από τη στήλη «Κατασκευές» πατήστε <b>Αναβάθμιση</b> (40% του κόστους, 2 μήνες εκτός λειτουργίας).</p>'},
+{t:'5. Οι δείκτες σας',el:'kpi',h:'<ul><li><b>Έσοδα</b>, <b>κάλυψη</b> της παγκόσμιας ζήτησης, <b>καθαρή ενέργεια</b>.</li><li><b>Φήμη</b> σε ΕΕ, ΗΠΑ και Κίνα. Η κίτρινη γραμμή είναι ο στόχος στην περιοχή της έδρας σας. Η <b>παγκόσμια φήμη</b> (μέσος όρος των τριών) φαίνεται στις «🎯 Επιχειρήσεις» και μετράει σε βραβεία και σταρ.</li><li><b>Research</b>: ο δείκτης έρευνας και η θέση σας.</li><li><b>Έλεγχος ροής</b>, <b>Κυβερνοάμυνα</b> και <b>Αξία εταιρείας</b>.</li></ul><p>Από κάτω βλέπετε τους στόχους του σεναρίου, με ✓ όσους έχετε ήδη πετύχει.</p>'},
+{t:'6. Η εταιρεία σας',el:'company',h:'<ul><li><b>Τιμολόγηση</b>: χαμηλή τιμή φέρνει πελάτες αλλά μικρότερο κέρδος.</li><li><b>Lobbying</b>: ξοδεύει «επιρροή» για φήμη. 12% πιθανότητα σκανδάλου!</li><li><b>Δάνειο</b>: 100 εκ. € τώρα, με τόκο κάθε μήνα.</li></ul><p>Αν το ταμείο πέσει κάτω από −120 εκ. €, η εταιρεία χρεοκοπεί. Το παιχνίδι αποθηκεύεται αυτόματα σε αυτόν τον browser.</p>'},
+{t:'7. Πολιτικές, γεγονότα και χρόνος',el:'tlcard',h:'<p>Οι <b>κάρτες</b> σταματούν το παιχνίδι. Οι μπλε ετικέτες είναι <b>πραγματικές πολιτικές</b> με πηγή (π.χ. Chips Act, NIS2, AI Act, κυρώσεις κατά Ρωσίας, Ιράν και Β. Κορέας, κυρώσεις της ΕΕ για κυβερνοεπιθέσεις). Οι μωβ είναι <b>φανταστικά γεγονότα</b>: κρίσεις, κυβερνοεπιθέσεις, αιτήματα βοήθειας, σταρ, βραβεία, ευκαιρίες εξαγοράς.</p><p><b>1× = ένας μήνας κάθε 4 δευτερόλεπτα</b>. Με 2×, 4× και 8× πάτε γρηγορότερα. Το πλήκτρο <b>κενό (space)</b> κάνει παύση.</p>'},
+{t:'8. Διαγωνισμοί και συμβόλαια',el:'tdcard',h:'<p>Οργανισμοί (EUROPOL, ΟΗΕ, ΝΑΤΟ, ESA κ.ά.), αεροδρόμια και μεγάλες ιδιωτικές εταιρείες προκηρύσσουν διαγωνισμούς για μακροχρόνια συμβόλαια. Υποβάλετε προσφορά, εκπληρώστε τις προϋποθέσεις μέσα σε 12 μήνες και ενισχύστε την πιθανότητα με lobbying. Τα συμβόλαια ανανεώνονται όταν λήγουν.</p>'},
+{t:'9. 🔬 Έρευνα',el:'rsbtn',h:'<p>Τα κτίρια έρευνας δίνουν <b>πόντους</b> κάθε μήνα (και οι ομάδες Software και AI engineers). Με το κουμπί 🔬 ανοίγει το <b>δέντρο τεχνολογιών</b>: 4 κλάδοι (AI, Quantum, Software, Hardware) με 4 επίπεδα ο καθένας. Όποιος φτάσει πρώτος σε ένα επίπεδο παίρνει <b>πατέντα</b> με έσοδα για 10 χρόνια. Όποιος φτάσει αργότερα πληρώνει άδεια.</p>'},
+{t:'10. 👥 Προσωπικό',el:'stbtn',h:'<ul><li>Προσλάβετε <b>junior ομάδες</b> σε 6 ειδικότητες (Τεχνικοί, Network/IT, Software, Hardware/Chip, AI, White hackers): 5 εκ. € εφάπαξ και μισθός κάθε μήνα. Έως 5 ανά ειδικότητα.</li><li>Γίνονται <b>senior</b> (διπλό μπόνους) σε 36 μήνες, ή σε 18 με Digital Skills Academy ή University Partnership.</li><li><b>Υποτροφίες</b>: δωρεάν junior ομάδα και +1 φήμη, μία φορά τον χρόνο.</li><li><b>⭐ Σταρ</b>: 2–3 φορές ανά παιχνίδι εμφανίζεται ένας φανταστικός σταρ. Κερδίζει η καλύτερη προσφορά × φήμη × θέση στην έρευνα.</li></ul>'},
+{t:'11. 🎯 Επιχειρήσεις',el:'opbtn',h:'<ul><li><b>Άμυνα και ασκήσεις</b>: Blue Team, Red Team για πελάτες (έσοδα), διεθνείς ασκήσεις.</li><li><b>Dark operations</b> κατά αντιπάλων: κατασκοπεία, δολιοφθορά, παραπληροφόρηση. Αν αποκαλυφθούν: πρόστιμο και μεγάλη απώλεια φήμης. Οι αντίπαλοι κάνουν το ίδιο σε εσάς. Με καλή άμυνα εντοπίζετε τον δράστη και επιλέγετε καταγγελία, αντίποινα ή σιωπή.</li><li><b>Αγορές υπό κυρώσεις</b>: κέρδος με μεγάλο ρίσκο.</li><li><b>Επενδύσεις</b> σε startups και <b>βραβεία</b> κάθε 2 χρόνια.</li></ul><p>Κάρτες επιχειρήσεων φέρνουν αιτήματα βοήθειας (ΕΕ, ΟΗΕ, ΝΑΤΟ), takedowns με EUROPOL και INTERPOL, κέντρα internet έκτακτης ανάγκης και πρόσκληση στη Cyber Alliance.</p>'},
+{t:'12. Συμβουλές για αρχή',el:'kpi',h:'<ul><li>Χτίστε νωρίς ένα δεύτερο κέντρο στην περιοχή της έδρας σας, σε πόλη με γρήγορες άδειες, και βάλτε Πράσινο PPA ή Renewable Energy Park.</li><li>Οι αντίπαλοι εστιάζουν σε ΗΠΑ (Helion), Ευρώπη (Nordvik) και Ασία (Kestrel). Αφρική, Μέση Ανατολή, Νότια Αμερική και Ωκεανία είναι πιο εύκολες για να γίνετε πρώτοι.</li><li>Παρακολουθείτε το «Ανά μήνα» πάνω: αν είναι κόκκινο, χάνετε χρήματα. Οι μισθοί του προσωπικού μετράνε εκεί.</li><li>Χτίστε νωρίς κυβερνοάμυνα (Security Operations Center) και προσλάβετε White hackers.</li><li>Λίγα Research Lab νωρίς φέρνουν πατέντες. Ο κλάδος που δεν κυνηγά κανείς αντίπαλος είναι ευκολότερος.</li></ul>'}];
+let tspeed=0;
+function tour(i,keep){if(i===0&&!keep)tspeed=S.speed;setSpeed(0);document.querySelectorAll('.spot').forEach(e=>e.classList.remove('spot'));
+  const st=TOUR[i],el=st.el&&$(st.el);if(el){el.classList.add('spot');el.scrollIntoView({block:'start',behavior:'smooth'})}
+  $('tour').innerHTML=`<h3>${st.t}</h3>${st.h}<div class="row"><button id="tskip">Κλείσιμο</button><span class="small">${i+1} / ${TOUR.length}</span><span>${i?'<button id="tprev">‹ Πίσω</button> ':''}<button class="pri" id="tnext">${i<TOUR.length-1?'Επόμενο ›':'Ξεκινάμε!'}</button></span></div>`;
+  $('tour').classList.add('show');$('tnext').onclick=()=>i<TOUR.length-1?tour(i+1,1):closeTour(true);$('tskip').onclick=()=>closeTour(false);if(i)$('tprev').onclick=()=>tour(i-1,1);$('tnext').focus()}
+function closeTour(go){$('tour').classList.remove('show');document.querySelectorAll('.spot').forEach(e=>e.classList.remove('spot'));setSpeed(go&&!tspeed?1:tspeed);render()}
+$('opbtn').onclick=()=>{if(!S.over&&!$('modal').classList.contains('show'))opsPanel()};
+$('stbtn').onclick=()=>{if(!S.over&&!$('modal').classList.contains('show'))staffPanel()};
+$('rsbtn').onclick=()=>{if(!S.over&&!$('modal').classList.contains('show'))techPanel()};
+$('help').onclick=()=>{if(!S.over&&!$('modal').classList.contains('show'))tour(0)};
+
+function end(ok,msg){S.over=true;setSpeed(0);try{localStorage.removeItem(KEY)}catch(e){}const p=P();render();
+  const rows=[['Αξία εταιρείας',fmt(value('p'))+' εκ. €'],['Έσοδα (ετήσια)',fmt(p.rev*12)+' εκ. €'],['Κάλυψη ζήτησης',fmt(p.cov)+'%'],['Καθαρή ενέργεια',fmt(p.green)+'%'],['Έλεγχος ροής',fmt(S.flow)+'%'],['Data centers σε λειτουργία',opDC('p').length]];
+  $('mbox').innerHTML=`<span class="tag">Τέλος εκστρατείας</span><h2>${ok?'Νίκη!':'Ήττα'}</h2><p>${esc(msg)}</p><dl class="kv" style="margin-top:12px">${rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl><h3>Αντίπαλοι</h3><p class="small">${['h','n','k'].map(k=>`${esc(S.comps[k].name)}: αξία ${fmt(value(k))} εκ. €, κάλυψη ${fmt(S.comps[k].cov)}%`).join('<br>')}</p><div class="row"><button class="pri" id="again">Νέο παιχνίδι</button></div>`;
+  $('modal').classList.add('show');$('again').onclick=startScreen}
+
+function startScreen(){
+  clearInterval(timer);const sv=loadSave();
+  const optsOf=(sc,hq)=>{const L=sc.starts?C.filter(c=>sc.starts.includes(c.id)):C.filter(c=>c.reg===hq);return L.map(c=>`<option value="${c.id}" ${['ath','ash','pek','lag'].includes(c.id)?'selected':''}>${c.name}</option>`).join('')};
+  $('mbox').innerHTML=`<span class="tag">Geopolitics of Data & Internet</span><h2>Η παγκόσμια κούρσα των δεδομένων</h2>
+  <p>Είναι αρχές του 2027 και η ζήτηση για υπολογιστική ισχύ AI εκτοξεύεται. Ξεκινάτε με ένα Regional Data Center, απέναντι σε τρεις αντιπάλους. Σε όλα τα σενάρια, διεθνείς οργανισμοί και εταιρείες προκηρύσσουν διαγωνισμούς για συμβόλαια.</p>
+  ${sv?`<div class="row"><button class="pri" id="cont">Συνέχεια: ${esc(sv.name)}, ${dateOf(sv.m).split(' · ')[0]}</button></div><h3>ή νέο παιχνίδι</h3>`:''}
+  <label for="cscen">Σενάριο</label><select id="cscen">${SCEN.map(x=>`<option value="${x.id}">${x.n} (${x.months/12} χρόνια)</option>`).join('')}</select>
+  <p class="small" id="cdesc"></p>
+  <label for="cname">Όνομα εταιρείας</label><input id="cname" value="Aegean Compute" maxlength="28" style="width:100%">
+  <label for="chq">Έδρα</label><select id="chq"><option value="EU">Ευρωπαϊκή Ένωση: επιδοτήσεις και AI Factories</option><option value="US">ΗΠΑ: μεγάλη αγορά και κίνητρα CHIPS Act</option><option value="CN">Πεκίνο (Κίνα): τεράστια αγορά, έλεγχοι εξαγωγών chips</option></select>
+  <label for="cstart">Πόλη του πρώτου data center</label><select id="cstart"></select>
+  <label for="cdiff">Δυσκολία</label><select id="cdiff"><option value="easy">Εύκολο: 230 εκ. € στην αρχή, πιο αργοί αντίπαλοι</option><option value="norm" selected>Κανονικό: 150 εκ. €</option><option value="hard">Δύσκολο: 110 εκ. €, πιο επιθετικοί αντίπαλοι</option></select>
+  <div class="row" style="margin-top:16px"><button class="${sv?'':'pri'}" id="go">Νέο παιχνίδι</button></div><p class="small" style="margin-top:14px">Πρωτότυπο v0.13. Οι εταιρείες είναι φανταστικές. Τα οικονομικά μεγέθη, οι τιμές ενέργειας και οι χρόνοι αδειοδότησης είναι ενδεικτικοί. Οι κάρτες «πραγματική πολιτική» βασίζονται σε πηγές, αλλά τα αποτελέσματά τους είναι απλοποιήσεις. Οι κάρτες «φανταστικό γεγονός» είναι επινοημένες.</p>`;
+  $('modal').classList.add('show');
+  const upd=()=>{const sc=SCEN.find(x=>x.id===$('cscen').value);$('cdesc').textContent=sc.desc;$('chq').disabled=!!sc.hq;if(sc.hq)$('chq').value=sc.hq;$('cstart').innerHTML=optsOf(sc,$('chq').value)};
+  $('cscen').onchange=upd;$('chq').onchange=upd;upd();
+  $('go').onclick=()=>{S=newState(($('cname').value||'Η εταιρεία μου').trim(),$('chq').value,$('cstart').value,$('cscen').value,$('cdiff').value);graph();S.sel=$('cstart').value;log(`Η ${S.name} ξεκινά το σενάριο «${scen().n}» με ένα Regional data center στην πόλη ${nm(S.sel)}.`);step();$('modal').classList.remove('show');
+    const reg=cityOf(S.sel).reg,ct=CONT[cityOf(S.sel).grp];fit(ct==='Αφρική'||ct==='Μέση Ανατολή'?VIEWS['Αφρική & Μ. Ανατολή']:reg==='EU'?VIEWS['Ευρώπη']:reg==='US'?VIEWS['Β. Αμερική']:VIEWS['Ασία']);setSpeed(0);tour(0)};
+  if(sv)$('cont').onclick=()=>{S=sv;S.months=S.months||300;S.scen=S.scen||'world';S.diff=S.diff||'norm';for(const k in S.comps){S.comps[k].pw=S.comps[k].pw||[];S.comps[k].cb=S.comps[k].cb||[];S.comps[k].sec=S.comps[k].sec||[];S.comps[k].ind=S.comps[k].ind||[];S.comps[k].rs=S.comps[k].rs||[];S.comps[k].tm=S.comps[k].tm||[];S.comps[k].eco=S.comps[k].eco||[];S.comps[k].tech=S.comps[k].tech||{ai:0,qu:0,sw:0,hw:0};S.comps[k].rp=S.comps[k].rp||0;S.comps[k].rpt=S.comps[k].rpt||0;S.comps[k].pat=S.comps[k].pat||0}if(S.dem.length<C.length)S.dem=C.map((c,i)=>S.dem[i]??c.dem);S.mode=null;S.from=null;graph();$('modal').classList.remove('show');log('Συνεχίζετε το αποθηκευμένο παιχνίδι.');fit(WORLD);setSpeed(0);render()};
+  $('cname').focus();
+}
+S=newState('Aegean Compute','EU','ath');graph();fit(WORLD);render();startScreen();
+}
+</script>
+</body>
+</html>
