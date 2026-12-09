@@ -11,7 +11,7 @@
 - Στην αρχή εμφανίζεται οδηγός. Το κουμπί «? Οδηγίες» τον ανοίγει ξανά.
 - Δεν χρειάζεται εγκατάσταση. Λειτουργεί σε σύγχρονο browser.
 
-Έκδοση: v0.16 (πρωτότυπο). Οι εταιρείες είναι φανταστικές.
+Έκδοση: v0.17 (πρωτότυπο). Οι εταιρείες είναι φανταστικές.
 
 ## English
 
@@ -22,7 +22,7 @@ A browser strategy game. Run a fictional tech company on a world map: build data
 - A tutorial runs at the start; the "?" button reopens it.
 - No installation needed; runs in any modern browser.
 
-Version: v0.16 (prototype). All companies are fictional.
+Version: v0.17 (prototype). All companies are fictional.
 
 ## Αρχεία / Files
 
