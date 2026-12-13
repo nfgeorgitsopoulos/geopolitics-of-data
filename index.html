@@ -598,7 +598,7 @@ function step(){
 }
 // ===== έρευνα
 const rsOp=k=>(S.comps[k].rs||[]).filter(x=>!x.left);
-const rpRate=k=>{const c=S.comps[k];if(k!=='p'){const dd=DIFF[S.diff]||DIFF.norm;return (2+S.m/30)*dd.rc*({h:1.1,n:.95,k:1.05}[k]||1)*(rule('race')?1.25:1)*(pers(k)==='res'?2:1)+stE(k,'rp')}return rsOp(k).reduce((a,x)=>a+RS[x.t].pts,0)+.6*ltSum(k,'sw')+2*ecoOp(k,'cern').length+tierRP(k)+.5*(tlv(k,'sw')+tlv(k,'ai'))+stE(k,'rp')};
+let rpRate=k=>{const c=S.comps[k];if(k!=='p'){const dd=DIFF[S.diff]||DIFF.norm;return (2+S.m/30)*dd.rc*({h:1.1,n:.95,k:1.05}[k]||1)*(rule('race')?1.25:1)*(pers(k)==='res'?2:1)+stE(k,'rp')}return rsOp(k).reduce((a,x)=>a+RS[x.t].pts,0)+.6*ltSum(k,'sw')+2*ecoOp(k,'cern').length+tierRP(k)+.5*(tlv(k,'sw')+tlv(k,'ai'))+stE(k,'rp')};
 function unlock(k,b){const c=S.comps[k],l=tl(k,b);if(l>=4)return false;const cost=TCOST[l];if(c.rp<cost)return false;c.rp-=cost;c.tech[b]=l+1;const key=b+(l+1),nm2=TECH[b][l][0];
   if(b==='sw'&&l+1===4)['EU','US','CN'].forEach(r=>c.bonus[r]+=5);
   S.pat=S.pat||{};S.patInc=S.patInc||[];const h=S.pat[key];
@@ -1069,7 +1069,7 @@ function cityPanel(){
   const secs=Object.keys(SEC).map(t=>{const q=SEC[t],cost=secCost(t),early=q.from&&S.m<q.from&&!(t==='qse'&&hasT('p','qu',2)),has=q.once?(p.sec||[]).some(x=>x.t===t):(p.sec||[]).some(x=>x.c===c.id&&x.t===t);return B(`data-sec="${t}"`,ICON[t],q.n,early?'διαθέσιμο από το 2035':has&&q.once?'υπάρχει ήδη':`${cost} εκ. € · ${q.build} μήνες`,early||has||p.cash<cost,q.d)});
   const ecos=Object.keys(ECO).filter(t=>!(t==='cern'&&isAlb())&&!(t==='mar'&&!mPorts().includes(c.id))).map(t=>{const q=ECO[t],why=ecoWhy(c.id,t);return B(`data-eco="${t}"`,ICON[t],q.n,why||`${q.cost} εκ. € · ${q.build} μήνες`,!!why||p.cash<q.cost,q.d)});
   const sec=(t,a)=>`<h3 class="sph">${t}</h3><div class="bgrid">${a.join('')}</div>`;
-  const TABS=[['dc','🏢 Data centers',coolRow()+sec('Data centers',dcs)],['en','⚡ Ενέργεια',sec('Ενέργεια',en)],['ind','🏭 Βιομηχανία',sec('Βιομηχανία τεχνολογίας (ένα εργοστάσιο κάθε τύπου ανά εταιρεία)',inds)],['rs','🔬 Έρευνα',sec(`Κτίρια έρευνας (+${fmt(rpRate('p'))} πόντοι τον μήνα)`,rss)],['net','🔌 Δίκτυο',sec('Δίκτυο',net)],['loc','👷 Προσωπικό',(()=>{const r=REG[c.reg];return `<h3 class="sph">Τοπικό προσωπικό · ${esc(c.name)}</h3><div class="bgrid">${Object.keys(SPC).map(s=>{const q=SPC[s],on=ltN('p',c.id,s)>0,fr=!on&&gradIn(CONT[c.grp])>0,dis=!on&&!fr&&p.cash<LTHIRE;return `<button class="ltb${on?' on':''}" data-lteam="${s}" data-ltd="${on?-1:1}" data-tip="${q.n}: ${LTD[s].e}. ${on?'Πατήστε για αποχώρηση.':fr?'Δωρεάν πρόσληψη με απόφοιτο της Talent Academy.':`Πρόσληψη ${LTHIRE} εκ. € και ${fmt(LTSAL)} εκ. € τον μήνα.`}${r?` +1 φήμη ${r}.`:''}" ${dis?'disabled':''}><b>${q.ic} ${q.n}</b><br><span class="small">${on?'✓ Ενεργή':fr?'🏫 Δωρεάν (απόφοιτος)':`${LTHIRE} εκ. € · +${fmt(LTSAL)}/μήνα`}</span></button>`}).join('')}</div>`})()],['eco','💼 Οικονομία',sec('Υπηρεσίες, κεραίες και δορυφόροι',ecos)],['sec','🛡 Ασφάλεια',sec(`Κυβερνοασφάλεια (άμυνα ${defense('p')}/100)`,secs)],
+  const TABS=[['dc','🏢 Data centers',coolRow()+sec('Data centers',dcs)],['en','⚡ Ενέργεια',sec('Ενέργεια',en)],['ind','🏭 Βιομηχανία',sec('Βιομηχανία τεχνολογίας (ένα εργοστάσιο κάθε τύπου ανά εταιρεία)',inds)],['rs','🔬 Έρευνα',sec(`Κτίρια έρευνας (+${fmt(rpRate('p'))} πόντοι τον μήνα)`,rss)],['net','🔌 Δίκτυο',sec('Δίκτυο',net)],['loc','👷 Προσωπικό',(()=>{const r=REG[c.reg];return `<h3 class="sph">Τοπικό προσωπικό · ${esc(c.name)}</h3><div class="bgrid">${Object.keys(SPC).map(s=>{const q=SPC[s],on=ltN('p',c.id,s)>0,fr=!on&&gradIn(CONT[c.grp])>0,dis=!on&&!fr&&p.cash<LTHIRE;return `<button class="ltb${on?' on':''}" data-lteam="${s}" data-ltd="${on?-1:1}" data-tip="${q.n}: ${LTD[s].e}. ${on?'Πατήστε για αποχώρηση.':fr?'Δωρεάν πρόσληψη με απόφοιτο της Talent Academy.':`Πρόσληψη ${LTHIRE} εκ. € και ${fmt(LTSAL)} εκ. € τον μήνα.`}${r?` +1 φήμη ${r}.`:''}" ${dis?'disabled':''}><b>${q.ic} ${q.n}</b><br><span class="small">${on?'✓ Ενεργή':fr?'🏫 Δωρεάν (απόφοιτος)':`${LTHIRE} εκ. € · +${fmt(LTSAL)}/μήνα`}</span></button>`}).join('')}</div>`})()],['eco','💼 Οικονομία',sec('Υπηρεσίες, κεραίες και δορυφόροι',ecos)+invCity(c.id)],['sec','🛡 Ασφάλεια',sec(`Κυβερνοασφάλεια (άμυνα ${defense('p')}/100)`,secs)],
    ['spc','★ Έδρα',spc.length?sec(`Ειδικές κατασκευές έδρας (${REG[S.hq]})`,spc):`<h3 class="sph">Ειδικές κατασκευές έδρας (${REG[S.hq]})</h3><p class="small">Χτίζονται μόνο σε πόλεις της περιοχής ${REG[S.hq]}.</p>`],
    ...(cbs.length?[['cb','🌍 Ήπειρος',sec(`Κατασκευές ηπείρου: ${ctn}`,cbs)]]:[]),...(S.scen==='alb'&&S.alb&&ALBSET.has(c.id)?[['alb','🏰 Αλβιών',albTab(c)]]:[])];
   if(S.scen==='alb'&&ALBG.includes(c.id)){const nt=TABS.find(t=>t[0]==='net');TABS.length=0;TABS.push(['net','🔌 Δίκτυο',`<p class="small">Πύλη προς τον υπόλοιπο κόσμο: εδώ φτάνουν μόνο Sea Cables από τα νησιά.</p>`+nt[2]])}
@@ -1148,7 +1148,7 @@ function startScreen(){
   <label for="chq">Έδρα</label><select id="chq"><option value="EU">Ευρωπαϊκή Ένωση: επιδοτήσεις και AI Factories</option><option value="US">ΗΠΑ: μεγάλη αγορά και κίνητρα CHIPS Act</option><option value="CN">Πεκίνο (Κίνα): τεράστια αγορά, έλεγχοι εξαγωγών chips</option></select>
   <label for="cstart">Πόλη του πρώτου data center</label><select id="cstart"></select>
   <label for="cdiff">Δυσκολία</label><select id="cdiff"><option value="easy">Εύκολο: 230 εκ. €, αντίπαλοι με −30% ταμείο και −15% έσοδα, δεν αντιδρούν όταν προηγείστε</option><option value="norm" selected>Κανονικό: 150 εκ. €, οι αντίπαλοι αντιδρούν όταν προηγείστε</option><option value="hard">Δύσκολο: 110 εκ. €, αντίπαλοι με +30% ταμείο, +15% έσοδα και συχνότερες κινήσεις</option></select>
-  <div class="row" style="margin-top:16px"><button class="${sv?'':'pri'}" id="go">Νέο παιχνίδι</button><button id="achb" title="Επιτεύγματα, χρώματα, λογότυπα και μπόνους">🏅 Επιτεύγματα</button></div><p class="small" style="margin-top:14px">Πρωτότυπο v0.23. Κάθε αντίπαλος έχει τυχαία προσωπικότητα (🏗 Επεκτατικός, 🔬 Ερευνητής, 🛡 Κυβερνο-γεράκι, 💰 Εξαγοραστής). Οι εταιρείες είναι φανταστικές. Τα οικονομικά μεγέθη, οι τιμές ενέργειας και οι χρόνοι αδειοδότησης είναι ενδεικτικοί. Οι κάρτες «πραγματική πολιτική» βασίζονται σε πηγές, αλλά τα αποτελέσματά τους είναι απλοποιήσεις. Οι κάρτες «φανταστικό γεγονός» είναι επινοημένες.</p>`;
+  <div class="row" style="margin-top:16px"><button class="${sv?'':'pri'}" id="go">Νέο παιχνίδι</button><button id="achb" title="Επιτεύγματα, χρώματα, λογότυπα και μπόνους">🏅 Επιτεύγματα</button></div><p class="small" style="margin-top:14px">Πρωτότυπο v0.25. Κάθε αντίπαλος έχει τυχαία προσωπικότητα (🏗 Επεκτατικός, 🔬 Ερευνητής, 🛡 Κυβερνο-γεράκι, 💰 Εξαγοραστής). Οι εταιρείες είναι φανταστικές. Τα οικονομικά μεγέθη, οι τιμές ενέργειας και οι χρόνοι αδειοδότησης είναι ενδεικτικοί. Οι κάρτες «πραγματική πολιτική» βασίζονται σε πηγές, αλλά τα αποτελέσματά τους είναι απλοποιήσεις. Οι κάρτες «φανταστικό γεγονός» είναι επινοημένες.</p>`;
   $('modal').classList.add('show');
   const upd=()=>{const sc=SCEN.find(x=>x.id===$('cscen').value);$('cdesc').textContent=sc.desc;$('chq').disabled=!!sc.hq;if(sc.hq)$('chq').value=sc.hq;$('cstart').innerHTML=optsOf(sc,$('chq').value)};
   $('cscen').onchange=upd;$('chq').onchange=upd;upd();
@@ -2072,6 +2072,314 @@ function v23Monthly(){const p=P();let v=0;ecoOp('p','mar').forEach(x=>v+=marRev(
     return `<div style="display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:4px 0"><span>⚓ ${esc(nm(x.c))}: ${x.left?`σε ${x.left} μήνες`:off?`<span style="color:var(--warn)">σε αναστολή ${m.off[x.c]-S.m} μήνες</span>`:`+${fmt(marRev(x.c))} εκ. €/μήνα`}</span>${x.left?'':`<button data-mex="${x.c}" ${can?'':'disabled'} title="Άσκηση ετοιμότητας (tabletop): 3 εκ. €, μία φορά τον χρόνο ανά λιμάνι. Δίνει υπόδειξη για ένα βήμα στο επόμενο περιστατικό (έως 2 αποθηκευμένες).">🎯 Άσκηση 3 εκ.</button>`}</div>`}).join('');
   h+=`<h3>⚓ Ναυτιλία</h3><p class="small">Maritime Cloud χτίζεται από την καρτέλα 💼 Οικονομία στα μεγάλα λιμάνια (${mPorts().map(nm).join(', ')}), όπου έχετε data center. Υποδείξεις για περιστατικά: ${m.hint||0}/2 από ασκήσεις${secOp('p','soc').length?' · SOC ✓':''}${tms('p','hack').length?' · White Hackers ✓':''}. Περιστατικά: ${m.ok||0} επιτυχίες, ${m.bad||0} αποτυχίες, ${m.help||0} αποστολές βοήθειας.</p>${rows||'<p class="small">Δεν έχετε ακόμη Maritime Cloud.</p>'}`;return h}}
 {const _b=opsBind;opsBind=function(draw){_b(draw);$('mbox').querySelectorAll('[data-mex]').forEach(b=>b.onclick=()=>{const m=MAR(),c=b.dataset.mex;if(P().cash<3||(m.hint||0)>=2)return;P().cash-=3;m.ex[c]=S.m;m.hint=(m.hint||0)+1;log(`🎯 Άσκηση ετοιμότητας για περιστατικό πλοίου στην πόλη ${nm(c)} (3 εκ. €).`);render();draw()})}}
+// ===== v0.24: σενάριο «Το Σήμα» (2027-2046): κοινή κατασκευή 5 δυνάμεων σε 5 φάσεις για επαφή με εξωγήινο πολιτισμό
+// Πρωτότυπο σενάριο. Διαγωνισμοί για κομμάτια σε κάθε φάση, εμπιστοσύνη ανά δύναμη, απειλές, ψηφοφορίες, νίκη με έως 5 αστέρια.
+const isSig=()=>!!S&&S.scen==='sig';
+const SPW={eu:{n:'Ευρωπαϊκή Ένωση',ic:'🇪🇺',c:'fra',r:'EU'},us:{n:'Ηνωμένες Πολιτείες',ic:'🇺🇸',c:'dal',r:'US'},cn:{n:'Κίνα',ic:'🇨🇳',c:'gyu',r:'CN'},
+ in:{n:'Ινδία',ic:'🇮🇳',c:'hyd',r:null},so:{n:'Συμμαχία του Νότου',ic:'🌍',c:'cpt',r:null}};
+const SPWK=Object.keys(SPW);
+const SPH=[
+ {n:'Δίκτυο λήψης',ic:'📡',cost:15,build:16,rev:.8,d:'Κεραίες και data centers που επεξεργάζονται σε πραγματικό χρόνο τα δεδομένα των ραδιοτηλεσκοπίων.',
+  rq:[['Data center σε λειτουργία στην ίδια ήπειρο με την τοποθεσία',w=>opDC('p').some(d=>CONT[cityOf(d.c).grp]===CONT[cityOf(SPW[w].c).grp])]]},
+ {n:'Αποκωδικοποίηση',ic:'🧩',cost:20,build:18,rev:1,d:'Υπερυπολογιστικό κέντρο που αναλύει τη δομή του σήματος.',
+  rq:[['AI Campus ή Hyperscale Campus σε λειτουργία',()=>opDC('p').some(d=>d.t==='ai'||d.t==='hyp')]]},
+ {n:'Ενέργεια',ic:'⚡',cost:30,build:20,rev:1.2,d:'Μονάδες παραγωγής και αποθήκευσης ενέργειας που τροφοδοτούν την κατασκευή.',
+  rq:[['Δική σας μονάδα ενέργειας ή Battery Storage',()=>(P().pw||[]).some(x=>!x.left)||P().parks.length>0||ecoOp('p','bat').length>0]]},
+ {n:'Πυρήνας',ic:'💠',cost:40,build:24,rev:1.5,d:'Η καρδιά της κατασκευής: συστοιχίες από chips και μονάδες ψύξης σε ακριβή συγχρονισμό.',need:{chp:40,col:10},
+  rq:[['Παράδοση 40 χιλ. Chips από την 📦 Αποθήκη',()=>stk('chp')>=(sigF('chip')?20:40)],['Παράδοση 10 Cooling Units',()=>stk('col')>=10]]},
+ {n:'Σύνδεση και ενεργοποίηση',ic:'🔗',cost:30,build:18,rev:1.5,d:'Καλώδια υψηλής ταχύτητας που συνδέουν την τοποθεσία με τις άλλες τέσσερις, και ο τελικός συγχρονισμός.',need:{fib:200},
+  rq:[['Δικό σας καλώδιο σε λειτουργία προς την πόλη της τοποθεσίας',w=>S.edges.some(e=>e.own==='p'&&!e.left&&!e.cut&&(e.a===SPW[w].c||e.b===SPW[w].c))],['Παράδοση 200 km Fiber Cable',()=>stk('fib')>=200]]}];
+const SVOTE=[
+ {n:'Ανοιχτά δεδομένα του σήματος για όλους',d:'Όλα τα δεδομένα του σήματος δημοσιεύονται. Αν περάσει: η αποκωδικοποίηση γίνεται 30% γρηγορότερα για όλους και η εμπιστοσύνη όλων των δυνάμεων ανεβαίνει +5.',f:'open'},
+ {n:'Κοινό ταμείο χρηματοδότησης',d:'Οι δυνάμεις βάζουν χρήματα σε κοινό ταμείο. Αν περάσει: τα κομμάτια αποδίδουν +30% έσοδα σε όποιον τα χτίζει.',f:'fund'},
+ {n:'Διεθνής κώδικας ασφαλείας των τοποθεσιών',d:'Κοινές περιπολίες και ανταλλαγή πληροφοριών. Αν περάσει: οι δολιοφθορές πετυχαίνουν στο μισό.',f:'sec'},
+ {n:'Μοίρασμα τεχνολογίας chips',d:'Οι χώρες με προηγμένα chips μοιράζονται σχέδια. Αν περάσει: τα κομμάτια του Πυρήνα θέλουν τα μισά Chips, αλλά οι ΗΠΑ χάνουν −8 εμπιστοσύνη.',f:'chip'},
+ {n:'Ποιος αποφασίζει για την ενεργοποίηση',d:'Συμφωνία ότι η ενεργοποίηση γίνεται μόνο με ομοφωνία. Αν περάσει: +10 εμπιστοσύνη σε όλες τις δυνάμεις, αλλά η τελική φάση χρειάζεται 3 μήνες περισσότερους.',f:'unan'}];
+const sigF=f=>!!(S.sig&&S.sig.fl&&S.sig.fl[f]);
+const sigRep=w=>{const r=SPW[w].r,p=P();return r?p.rep[r]:(p.rep.EU+p.rep.US+p.rep.CN)/3};
+function sigInit(){S.sig={ph:-1,next:6,pc:[],tn:[],tr:{eu:60,us:60,cn:60,in:60,so:60},fl:{},dec:{p:0,h:0,n:0,k:0},decW:null,vi:0,vpend:null,votes:[],sab:null,warn:{},done:{p:0,h:0,n:0,k:0},log:[],amb:null,over:0,c1:0,c2:0}}
+function sigTrust(w,d){const s=S.sig;s.tr[w]=Math.max(0,Math.min(100,s.tr[w]+d))}
+function sigStart(i){const s=S.sig,q=SPH[i];s.ph=i;s.next=null;s.pc=SPWK.map(w=>({w,k:null,left:null,bid:0,lob:0,close:S.m+5,del:0}));
+  if(i<SVOTE.length)s.vpend=S.m+3;
+  log(`📡 Ξεκινά η φάση ${i+1}/5 «${q.n}»: 5 διαγωνισμοί, ένας για κάθε δύναμη, κλείνουν σε 5 μήνες.`);
+  fire({title:`${q.ic} Φάση ${i+1}: ${q.n}`,tag:'Το Σήμα · φανταστικό σενάριο',real:'',src:[],
+   game:`${q.d} Κάθε δύναμη βγάζει διαγωνισμό για το κομμάτι της στην πόλη της τοποθεσίας της. Κόστος κομματιού ${q.cost} εκ. €, κατασκευή ${q.build} μήνες, έσοδα +${fmt(q.rev)} εκ. € τον μήνα. Προϋποθέσεις: ${q.rq.map(r=>r[0]).join(' · ')}. Οι προσφορές γίνονται από το κουμπί «📡 Το Σήμα» πάνω αριστερά στον χάρτη.`,
+   choices:[['Προσφορά σε όλους τους διαγωνισμούς που μπορώ',()=>{s.pc.forEach(x=>sigBid(x))}],['Θα δω αργότερα',()=>{}]]})}
+function sigReqOK(x){return SPH[S.sig.ph].rq.every(r=>r[1](x.w))}
+function sigBid(x){if(x.bid||x.k||P().cash<2)return;P().cash-=2;x.bid=1}
+function sigLob(x){if(!x.bid||x.lob>=2||S.inf<5)return;S.inf-=5;x.lob++}
+const sigChance=x=>Math.max(.1,Math.min(.9,.5+(sigRep(x.w)-50)/150+(S.sig.tr[x.w]-50)/300+.15*x.lob));
+function sigClose(x){const s=S.sig,q=SPH[s.ph];
+  if(x.bid&&sigReqOK(x)&&P().cash>=q.cost&&Math.random()<sigChance(x)){const p=P();p.cash-=q.cost;
+    if(q.need)for(const pid in q.need){const n=pid==='chp'&&sigF('chip')?q.need[pid]/2:q.need[pid];p.stk[pid]=Math.max(0,stk(pid)-n)}
+    x.k='p';x.left=q.build+(s.ph===4&&sigF('unan')?3:0);log(`📡 Κερδίσατε το κομμάτι «${q.n}» για ${SPW[x.w].n} (${nm(SPW[x.w].c)}). Κατασκευή ${x.left} μήνες.`)}
+  else{const rv=['h','n','k'].filter(k=>S.comps[k].cash>-50);x.k=rv[Math.floor(Math.random()*rv.length)]||'h';x.left=q.build+Math.floor(Math.random()*5)-1;
+    log(`📡 Το κομμάτι «${q.n}» για ${SPW[x.w].n} το πήρε η ${S.comps[x.k].name}${x.bid?(sigReqOK(x)?'':' (δεν πληρούσατε τις προϋποθέσεις)'):''}.`)}}
+function sigDone(x){const s=S.sig,q=SPH[s.ph];s.done[x.k]=(s.done[x.k]||0)+1;sigTrust(x.w,3);
+  if(x.k==='p'){const r=SPW[x.w].r;if(r)P().bonus[r]+=3;else['EU','US','CN'].forEach(z=>P().bonus[z]+=1);log(`📡 Ολοκληρώθηκε το κομμάτι σας «${q.n}» στην πόλη ${nm(SPW[x.w].c)}.`)}
+  s.own=s.own||[];s.own.push({k:x.k,rev:q.rev})}
+// ---- μηνιαία
+function sigMonthly(){if(!isSig())return;if(!S.sig)sigInit();const s=S.sig;if(s.over)return;
+  // έσοδα κομματιών
+  (s.own||[]).forEach(o=>{const v=o.rev*(sigF('fund')?1.3:1);S.comps[o.k].cash+=v;if(o.k==='p'){P().net=(P().net||0)+v;S.sigRev=(S.sigRev||0)+v}});
+  if(s.ph<0&&S.m>=s.next){sigStart(0);return}
+  if(s.ph>=0&&s.next!=null&&S.m>=s.next&&s.ph<4){sigStart(s.ph+1);return}
+  if(s.ph>=0&&s.next==null){
+    s.pc.forEach(x=>{if(x.k==null&&S.m>=x.close)sigClose(x);else if(x.k&&x.left>0){if(x.hold>S.m)return;x.left--;if(!x.left)sigDone(x)}});
+    if(s.pc.every(x=>x.k&&x.left===0)){const q=SPH[s.ph];if(s.ph<4){s.next=S.m+3;log(`📡 Ολοκληρώθηκε η φάση ${s.ph+1} «${q.n}». Η επόμενη ξεκινά σε 3 μήνες.`);s.pend='ph:'+s.ph}else{s.pend='amb'}}}
+  // αποκωδικοποίηση (από τη φάση 2)
+  if(s.ph>=1&&!s.decW){const f=sigF('open')?1.3:1;for(const k in s.dec){s.dec[k]+=rpRate(k)*f*(k==='p'?1:.7)+(k==='p'?2*opDC('p').filter(d=>d.t==='ai'||d.t==='hyp').length:0);if(s.dec[k]>=120&&!s.decW){s.decW=k;s.pend=s.pend||'dec'}}}
+  // εμπιστοσύνη: αργή επιστροφή προς 55
+  SPWK.forEach(w=>{const t=s.tr[w];if(t<45)sigTrust(w,.15);else if(t>50)sigTrust(w,-.3)});
+  if(s.ph>=0&&S.m>=(s.fr||12)){s.fr=S.m+9+Math.floor(Math.random()*7);s.pend=s.pend||'fr'}
+  // dark ops αντιπάλων σε κομμάτια σας
+  const mine=s.pc.filter(x=>x.k==='p'&&x.left>0);if(mine.length&&Math.random()<.02*(1-defense('p')/130)*(sigF('sec')?.5:1)){const x=mine[Math.floor(Math.random()*mine.length)],k=['h','n','k'][Math.floor(Math.random()*3)];x.left+=4;sigTrust(x.w,-3);log(`🕶 Δολιοφθορά της ${S.comps[k].name} στο κομμάτι σας στην πόλη ${nm(SPW[x.w].c)}: +4 μήνες καθυστέρηση.`)}
+  // φανταστική ομάδα «Σιωπηλός Ουρανός»
+  if(s.ph>=0&&s.sab==null)s.sab=S.m+12+Math.floor(Math.random()*8);
+  if(s.sab!=null&&S.m>=s.sab&&s.pc.some(x=>x.k&&x.left>0)){s.sab=S.m+14+Math.floor(Math.random()*10);s.pend=s.pend||'sab'}
+  // απειλή αποχώρησης
+  if(!s.pend)for(const w of SPWK)if(s.tr[w]<30&&!(s.warn[w]>S.m)){s.warn[w]=S.m+18;s.pend='wd:'+w;break}}
+// ---- κάρτες
+function sigCards(){if(!isSig()||!S.sig||S.sig.over)return false;const s=S.sig;
+  if(!s.c1&&S.m>=2){s.c1=1;fire({title:'📡 Ένα σήμα από τα αστέρια',tag:'Το Σήμα · πραγματικό πλαίσιο',
+   real:'Το Παρατηρητήριο SKA (Square Kilometre Array) χτίζεται από το 2022 σε δύο τοποθεσίες, στη Νότια Αφρική και στη Δυτική Αυστραλία, και θα είναι το μεγαλύτερο δίκτυο ραδιοτηλεσκοπίων στον κόσμο. Το πρόγραμμα Breakthrough Listen ξεκίνησε το 2015 με 100 εκατ. δολάρια για 10 χρόνια αναζήτησης τεχνολογικών σημάτων. Μέχρι σήμερα δεν έχει επιβεβαιωθεί κανένα.',
+   src:[['SKA Observatory','https://www.skao.int/en/news/659/first-construction-milestone-australia'],['Physics World: Construction begins on the SKA','https://physicsworld.com/a/construction-begins-on-the-e1-3bn-square-kilometre-array/'],['UC Berkeley: Breakthrough Listen (2015)','https://news.berkeley.edu/2015/07/20/breakthrough-search-for-extraterrestrial-intelligence/']],
+   game:'Στο παιχνίδι, ραδιοτηλεσκόπια σε τρεις ηπείρους λαμβάνουν ταυτόχρονα ένα επαναλαμβανόμενο, δομημένο σήμα από ένα φανταστικό άστρο, το «Θάλεια-9». Μέσα του κρύβονται οδηγίες για μια κατασκευή που καμία χώρα δεν μπορεί να χτίσει μόνη της. ΕΕ, ΗΠΑ, Κίνα, Ινδία και η Συμμαχία του Νότου συμφωνούν να τη χτίσουν μαζί, σε 5 φάσεις.'});return true}
+  if(!s.c2&&S.m>=5){s.c2=1;fire({title:'Τι κάνουμε μετά από μια ανίχνευση;',tag:'Το Σήμα · πραγματικό πλαίσιο',
+   real:'Η Διακήρυξη Αρχών για τις δραστηριότητες μετά την ανίχνευση εξωγήινης νοημοσύνης (1989, αναθεώρηση 2010) της Διεθνούς Ακαδημίας Αστροναυτικής ζητά ανεξάρτητη επιβεβαίωση, ενημέρωση της διεθνούς επιστημονικής κοινότητας και του ΟΗΕ, ανοιχτή δημοσίευση των δεδομένων και καμία απάντηση χωρίς διεθνή διαβούλευση. Από το 2025 συζητείται νέα εκδοχή.',
+   src:[['Declaration of Principles (κείμενο)','https://seti.ucla.edu/jlm/seti/protocol.html'],['SETI Institute: Protocols','https://seti.org/protocols-eti-signal-detection'],['Astrobiology: new version (10/2025)','https://astrobiology.com/2025/10/17/seti-post-detection-protocols-progress-towards-a-new-version/']],
+   game:'Οι πέντε δυνάμεις υιοθετούν αυτές τις αρχές. Κάθε φάση φέρνει μια ψηφοφορία για τους κανόνες της συνεργασίας, και η εμπιστοσύνη ανάμεσά τους θα κρίνει αν το έργο θα τελειώσει.'});return true}
+  if(s.vpend!=null&&S.m>=s.vpend&&s.vi<SVOTE.length){s.vpend=null;const v=SVOTE[s.vi],i=s.vi;s.vi++;
+    const res=b=>{const ok=Math.random()<.55+b;s.votes.push([i,ok]);if(ok){s.fl[v.f]=1;if(v.f==='open')SPWK.forEach(w=>sigTrust(w,5));if(v.f==='chip')sigTrust('us',-8);if(v.f==='unan'){SPWK.forEach(w=>sigTrust(w,10))}}
+      else SPWK.forEach(w=>sigTrust(w,-2));log(`🗳 Ψηφοφορία των πέντε δυνάμεων «${v.n}»: ${ok?'πέρασε':'απορρίφθηκε'}.`)};
+    fire({title:`🗳 Ψηφοφορία: ${v.n}`,tag:'Το Σήμα · φανταστική ψηφοφορία',real:'',src:[],game:`${v.d} Αν απορριφθεί, η εμπιστοσύνη όλων πέφτει −2. Χωρίς δική σας παρέμβαση περνά με πιθανότητα 55%. Με lobbying (6 επιρροή) αλλάζετε την πιθανότητα κατά 30 μονάδες.`,
+     choices:[['Υποστήριξη (6 επιρροή)',()=>{S.inf-=6;res(.3)},()=>S.inf>=6],['Αντίθεση (6 επιρροή)',()=>{S.inf-=6;res(-.3)},()=>S.inf>=6],['Ουδέτερη στάση',()=>res(0)]]});return true}
+  if(!s.pend)return false;const pd=s.pend;s.pend=null;
+  if(pd==='dec'){const k=s.decW,me=k==='p';fire({title:'🧩 Το πρώτο κομμάτι του σήματος αποκωδικοποιήθηκε',tag:'Το Σήμα · φανταστικό γεγονός',real:'',src:[],
+    game:me?'Η ομάδα σας είναι η πρώτη που διαβάζει ένα κομμάτι του σήματος: μια περιγραφή της κατασκευής σε μαθηματική γλώσσα. Κερδίζετε το αστέρι της αποκωδικοποίησης και +4 φήμη σε ΕΕ, ΗΠΑ και Κίνα.':`Η ${S.comps[k].name} αποκωδικοποίησε πρώτη ένα κομμάτι του σήματος. Το αστέρι της αποκωδικοποίησης χάθηκε για εσάς.`,
+    apply(){if(me)['EU','US','CN'].forEach(r=>P().bonus[r]+=4)}});return true}
+  if(pd.startsWith('ph:')){const i=+pd.slice(3),q=SPH[i];fire({title:`✅ Ολοκληρώθηκε η φάση ${i+1}: ${q.n}`,tag:'Το Σήμα',real:'',src:[],game:`Και τα πέντε κομμάτια λειτουργούν. Κομμάτια ανά εταιρεία μέχρι τώρα: εσείς ${s.done.p||0}, ${['h','n','k'].map(k=>`${S.comps[k].name} ${s.done[k]||0}`).join(', ')}. Η φάση ${i+2} «${SPH[i+1].n}» ακολουθεί.`});return true}
+  if(pd==='fr'){const F=[["Κατηγορίες για κατασκοπεία", "κατηγορεί μια άλλη δύναμη ότι αντιγράφει τεχνολογία από την κατασκευή"], ["Διαφωνία για τη χρηματοδότηση", "ζητά να πληρώσουν οι άλλοι περισσότερα για τη δική της φάση"], ["Εμπορικές κυρώσεις", "βρίσκεται σε εμπορική διαμάχη με άλλη δύναμη και απειλεί να μπλοκάρει εξαρτήματα"], ["Διαρροή δεδομένων του σήματος", "κατηγορείται ότι κράτησε κρυφά δεδομένα του σήματος"]],f=F[Math.floor(Math.random()*F.length)],w=SPWK[Math.floor(Math.random()*5)],pw=SPW[w];sigTrust(w,-8);
+    fire({title:`🌩 ${pw.n}: ${f[0]}`,tag:'Το Σήμα · φανταστικό γεγονός',real:'',src:[],game:`Η δύναμη ${pw.n} ${f[1]}. Η εμπιστοσύνη της πέφτει −8 (τώρα ${Math.round(s.tr[w])}). Μπορείτε να μεσολαβήσετε (5 επιρροή): +12 εμπιστοσύνη και +2 φήμη.`,
+     choices:[['Μεσολάβηση (5 επιρροή)',()=>{S.inf-=5;sigTrust(w,12);const r=pw.r||hqReg();P().bonus[r]+=2;log(`🤝 Μεσολαβήσατε στη διαμάχη της δύναμης ${pw.n}.`)},()=>S.inf>=5],['Τίποτα',()=>{}]]});return true}
+  if(pd==='sab'){const tg=s.pc.filter(x=>x.k&&x.left>0),x=tg[Math.floor(Math.random()*tg.length)];if(!x)return false;const hp=(x.k==='p'?Math.max(.2,.8-defense('p')/150):.6)*(sigF('sec')?.5:1);
+    const hit=pr=>{if(Math.random()<pr){x.left+=8;x.hold=S.m+2;sigTrust(x.w,-6);log(`💥 Δολιοφθορά του «Σιωπηλού Ουρανού» στην πόλη ${nm(SPW[x.w].c)}: το κομμάτι «${SPH[s.ph].n}» (${x.k==='p'?'δικό σας':S.comps[x.k].name}) καθυστερεί 10 μήνες.`)}else log(`🛡 Η επίθεση του «Σιωπηλού Ουρανού» στην πόλη ${nm(SPW[x.w].c)} αποκρούστηκε.`)};
+    fire({title:'🕳 Απειλή από τον «Σιωπηλό Ουρανό»',tag:'Το Σήμα · φανταστικό γεγονός',real:'',src:[],
+     game:`Η φανταστική ομάδα «Σιωπηλός Ουρανός», που πιστεύει ότι η ανθρωπότητα δεν πρέπει να απαντήσει στο σήμα, ετοιμάζει δολιοφθορά και κυβερνοεπίθεση στην τοποθεσία της πόλης ${nm(SPW[x.w].c)} (${SPW[x.w].n}), όπου χτίζεται κομμάτι ${x.k==='p'?'δικό σας':'της '+S.comps[x.k].name}. Πιθανότητα επιτυχίας: ${Math.round(hp*100)}%. Αν πετύχει: +10 μήνες καθυστέρηση και −6 εμπιστοσύνη. Μπορείτε να στείλετε ομάδα ασφαλείας (8 εκ. €, κυβερνοάμυνα ≥ 40): η πιθανότητα πέφτει στο ένα τρίτο, και κερδίζετε +4 εμπιστοσύνη από τη δύναμη.`,
+     choices:[['Ομάδα ασφαλείας (8 εκ. €)',()=>{P().cash-=8;sigTrust(x.w,4);hit(hp/3)},()=>P().cash>=8&&defense('p')>=40],['Τίποτα',()=>hit(hp)]]});return true}
+  if(pd.startsWith('wd:')){const w=pd.slice(3),pw=SPW[w],x=s.pc.find(y=>y.w===w);
+    fire({title:`⚠️ ${pw.n}: απειλή αποχώρησης`,tag:'Το Σήμα · φανταστικό γεγονός',real:'',src:[],
+     game:`Η εμπιστοσύνη της δύναμης ${pw.n} έπεσε στο ${Math.round(s.tr[w])}. Η κυβέρνηση απειλεί να αποσυρθεί από το έργο. Αν αποσυρθεί, το κομμάτι της σταματά για 12 μήνες και όλη η φάση μένει πίσω.${x&&x.k&&x.left>0&&x.k!=='p'?' Μπορείτε να αναλάβετε το κομμάτι της με δικό σας κόστος.':''}`,
+     choices:[['Διπλωματία (8 επιρροή): +20 εμπιστοσύνη',()=>{S.inf-=8;sigTrust(w,20);log(`🤝 Μεταπείσατε τη δύναμη ${pw.n} να μείνει στο έργο.`)},()=>S.inf>=8],
+      ['Αναλαμβάνετε το κομμάτι (25 εκ. €)',()=>{P().cash-=25;x.k='p';sigTrust(w,15);['EU','US','CN'].forEach(r=>P().bonus[r]+=2);log(`🤝 Αναλάβατε το κομμάτι της δύναμης ${pw.n}.`)},()=>P().cash>=25&&x&&x.k&&x.k!=='p'&&x.left>0],
+      ['Τίποτα',()=>{if(x&&x.left>0)x.hold=S.m+12;else if(x&&!x.k)x.close+=12;sigTrust(w,15);log(`⛔ Η δύναμη ${pw.n} πάγωσε τη συμμετοχή της για 12 μήνες.`)}]]});return true}
+  if(pd==='amb'){s.over=1;s.cm=S.m;const sc=k=>(s.done[k]||0)*10+(s.decW===k?10:0)+(k==='p'?(SPWK.reduce((a,w)=>a+s.tr[w],0)/5-50)/2+(['EU','US','CN'].reduce((a,r)=>a+P().rep[r],0)/3-50)/3:Math.random()*15);
+    const best=['p','h','n','k'].reduce((a,k)=>sc(k)>sc(a)?k:a,'p');s.amb=best;
+    fire({title:'🌌 Ενεργοποίηση',tag:'Το Σήμα · φανταστικό τέλος',real:'',src:[],
+     game:`Και τα 25 κομμάτια, σε πέντε πόλεις και τέσσερις ηπείρους, συγχρονίζονται για πρώτη φορά. Οι πέντε δυνάμεις ψηφίζουν ποια εταιρεία θα στείλει τον πρεσβευτή της ανθρωπότητας στο κέντρο ελέγχου: ${best==='p'?'<b>εσάς</b>':S.comps[best].name}. Τη στιγμή της ενεργοποίησης, τα ραδιοτηλεσκόπια σε όλο τον πλανήτη πιάνουν μια νέα απάντηση από τη Θάλεια-9: δεν είναι οδηγίες αυτή τη φορά, αλλά ένας χάρτης. Δείχνει δεκάδες άλλα σημεία στον γαλαξία που κάποτε έστειλαν το ίδιο σήμα, και περιμένουν. Η ανθρωπότητα δεν είναι μόνη, και τα κατάφερε μόνο επειδή δούλεψε μαζί.`.replace(/<\/?b>/g,''),
+     choices:[['Τέλος σεναρίου',()=>{setTimeout(()=>end(true,''),50)}]]});return true}
+  return false}
+function sigStars(){const s=S.sig;if(!s)return[];const mx=Math.max(...['h','n','k'].map(k=>s.done[k]||0)),mn=Math.min(...SPWK.map(w=>s.tr[w]));
+  return[['Η επαφή ολοκληρώθηκε (απαραίτητο)',s.ph===4&&s.over===1],[`Τα περισσότερα κομμάτια (εσείς ${s.done.p||0}, καλύτερος αντίπαλος ${mx})`,(s.done.p||0)>0&&(s.done.p||0)>=mx],
+   ['Πρώτη αποκωδικοποίηση του σήματος',s.decW==='p'],[`Εμπιστοσύνη όλων των δυνάμεων ≥ 60 (χαμηλότερη: ${Math.round(mn)})`,mn>=60],['Ο πρεσβευτής της ανθρωπότητας είναι δικός σας',s.amb==='p']]}
+SCEN.push({id:'sig',n:'Το Σήμα',months:240,
+ desc:'2027-2046. Ραδιοτηλεσκόπια λαμβάνουν ένα σήμα από άλλο άστρο, με οδηγίες για μια κατασκευή που καμία χώρα δεν μπορεί να χτίσει μόνη της. ΕΕ, ΗΠΑ, Κίνα, Ινδία και η Συμμαχία του Νότου τη χτίζουν μαζί σε 5 φάσεις, η καθεμία στο έδαφός της. Εσείς διεκδικείτε τα κομμάτια σε διαγωνισμούς, κρατάτε την εμπιστοσύνη των δυνάμεων και προστατεύετε το έργο από δολιοφθορές. Αν γίνει η επαφή, κερδίζουν όλοι· τα αστέρια σας (έως 5) μετρούν τη δική σας συμβολή.',
+ goals(){return S.sig?sigStars():[]}});
+{const _s=v16Start;v16Start=function(){_s();if(isSig())sigInit()}}
+{const _m=v16Monthly;v16Monthly=function(){_m();sigMonthly()}}
+{const _c=v16Cards;v16Cards=function(){if(sigCards())return true;return _c()}}
+{const _e=end;end=function(ok,msg){if(isSig()&&S.sig&&!S.over){const st=sigStars(),n=st.filter(x=>x[1]).length;ok=st[0][1];
+  msg=`Το Σήμα, ${2027+Math.floor(S.m/12)}. Αστέρια: ${'★'.repeat(n)}${'☆'.repeat(5-n)}. `+st.map(x=>(x[1]?'✓ ':'✗ ')+x[0]).join(' · ')+(ok?`. Νίκη με ${n} ${n===1?'αστέρι':'αστέρια'}.`:'. Η κατασκευή δεν ολοκληρώθηκε εγκαίρως: χωρίς επαφή δεν υπάρχει νίκη.')}return _e(ok,msg)}}
+// ---- πίνακας «📡 Το Σήμα»
+function sigPanel(){const s=S.sig,p=P(),was=S.speed;setSpeed(0);const st=sigStars(),q=s.ph>=0?SPH[s.ph]:null;
+  const row=(l,r)=>`<div style="display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:4px 0;align-items:center"><span>${l}</span><span style="text-align:right">${r}</span></div>`;
+  const bar=v=>`<span style="display:inline-block;width:90px;height:7px;background:#1a2a44;border-radius:4px;vertical-align:middle"><span style="display:block;height:7px;width:${Math.round(v)}%;border-radius:4px;background:${v<30?'#ff6b6b':v<60?'var(--warn)':'var(--n)'}"></span></span> ${Math.round(v)}`;
+  const pcs=q?s.pc.map((x,i)=>{const pw=SPW[x.w];let r;
+    if(!x.k){const ok=sigReqOK(x);r=`κλείνει σε ${Math.max(0,x.close-S.m)} μήνες · ${x.bid?`<span class="ok">✓ προσφορά</span> · πιθανότητα ${Math.round(sigChance(x)*100)}% ${x.lob<2?`<button data-slob="${i}" ${S.inf<5?'disabled':''} title="5 επιρροή: +15% πιθανότητα (έως 2 φορές)">Lobbying (5)</button>`:''}`:`<button data-sbid="${i}" ${p.cash<2?'disabled':''} title="Υποβολή προσφοράς: 2 εκ. €. Αν κερδίσετε πληρώνετε ${q.cost} εκ. €${q.need?' και παραδίδετε τα προϊόντα':''}.">Προσφορά 2 εκ.</button>`}${ok?'':' <span class="small" style="color:var(--warn)">○ λείπουν προϋποθέσεις</span>'}`}
+    else r=`${x.k==='p'?'<span class="ok">δικό σας</span>':`<span style="color:${COL[x.k]}">${S.comps[x.k].name}</span>`} · ${x.left>0?`σε ${x.left} μήνες${x.hold>S.m?' (παγωμένο)':''}`:'✓ λειτουργεί'}`;
+    return row(`${pw.ic} <b>${pw.n}</b> <span class="small">${nm(pw.c)}</span>`,r)}).join(''):'';
+  const nv=s.vi<SVOTE.length?SVOTE[s.vi]:null;
+  $('mbox').innerHTML=`<span class="tag">Σενάριο · Το Σήμα</span><h2>📡 Το Σήμα</h2>
+  <h3>Αστέρια (${st.filter(x=>x[1]).length}/5)</h3>${st.map(x=>`<p class="small" style="margin:3px 0">${x[1]?'★':'☆'} ${x[0]}</p>`).join('')}
+  <h3>Φάσεις</h3><p class="small">${SPH.map((f,i)=>`${i<s.ph||(i===s.ph&&s.next!=null)||(i===4&&s.over)?'✅':i===s.ph?'🔨':'○'} ${f.ic} ${f.n}`).join(' → ')}</p>
+  ${q?`<h3>Φάση ${s.ph+1}: ${q.ic} ${q.n}</h3><p class="small">${q.d} Κόστος ${q.cost} εκ. € · ${q.build} μήνες · +${fmt(q.rev*(sigF('fund')?1.3:1))} εκ. €/μήνα. Προϋποθέσεις: ${q.rq.map(r=>(r[1](s.pc[0].w)?'✓ ':'○ ')+r[0]).join(' · ')}.</p>${pcs}`:`<p class="small">Η πρώτη φάση ξεκινά ${dateOf(s.next).split(' · ')[0]}.</p>`}
+  <h3>🤝 Εμπιστοσύνη των δυνάμεων</h3>${SPWK.map(w=>row(`${SPW[w].ic} ${SPW[w].n}`,`${bar(s.tr[w])} <button data-sdip="${w}" ${S.inf<4?'disabled':''} title="Διπλωματία: 4 επιρροή, +6 εμπιστοσύνη">Διπλωματία (4)</button>`)).join('')}
+  <p class="small">Κάτω από 30 μια δύναμη απειλεί να αποσυρθεί. Πέφτει με δολιοφθορές και απορρίψεις ψηφοφοριών, ανεβαίνει όταν τελειώνουν κομμάτια.</p>
+  <h3>🧩 Αποκωδικοποίηση</h3><p class="small">${s.ph<1?'Ξεκινά με τη φάση 2.':s.decW?`Πρώτη: ${s.decW==='p'?'εσείς':S.comps[s.decW].name}.`:`Πρόοδος (στόχος 120): εσείς ${Math.round(s.dec.p)}, ${['h','n','k'].map(k=>`${S.comps[k].name} ${Math.round(s.dec[k])}`).join(', ')}. Ανεβαίνει με τους πόντους έρευνας και +2 για κάθε δικό σας AI ή Hyperscale Campus.`}</p>
+  <h3>🗳 Ψηφοφορίες</h3><p class="small">${s.votes.map(([i,ok])=>`${esc(SVOTE[i].n)}: ${ok?'πέρασε':'απορρίφθηκε'}`).join('<br>')||'Καμία ακόμη.'}${nv?`<br>Επόμενη: «${esc(nv.n)}»${s.vpend!=null?` σε ${Math.max(0,s.vpend-S.m)} μήνες`:' στην αρχή της επόμενης φάσης'}.`:''}</p>
+  <p class="small">Κομμάτια ανά εταιρεία: εσείς ${s.done.p||0}, ${['h','n','k'].map(k=>`${S.comps[k].name} ${s.done[k]||0}`).join(', ')}. Έσοδα από κομμάτια μέχρι τώρα: ${fmt(S.sigRev||0)} εκ. €.</p>
+  <div class="row"><button class="pri" id="sigx">Κλείσιμο</button></div>`;
+  $('mbox').classList.add('wide');$('modal').classList.add('show');
+  $('mbox').querySelectorAll('[data-sbid]').forEach(b=>b.onclick=()=>{sigBid(s.pc[+b.dataset.sbid]);sigPanel()});
+  $('mbox').querySelectorAll('[data-slob]').forEach(b=>b.onclick=()=>{sigLob(s.pc[+b.dataset.slob]);sigPanel()});
+  $('mbox').querySelectorAll('[data-sdip]').forEach(b=>b.onclick=()=>{if(S.inf<4)return;S.inf-=4;sigTrust(b.dataset.sdip,6);sigPanel()});
+  $('sigx').onclick=()=>{$('mbox').classList.remove('wide');$('modal').classList.remove('show');setSpeed(was);render()}}
+{const _r=render;render=function(){_r();let el=$('sigc');if(!isSig()||!S.sig){if(el)el.remove();return}
+  if(!el){el=document.createElement('button');el.id='sigc';el.title='Το Σήμα: φάσεις, διαγωνισμοί κομματιών, εμπιστοσύνη, αποκωδικοποίηση, ψηφοφορίες';el.style.cssText='position:absolute;left:10px;top:52px;z-index:3;padding:8px 12px;background:rgba(11,20,36,.9);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:#e6edf7;font:inherit;text-align:left;line-height:1.35';$('mapbox').appendChild(el);el.onclick=()=>{if(!S.over&&!$('modal').classList.contains('show'))sigPanel()}}
+  const s=S.sig,n=sigStars().filter(x=>x[1]).length,open=s.ph>=0&&s.next==null?s.pc.filter(x=>!x.k).length:0;
+  el.innerHTML=`<b>📡 Το Σήμα</b> ${'★'.repeat(n)}${'☆'.repeat(5-n)}<br><span class="small">${s.ph<0?'Αναμονή σήματος':`Φάση ${s.ph+1}/5 · ${SPH[s.ph].n}`}${open?` · <span style="color:var(--warn)">${open} ανοιχτοί διαγωνισμοί</span>`:''}<br>🤝 ελάχ. ${Math.round(Math.min(...SPWK.map(w=>s.tr[w])))} · 🧩 ${s.decW?(s.decW==='p'?'✓':'✗'):Math.round(s.dec.p)}</span>`;
+  const tl=$('tl');if(tl){const it=[];if(s.next!=null&&s.ph<4)it.push([s.next-S.m,`📡 Φάση ${s.ph+2}: ${SPH[s.ph+1].n}`]);if(s.vpend!=null&&s.vi<SVOTE.length)it.push([s.vpend-S.m,`🗳 ${SVOTE[s.vi].n}`]);
+   tl.insertAdjacentHTML('afterbegin',it.filter(x=>x[0]>=0).map(([w,t])=>`<li><em>σε ${w} μήνες</em><span>${esc(t)}</span></li>`).join(''))}}}
+// σήμανση τοποθεσιών στον χάρτη: γραμμή στο πάνελ πόλης
+{const _cp=cityPanel;cityPanel=function(){_cp();if(!isSig()||!S.sig||!S.sel)return;const w=SPWK.find(z=>SPW[z].c===S.sel);if(!w)return;const el=$('cityPanel');if(el&&!el.querySelector('.sigsite'))el.insertAdjacentHTML('beforeend',`<p class="small sigsite" style="margin-top:8px">📡 Τοποθεσία της κατασκευής για ${SPW[w].ic} ${SPW[w].n} · εμπιστοσύνη ${Math.round(S.sig.tr[w])}</p>`)}}
+// ===== v0.25: επενδύσεις (μεγάλα έργα σε δημοπρασία, startups σε γύρους, μερίδια σε υποδομές, ρίσκο, αντίπαλοι)
+const PJ={
+ h2:{n:'Πάρκο πράσινου υδρογόνου',ic:'🟢',min:60,mo:24,inc:1.5,risk:'μέτριο',rk:.02,d:'+1,5 εκ./μήνα και −10% κόστος λειτουργίας στα data centers του ιδιοκτήτη στην ίδια χώρα',
+  real:'Η ΕΕ στηρίζει «κοιλάδες υδρογόνου» (Hydrogen Valleys) μέσω της Clean Hydrogen Partnership· τον Ιούλιο 2026 επέλεξε 13 για τεχνική υποστήριξη ανάπτυξης.',src:[['Clean Hydrogen Partnership: Hydrogen Valleys','https://www.clean-hydrogen.europa.eu/hydrogen-valleys-0_en']]},
+ smr:{n:'Μικρός πυρηνικός αντιδραστήρας (SMR)',ic:'⚛️',min:120,mo:48,inc:3,risk:'υψηλό',rk:.035,d:'+3 εκ./μήνα και −20% κόστος λειτουργίας στα data centers του ιδιοκτήτη στην πόλη',
+  real:'Τον Οκτώβριο 2024 η Google συμφώνησε με την Kairos Power για έως 500 MW από μικρούς αρθρωτούς αντιδραστήρες (SMR) για τα data centers της, με τον πρώτο στόχο γύρω στο 2030.',src:[['Google: agreement with Kairos Power','https://blog.google/outreach-initiatives/sustainability/google-kairos-power-nuclear-energy-agreement/']]},
+ smart:{n:'Smart City',ic:'🏙️',min:50,mo:18,inc:.6,risk:'χαμηλό',rk:.012,d:'+0,6 εκ./μήνα, +10% ζήτηση στην πόλη και +3 φήμη στην περιοχή για τον ιδιοκτήτη'},
+ tpark:{n:'Τεχνολογικό πάρκο',ic:'🏗️',min:80,mo:30,inc:2,risk:'μέτριο',rk:.02,d:'+2 εκ./μήνα και −15% κόστος κατασκευής data centers στην πόλη για τον ιδιοκτήτη'},
+ hub:{n:'Κόμβος προσαιγιάλωσης καλωδίων',ic:'⚓',min:40,mo:12,inc:.5,risk:'χαμηλό',rk:.012,coast:1,d:'+0,5 εκ./μήνα, −20% κόστος καλωδίων από την πόλη και τέλη 0,2 εκ./μήνα για κάθε καλώδιο αντιπάλου στην πόλη'}};
+const SECT={ai:{n:'AI',ic:'🧠',v0:15,b:'+0,5 πόντοι έρευνας',names:['Lumina Reasoning','Parallax Minds','Corvid AI','Sable Logic']},
+ qu:{n:'Quantum',ic:'🔮',v0:12,b:'+0,5 πόντοι έρευνας',names:['Qubitra','Entangle Works','Coherent Labs']},
+ cyb:{n:'Cybersecurity',ic:'🛡️',v0:10,b:'+3 άμυνα',names:['Bastion Labs','Ironveil','Sentinel Forge']},
+ chip:{n:'Chip design',ic:'⚡',v0:20,b:'−5% κόστος κατασκευής data centers',names:['VoltChip','Silexa Design','Nanoforge']},
+ rob:{n:'Robotics',ic:'🤖',v0:12,b:'−4% κόστος λειτουργίας data centers',names:['Gantry Robotics','Kinetiq','Servo Atlas']}};
+const STG=['Seed','Series A','Series B'],SFAIL=[.2,.15,.1];
+const INV=()=>(S.ivs=S.ivs||{pj:[],su:[],inf:null,nx:6,id:0,nm:{}});
+const invAll=k=>{const v=INV();return {pj:v.pj.filter(x=>x.own===k&&x.st!=='fail'),su:v.su.filter(x=>(x.sh[k]||0)>0),inf:(v.inf||[]).filter(x=>(x.sh[k]||0)>0)}};
+const pjOn=(k,t)=>INV().pj.filter(x=>x.own===k&&x.t===t&&x.st==='op');
+const suOn=(k,sec)=>INV().su.filter(x=>x.sec===sec&&x.st!=='fail'&&((x.sh[k]||0)>=20||x.acq===k)).reduce((a,x)=>a+(x.acq===k?2:1),0);
+const infCtl=x=>{for(const k in x.sh)if(x.sh[k]>50)return k;return null};
+const invCities=f=>C.filter(c=>vis(c.id)&&(!isAlb()||ALBSET.has(c.id))&&(!f||f(c)));
+function invName(sec){const v=INV(),q=SECT[sec];v.nm[sec]=(v.nm[sec]||0)+1;const i=v.nm[sec]-1;return q.names[i%q.names.length]+(i>=q.names.length?' '+(Math.floor(i/q.names.length)+1):'')}
+function invInit(){const v=INV();if(v.inf)return;
+ const cs=invCities(),coast=cs.filter(c=>c.coast),pick=a=>a[Math.floor(Math.random()*a.length)];
+ const a=pick(coast.length>1?coast:cs);const near=(coast.length>1?coast:cs).filter(c=>c.id!==a.id).sort((x,y)=>km(a.id,x.id)-km(a.id,y.id)).slice(0,5);const b=pick(near.length?near:cs);
+ const hq=cityOf(S.sel||'ath')||cs[0],ip=pick(cs),gs=pick(cs);
+ v.inf=[{id:'cab',ic:'🌊',n:`Κοινοπραξία καλωδίου ${a.name}–${b.name}`,p5:3,y:.012,sh:{},blk:null,dmg:0,c:a.id,eff:'Πάνω από 50%: έλεγχος πρόσβασης· μπορείτε να κλείσετε την πρόσβαση σε αντίπαλο (−1 εκ./μήνα σε εκείνον, −3 φήμη για εσάς).'},
+  {id:'wind',ic:'💨',n:`Υπεράκτιο αιολικό πάρκο κοντά σε ${a.name}`,p5:5,y:.011,sh:{},dmg:0,c:a.id,reg:cityOf(a.id).reg,eff:'Πάνω από 50%: −5% κόστος λειτουργίας στα data centers σας στην ίδια περιοχή.'},
+  {id:'ixp',ic:'🔀',n:`Κόμβος ανταλλαγής κίνησης (IXP) ${ip.name}`,p5:2,y:.013,sh:{},dmg:0,c:ip.id,eff:'Πάνω από 50%: +5% ζήτηση στην πόλη για τα δικά σας data centers.'},
+  {id:'gst',ic:'📡',n:`Δορυφορικός σταθμός εδάφους ${gs.name}`,p5:2.5,y:.012,sh:{},dmg:0,c:gs.id,eff:'Πάνω από 50%: +2 άμυνα.'}];
+ v.inf.forEach(x=>{x.sh.m=10+Math.floor(Math.random()*4)*5});
+ ['ai','cyb','chip','qu'].forEach(s=>newSU(s));v.nx=S.m+3}
+function newSU(sec){const v=INV(),q=SECT[sec];const x={id:'s'+(++v.id),sec,n:invName(sec),stg:0,val:q.v0,sh:{},pool:40,end:S.m+12+Math.floor(Math.random()*7),st:'ok',ps:{}};v.su.push(x);return x}
+function newPJ(){const v=INV(),ts=Object.keys(PJ),t=ts[Math.floor(Math.random()*ts.length)],q=PJ[t];
+ const used=new Set(v.pj.filter(x=>x.st!=='fail').map(x=>x.t+x.c));const cs=invCities(c=>(!q.coast||c.coast)&&!used.has(t+c.id));if(!cs.length)return;
+ cs.sort((a,b)=>S.dem[IDX[b.id]]-S.dem[IDX[a.id]]);const hr=hqReg(),home=cs.filter(c=>c.reg===hr||P().dcs.some(d=>d.c===c.id));const pool=Math.random()<.6&&home.length?home:cs;const c=pool[Math.floor(Math.random()*Math.min(10,pool.length))];
+ const x={id:'p'+(++v.id),t,c:c.id,st:'auc',close:S.m+3,bids:{},own:null,left:0,paid:0};v.pj.push(x);
+ for(const k of ['h','n','k']){const co=S.comps[k];if(!co)continue;const pp=pers(k),pr=.3+(pp==='exp'?.35:0)+(pp==='acq'?.15:0);const b=Math.round(q.min*(1+Math.random()*.35));if(Math.random()<pr&&co.cash>b+40)x.bids[k]=b}
+ log(`💹 Νέα δημοπρασία: ${q.ic} ${q.n} στην πόλη ${nm(c.id)} (ελάχιστη προσφορά ${q.min} εκ. €, κλείνει σε 3 μήνες).`);
+ if(!S.over)fire({title:`Δημοπρασία έργου: ${q.n}`,tag:'Επενδύσεις · Μεγάλο έργο',real:q.real||'',src:q.src||[],
+  game:`${q.ic} ${q.n} στην πόλη ${nm(c.id)}. Ελάχιστη προσφορά ${q.min} εκ. €, κατασκευή ${q.mo} μήνες, ρίσκο ${q.risk}. Όφελος: ${q.d}. Η δημοπρασία κλείνει σε 3 μήνες· κερδίζει η μεγαλύτερη προσφορά και πληρώνει τότε.`,
+  choices:[['Άνοιγμα 💹 Επενδύσεων',()=>setTimeout(()=>invPanel(),50)],['Αργότερα',()=>{}]]})}
+const topBid=x=>{let k=null,b=0;for(const j in x.bids)if(x.bids[j]>b){b=x.bids[j];k=j}return [k,b]};
+function closePJ(x){const q=PJ[x.t];const ent=Object.entries(x.bids).sort((a,b)=>b[1]-a[1]);
+ for(const [k,b] of ent){const co=S.comps[k];if(co&&co.cash>=b){co.cash-=b;x.own=k;x.paid=b;x.st='bld';x.left=q.mo;
+   log(k==='p'?`💹 Κερδίσατε τη δημοπρασία: ${q.ic} ${q.n} στην πόλη ${nm(x.c)} για ${b} εκ. €. Ξεκινά η κατασκευή (${q.mo} μήνες).`:`💹 Η ${co.name} κέρδισε τη δημοπρασία ${q.ic} ${q.n} στην πόλη ${nm(x.c)} (${b} εκ. €).`);return}}
+ if(x.bids.p&&!x.own)log(`💹 Δεν είχατε αρκετά χρήματα για την προσφορά σας στο ${q.n}.`);x.st='fail';x.none=1;log(`💹 Η δημοπρασία ${q.n} στην πόλη ${nm(x.c)} έκλεισε χωρίς ανάδοχο.`)}
+function pjDone(x){const q=PJ[x.t],co=S.comps[x.own];x.st='op';
+ if(x.t==='smart'){S.dem[IDX[x.c]]*=1.1;const r=cityOf(x.c).reg;if(co.bonus&&co.bonus[r]!=null)co.bonus[r]+=3}
+ log(x.own==='p'?`💹 ${q.ic} ${q.n} στην πόλη ${nm(x.c)} λειτουργεί! ${q.d}.`:`💹 Η ${co.name} ολοκλήρωσε ${q.ic} ${q.n} στην πόλη ${nm(x.c)}.`)}
+function pjRisk(x){const q=PJ[x.t],r=Math.random();
+ if(x.own!=='p'){if(r<.5)x.left+=6;else if(r<.8)S.comps[x.own].cash-=Math.round(x.paid*.2);else S.comps[x.own].cash+=Math.round(x.paid*.1);return}
+ if(r<.5){x.left+=6;fire({title:`Καθυστέρηση: ${q.n}`,tag:'Επενδύσεις · Ρίσκο',real:'',game:`Προβλήματα αδειοδότησης και προμηθειών καθυστερούν το έργο ${q.ic} ${q.n} στην πόλη ${nm(x.c)} κατά 6 μήνες (απομένουν ${x.left}).`,choices:[['Εντάξει',()=>{}]]});return}
+ if(r<.8){const add=Math.round(x.paid*.2);fire({title:`Υπέρβαση κόστους: ${q.n}`,tag:'Επενδύσεις · Ρίσκο',real:'',game:`Το έργο ${q.ic} ${q.n} στην πόλη ${nm(x.c)} χρειάζεται επιπλέον ${add} εκ. € (+20%). Αν αποχωρήσετε, παίρνετε πίσω το 50% όσων πληρώσατε.`,
+  choices:[[`Πληρωμή ${add} εκ. €`,()=>{P().cash-=add;x.paid+=add;log(`💹 Πληρώσατε ${add} εκ. € για την υπέρβαση κόστους του έργου ${q.n}.`)}],['Αποχώρηση (50% επιστροφή)',()=>{P().cash+=Math.round(x.paid*.5);x.st='fail';log(`💹 Αποχωρήσατε από το έργο ${q.n} στην πόλη ${nm(x.c)}.`)}]]});return}
+ const g=Math.round(x.paid*.1);P().cash+=g;fire({title:`Επιδότηση: ${q.n}`,tag:'Επενδύσεις · Ευκαιρία',real:'',game:`Η κυβέρνηση επιδοτεί το έργο ${q.ic} ${q.n} στην πόλη ${nm(x.c)}: επιστρέφονται ${g} εκ. € (10% του κόστους).`,choices:[['Τέλεια',()=>{}]]})}
+function suStep(x){const q=SECT[x.sec];
+ if(Math.random()<SFAIL[x.stg]*(x.acq?0:1)){x.st='fail';const lost=Object.entries(x.sh).filter(([,s])=>s>0);
+   log(`💹 Το startup ${q.ic} ${x.n} απέτυχε (${STG[x.stg]}).${x.sh.p?` Χάσατε ${fmt(x.ps.p||0)} εκ. €.`:''}`);x.fm=S.m;newSU(Object.keys(SECT)[Math.floor(Math.random()*5)]);return}
+ const g=1.6+Math.random()*.9;x.val=Math.round(x.val*g);
+ if(x.stg>=2){x.st='exit';x.fm=S.m;const mult=Math.random()<.5?'IPO':'εξαγορά';
+   for(const k in x.sh){const pay=Math.round(x.val*x.sh[k]/100*10)/10;if(x.acq===k)continue;S.comps[k].cash+=pay;if(k==='p')log(`💹 Έξοδος ${q.ic} ${x.n} με ${mult}: εισπράξατε ${fmt(pay)} εκ. € για το ${x.sh[k]}% (αγορά ${fmt(x.ps.p||0)}).`)}
+   if(!x.sh.p)log(`💹 Το startup ${q.ic} ${x.n} βγήκε στην αγορά (${mult}) με αξία ${x.val} εκ. €.`);
+   if(!x.acq)newSU(Object.keys(SECT)[Math.floor(Math.random()*5)]);else x.st='own';return}
+ x.stg++;x.pool=Math.max(0,Math.min(40,100-Object.values(x.sh).reduce((a,b)=>a+b,0)));x.end=S.m+12+Math.floor(Math.random()*7);
+ if(x.sh.p)log(`💹 Το ${q.ic} ${x.n} πέρασε σε ${STG[x.stg]}· αξία ${x.val} εκ. €.`)}
+function buySU(x,k,pc){const pr=x.val*pc/100;const co=S.comps[k];if(pc>x.pool||co.cash<pr)return false;co.cash-=pr;x.sh[k]=(x.sh[k]||0)+pc;x.pool-=pc;x.ps[k]=(x.ps[k]||0)+pr;return true}
+function sellSU(x,k){const s=x.sh[k]||0;if(!s)return;const pay=Math.round(x.val*s/100*.9*10)/10;S.comps[k].cash+=pay;x.sh[k]=0;x.pool=Math.min(40,x.pool+s);log(`💹 Πουλήσατε το ${s}% του ${x.n} για ${fmt(pay)} εκ. € (−10% έκπτωση).`)}
+function acqSU(x){const s=x.sh.p||0,rest=100-s,pr=Math.round(x.val*rest/100);if(s<=50||P().cash<pr)return;P().cash-=pr;for(const k in x.sh)if(k!=='p'){S.comps[k].cash+=x.val*x.sh[k]/100;x.sh[k]=0}x.sh.p=100;x.acq='p';x.pool=0;
+ log(`💹 Εξαγοράσατε ολόκληρη την ${SECT[x.sec].ic} ${x.n} (${pr} εκ. €): διπλάσιο μόνιμο όφελος, ${SECT[x.sec].b}.`)}
+function buyInf(x,k,pc){const tot=Object.values(x.sh).reduce((a,b)=>a+b,0);pc=Math.min(pc,100-tot);if(pc<=0)return false;const pr=x.p5*pc/5;const co=S.comps[k];if(co.cash<pr)return false;co.cash-=pr;x.sh[k]=(x.sh[k]||0)+pc;return true}
+function sellInf(x,k){const s=x.sh[k]||0;if(!s)return;const pay=Math.round(x.p5*s/5*.9*10)/10;S.comps[k].cash+=pay;x.sh[k]=0;if(x.blk&&infCtl(x)!=='p')x.blk=null;log(`💹 Πουλήσατε το ${s}% στο ${x.n} για ${fmt(pay)} εκ. €.`)}
+function invMonthly(){if(!S||S.over)return;invInit();const v=INV();
+ // έργα
+ if(S.m>=v.nx){v.nx=S.m+5+Math.floor(Math.random()*4);newPJ()}
+ v.pj.forEach(x=>{if(x.st==='auc'&&S.m>=x.close)closePJ(x);else if(x.st==='bld'){if(Math.random()<PJ[x.t].rk)pjRisk(x);if(x.st==='bld'&&--x.left<=0)pjDone(x)}
+  else if(x.st==='op'){const co=S.comps[x.own];if(!co)return;co.cash+=PJ[x.t].inc;if(x.t==='hub'){const n=S.edges.filter(e=>e.own&&e.own!==x.own&&!e.left&&(e.a===x.c||e.b===x.c)).length;co.cash+=.2*n}}});
+ // startups
+ v.su.forEach(x=>{if(x.st==='ok'&&S.m>=x.end)suStep(x);
+  if(x.st==='ok'&&x.sh.p>0&&Math.random()<.008){x.val=Math.round(x.val*.6);const r=hqReg();if(P().bonus[r]!=null)P().bonus[r]-=2;fire({title:`Σκάνδαλο στην ${x.n}`,tag:'Επενδύσεις · Ρίσκο',real:'',game:`Αποκαλύψεις για παραβιάσεις δεδομένων στο startup ${SECT[x.sec].ic} ${x.n}, όπου έχετε μερίδιο ${x.sh.p}%: η αξία του πέφτει 40% και χάνετε 2 φήμη.`,choices:[['Εντάξει',()=>{}]]})}});
+ v.su=v.su.filter(x=>x.st==='ok'||x.st==='own'||S.m-(x.fm||S.m)<=24);
+ while(v.su.filter(x=>x.st==='ok').length<4)newSU(Object.keys(SECT)[Math.floor(Math.random()*5)]);
+ // υποδομές
+ v.inf.forEach(x=>{if(x.dmg>S.m)return;if(Math.random()<.004){x.dmg=S.m+6;if(x.sh.p)log(`💹 Βλάβη στο ${x.n}: χωρίς μέρισμα για 6 μήνες.`);return}
+  for(const k in x.sh){const co=S.comps[k];if(co&&x.sh[k]>0)co.cash+=x.p5*x.sh[k]/5*x.y}
+  if(x.blk&&infCtl(x)==='p'&&S.comps[x.blk])S.comps[x.blk].cash-=1});
+ // αντίπαλοι
+ for(const k of ['h','n','k']){const co=S.comps[k];if(!co||co.cash<60)continue;const pp=pers(k);
+  if(Math.random()<(pp==='res'?.08:pp==='cyb'?.05:.03)){const o=v.su.filter(x=>x.st==='ok'&&x.pool>=10&&(pp!=='cyb'||x.sec==='cyb'));const x=o[Math.floor(Math.random()*o.length)];if(x&&buySU(x,k,Math.random()<.5?10:20))log(`💹 Η ${co.name} επένδυσε στο startup ${SECT[x.sec].ic} ${x.n} (μερίδιο ${x.sh[k]}%).`)}
+  if(Math.random()<(pp==='acq'?.07:.025)){const x=v.inf[Math.floor(Math.random()*v.inf.length)];if(x&&(x.sh[k]||0)<45&&buyInf(x,k,Math.random()<.5?5:10))log(`💹 Η ${co.name} αγόρασε μερίδιο στο ${x.n} (τώρα ${x.sh[k]}%).`)}}}
+{const _m=v16Monthly;v16Monthly=function(){_m();invMonthly()}}
+// ---- οφέλη
+{const _o=v16Op;v16Op=function(d,k){let f=_o(d,k);if(!S.ivs)return f;const c=cityOf(d.c);
+ INV().pj.forEach(x=>{if(x.st!=='op'||x.own!==k)return;if(x.t==='h2'&&cityOf(x.c).cc===c.cc)f*=.9;if(x.t==='smr'&&x.c===d.c)f*=.8});
+ (INV().inf||[]).forEach(x=>{if(x.id==='wind'&&infCtl(x)===k&&x.reg===c.reg)f*=.95});
+ const r=suOn(k,'rob');if(r)f*=1-.04*r;return f}}
+{const _c=v16Cost;v16Cost=function(c,t,who){let f=_c(c,t,who);if(!S.ivs)return f;if(pjOn(who,'tpark').some(x=>x.c===c))f*=.85;const n=suOn(who,'chip');if(n)f*=1-.05*n;return f}}
+{const _r=rpRate;rpRate=k=>{let v=_r(k);if(!S||!S.ivs)return v;return v+.5*suOn(k,'ai')+.5*suOn(k,'qu')}}
+{const _d=defense;defense=function(k){let v=_d(k);if(!S.ivs)return v;v+=3*suOn(k,'cyb');if((INV().inf||[]).some(x=>x.id==='gst'&&infCtl(x)===k))v+=2;return v}}
+{const _s=cableSpec;cableSpec=function(a,b,land){const r=_s(a,b,land);if(S.ivs&&pjOn('p','hub').some(x=>x.c===a||x.c===b))r.cost=Math.round(r.cost*.8);return r}}
+// ---- παράθυρο 💹
+const IVT={t:0};
+function invPanel(){if(S.over)return;invInit();const was=S.speed;setSpeed(0);const v=INV();
+ const bar=pc=>{const n=Math.round(pc/10);return '▓'.repeat(n)+'░'.repeat(10-n)};
+ const row=(l,m,r)=>`<div style="border-bottom:1px solid var(--line);padding:6px 0"><div>${l}</div><div class="small">${m}</div>${r?`<div style="display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-top:4px;flex-wrap:wrap">${r}</div>`:''}</div>`;
+ const who=k=>k==='p'?'Εσείς':S.comps[k]?S.comps[k].name:k;
+ const shs=x=>Object.entries(x.sh).filter(([k,s])=>s>0&&k!=='p').map(([k,s])=>`${k==='m'?'Θεσμικοί επενδυτές':who(k)}: ${s}%`).join(' · ');
+ const draw=()=>{const p=P();let body='';
+  if(IVT.t===0){
+   const pa=v.pj.filter(x=>x.st==='auc');
+   body+=`<h3 style="margin:12px 0 6px">🏗️ Μεγάλα έργα · δημοπρασία</h3>`+(pa.length?pa.map(x=>{const q=PJ[x.t],[tk,tb]=topBid(x),my=x.bids.p||0,nb=Math.max(q.min,tb?Math.ceil(tb*1.07):q.min);
+    return row(`${q.ic} <b>${q.n}</b> · ${nm(x.c)}`,`Ελάχιστη προσφορά ${q.min} εκ. € · ${q.mo} μήνες · ${q.d} · Ρίσκο: ${q.risk}`,`<span class="small">${tb?`Υψηλότερη: ${tb} (${who(tk)})`:'Καμία προσφορά'} · κλείνει σε ${x.close-S.m} μήνες</span>${tk==='p'?'<span class="ok">✓ προηγείστε</span>':`<button class="pri" data-pb="${x.id}:${nb}" ${p.cash<nb?'disabled':''}>Προσφορά ${nb}</button>`}`)}).join(''):`<p class="small">Καμία ανοιχτή δημοπρασία. Η επόμενη σε περίπου ${Math.max(1,v.nx-S.m)} μήνες.</p>`);
+   body+=`<h3 style="margin:12px 0 6px">🚀 Startups · γύροι χρηματοδότησης</h3>`+v.su.filter(x=>x.st==='ok').map(x=>{const q=SECT[x.sec],c10=x.val*.1;
+    return row(`${q.ic} <b>${x.n}</b> · ${q.n} · ${STG[x.stg]}`,`Αξία ${x.val} εκ. € · ${fmt(c10)} εκ. € ανά 10% · Όφελος με μερίδιο από 20%: ${q.b} · Πιθανότητα να περάσει τον γύρο ${Math.round((1-SFAIL[x.stg])*100)}% · Διαθέσιμο ${x.pool}%${x.sh.p?` · Έχετε ${x.sh.p}%`:''}`,
+     `<span class="small">${shs(x)}</span>`+[10,20,40].map(pc=>`<button data-sb="${x.id}:${pc}" ${pc>x.pool||p.cash<x.val*pc/100?'disabled':''}>${pc}%</button>`).join(' '))}).join('');
+   body+=`<h3 style="margin:12px 0 6px">🔌 Μερίδια σε υποδομές</h3>`+v.inf.map(x=>{const tot=Object.values(x.sh).reduce((a,b)=>a+b,0),av=100-tot;
+    return row(`${x.ic} <b>${x.n}</b>`,`Διαθέσιμο ${av}% · ${fmt(x.p5)} εκ. € ανά 5% · Μέρισμα ${fmt(x.p5*x.y)} εκ./μήνα ανά 5% · ${x.eff}${x.dmg>S.m?` · <span style="color:var(--bad)">βλάβη, χωρίς μέρισμα ${x.dmg-S.m} μήνες</span>`:''}${x.sh.p?` · Έχετε ${x.sh.p}%`:''}`,
+     `<span class="small">${shs(x)}</span><button data-ib="${x.id}:5" ${av<5||p.cash<x.p5?'disabled':''}>+5%</button> <button data-ib="${x.id}:15" ${av<15||p.cash<x.p5*3?'disabled':''}>+15%</button>`)}).join('')}
+  else if(IVT.t===1){const m=invAll('p');let val=0,inc=0,inv=0;
+   const rows=[];
+   m.pj.forEach(x=>{const q=PJ[x.t];inv+=x.paid;val+=x.paid;if(x.st==='op')inc+=q.inc;
+    rows.push(row(`${q.ic} <b>${q.n} ${nm(x.c)}</b> · 100%`,x.st==='bld'?`Υπό κατασκευή: ${q.mo-x.left} / ${q.mo} μήνες ${bar(Math.max(0,(q.mo-x.left)/q.mo*100))}`:`Σε λειτουργία · ${q.d}`,x.st==='op'?'<span class="ok">✓ ενεργό</span>':`<span class="small">Μετά: ${q.d}</span>`))});
+   v.pj.filter(x=>x.st==='auc'&&x.bids.p).forEach(x=>rows.push(row(`${PJ[x.t].ic} <b>${PJ[x.t].n} ${nm(x.c)}</b>`,`Προσφορά σας ${x.bids.p} εκ. € · κλείνει σε ${x.close-S.m} μήνες`,'')));
+   m.su.concat(v.su.filter(x=>x.acq==='p'&&!(x.sh.p>0))).forEach(x=>{const q=SECT[x.sec],s=x.sh.p||0,cur=x.st==='fail'?0:x.val*s/100;inv+=x.ps.p||0;val+=x.st==='ok'||x.st==='own'?cur:0;
+    rows.push(row(`${q.ic} <b>${x.n}</b> · ${s}%${x.acq==='p'?' · δική σας':` · ${x.st==='ok'?STG[x.stg]:x.st==='exit'?'έξοδος':'απέτυχε'}`}`,x.st==='fail'?`<span style="color:var(--bad)">Απέτυχε: −${fmt(x.ps.p||0)} εκ. €</span>`:x.st==='exit'?`Έξοδος: εισπράξατε ${fmt(cur)} εκ. € (αγορά ${fmt(x.ps.p||0)})`:`Αξία ${fmt(cur)} εκ. € (αγορά ${fmt(x.ps.p||0)})${s>=20||x.acq==='p'?' · '+q.b:''}`,
+     x.st==='ok'?`${x.pool>=10?`<button data-sb="${x.id}:10" ${p.cash<x.val*.1?'disabled':''}>Αγορά +10%</button>`:''} ${s>50&&!x.acq?`<button class="pri" data-acq="${x.id}" ${p.cash<x.val*(100-s)/100?'disabled':''}>Εξαγορά ολόκληρης (${Math.round(x.val*(100-s)/100)})</button>`:''} <button data-ss="${x.id}">Πώληση</button>`:'—'))});
+   m.inf.forEach(x=>{const s=x.sh.p;inv+=x.p5*s/5;val+=x.p5*s/5;const d=x.dmg>S.m?0:x.p5*s/5*x.y;inc+=d;const ctl=infCtl(x)==='p';
+    rows.push(row(`${x.ic} <b>${x.n}</b> · ${s}%${ctl?' · έλεγχος':''}`,`Μέρισμα +${fmt(d)}/μήνα${x.id==='cab'&&ctl?` · Πρόσβαση: ${x.blk?'κλειστή για '+who(x.blk):'ανοιχτή σε όλους'}`:''}`,
+     `${x.id==='cab'&&ctl?(x.blk?`<button data-blk="">Άνοιγμα πρόσβασης</button>`:['h','n','k'].filter(k=>S.comps[k]).map(k=>`<button data-blk="${k}">Κλείσιμο για ${S.comps[k].name}</button>`).join(' ')):''} <button data-is="${x.id}">Πώληση</button>`))});
+   body=`<p class="small">Αξία χαρτοφυλακίου ${fmt(val)} εκ. € · Έσοδα +${fmt(inc)} εκ. €/μήνα · Επενδυμένα ${fmt(inv)} εκ. €</p>`+(rows.join('')||'<p class="small">Δεν έχετε ακόμη επενδύσεις. Δείτε τις 🎯 Ευκαιρίες.</p>')}
+  else{body=['h','n','k'].filter(k=>S.comps[k]).map(k=>{const co=S.comps[k],m=invAll(k),q=PERS[pers(k)];
+    const it=[...m.pj.map(x=>`${PJ[x.t].ic} ${PJ[x.t].n} ${nm(x.c)}${x.st==='bld'?` (σε ${x.left} μήνες)`:''}`),...m.su.filter(x=>x.st==='ok').map(x=>`${SECT[x.sec].ic} ${x.n} ${x.sh[k]}%`),...m.inf.map(x=>`${x.ic} ${x.n} ${x.sh[k]}%`)];
+    return `<h3 style="margin:12px 0 6px">${esc(co.name)} ${q?`<span class="small">${q.ic} ${q.n}</span>`:''}</h3><p class="small">${it.length?it.join(' · '):'Καμία επένδυση ακόμη.'}</p>`}).join('')+`<p class="small">Ο Επεκτατικός προτιμά μεγάλα έργα, ο Ερευνητής startups, το Κυβερνο-γεράκι startups κυβερνοασφάλειας και ο Εξαγοραστής μερίδια σε υποδομές.</p>`}
+  $('mbox').innerHTML=`<span class="tag">Επενδύσεις</span><h2>💹 Επενδύσεις</h2><div style="display:flex;gap:6px;margin:8px 0 10px">${['🎯 Ευκαιρίες','📁 Χαρτοφυλάκιο','👁️ Αντίπαλοι'].map((t,i)=>`<button data-ivt="${i}" ${i===IVT.t?'class="pri"':''}>${t}</button>`).join('')}</div>
+   <p class="small">Ταμείο ${fmt(p.cash)} εκ. €</p>${body}<div class="row"><button class="pri" id="invx">Κλείσιμο</button></div>`;
+  const B=(sel,fn)=>$('mbox').querySelectorAll(sel).forEach(b=>b.onclick=()=>{fn(b);draw()});
+  B('[data-ivt]',b=>IVT.t=+b.dataset.ivt);
+  B('[data-pb]',b=>{const [id,n]=b.dataset.pb.split(':');const x=v.pj.find(y=>y.id===id);if(x){x.bids.p=+n;log(`💹 Προσφορά ${n} εκ. € για ${PJ[x.t].n} στην πόλη ${nm(x.c)}.`)}});
+  B('[data-sb]',b=>{const [id,n]=b.dataset.sb.split(':');const x=v.su.find(y=>y.id===id);if(x&&buySU(x,'p',+n))log(`💹 Αγοράσατε ${n}% στο startup ${x.n}.`)});
+  B('[data-ss]',b=>{const x=v.su.find(y=>y.id===b.dataset.ss);if(x)sellSU(x,'p')});
+  B('[data-acq]',b=>{const x=v.su.find(y=>y.id===b.dataset.acq);if(x)acqSU(x)});
+  B('[data-ib]',b=>{const [id,n]=b.dataset.ib.split(':');const x=v.inf.find(y=>y.id===id);if(x&&buyInf(x,'p',+n))log(`💹 Αγοράσατε ${n}% στο ${x.n} (τώρα ${x.sh.p}%).`)});
+  B('[data-is]',b=>{const x=v.inf.find(y=>y.id===b.dataset.is);if(x)sellInf(x,'p')});
+  B('[data-blk]',b=>{const x=v.inf.find(y=>y.id==='cab');const k=b.dataset.blk||null;if(!x)return;if(k&&!x.blk){const r=cityOf(x.c).reg;if(P().bonus[r]!=null)P().bonus[r]-=3;log(`💹 Κλείσατε την πρόσβαση της ${S.comps[k].name} στο ${x.n} (−3 φήμη).`)}x.blk=k});
+  $('invx').onclick=()=>{$('modal').classList.remove('show');setSpeed(was);render()}};
+ draw();$('modal').classList.add('show')}
+{const sb=$('skbtn')||$('stbtn');if(sb&&!$('invbtn')){const b=document.createElement('button');b.id='invbtn';b.title='Επενδύσεις: μεγάλα έργα, startups, μερίδια σε υποδομές';b.innerHTML='💹 <span class="hl">Επενδύσεις</span>';sb.after(b);b.onclick=()=>{if(!S.over&&!$('modal').classList.contains('show'))invPanel()}}}
+// ---- καρτέλα πόλης και χάρτης
+function invCity(c){if(!S.ivs)return '';const v=INV(),who=k=>k==='p'?'Εσείς':S.comps[k]?S.comps[k].name:k;
+ const it=[...v.pj.filter(x=>x.c===c&&x.st!=='fail').map(x=>{const q=PJ[x.t];return `<li>${q.ic} ${q.n}: ${x.st==='auc'?`δημοπρασία, κλείνει σε ${x.close-S.m} μήνες`:x.st==='bld'?`${who(x.own)}, κατασκευή σε ${x.left} μήνες`:`${who(x.own)}, σε λειτουργία`} <span class="small">(${q.d})</span></li>`}),
+  ...(v.inf||[]).filter(x=>x.c===c).map(x=>`<li>${x.ic} ${x.n}${infCtl(x)?` · έλεγχος: ${who(infCtl(x))}`:''}</li>`)];
+ return `<h3 class="sph">💹 Επενδύσεις στην πόλη</h3>${it.length?`<ul class="small">${it.join('')}</ul>`:'<p class="small">Καμία επένδυση εδώ.</p>'}<div class="row"><button id="invcb">💹 Άνοιγμα Επενδύσεων</button></div>`}
+{const _r=render;render=function(){_r();const b=$('invcb');if(b)b.onclick=()=>{if(!S.over&&!$('modal').classList.contains('show'))invPanel()}}}
+{const _d=drawMap;drawMap=function(){_d();if(!S||!S.ivs)return;const k=VB.w/(svg.clientWidth||800),cnt={};
+ INV().pj.forEach(x=>{if(x.st==='fail'||!vis(x.c))return;const g=svg.querySelector(`g.city[data-id="${x.c}"]`);if(!g)return;const c0=g.querySelectorAll('circle')[1]||g.querySelector('circle');if(!c0)return;
+  const n=cnt[x.c]=(cnt[x.c]||0)+1,x0=+c0.getAttribute('cx')+(6+(n-1)*24)*k,y0=+c0.getAttribute('cy')-22*k,col=x.own?COL[x.own]:'#8a94a8';
+  g.insertAdjacentHTML('beforeend',`<g opacity="${x.st==='op'?1:.65}"><title>${PJ[x.t].n}${x.own?' · '+S.comps[x.own].name:' · δημοπρασία'}</title><rect x="${x0}" y="${y0}" width="${22*k}" height="${18*k}" rx="${4*k}" fill="#0b1424" stroke="${col}" stroke-width="${2*k}" ${x.st==='auc'?`stroke-dasharray="${3*k} ${3*k}"`:''}/><text x="${x0+11*k}" y="${y0+13*k}" font-size="${12*k}" text-anchor="middle">${PJ[x.t].ic}</text></g>`)})}}
+
 S=newState('Aegean Compute','EU','ath');graph();fit(WORLD);render();startScreen();
 }
 </script>
