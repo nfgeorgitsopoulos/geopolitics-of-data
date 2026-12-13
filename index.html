@@ -1067,7 +1067,7 @@ function cityPanel(){
   const ctn=CONT[c.grp],cbs=Object.keys(CB).filter(t=>CB[t].cont.includes(ctn)).map(t=>{const q=CB[t],cost=cbCost(t);return B(`data-cb="${t}"`,ICON[t],q.n,`${cost} εκ. € · ${q.build} μήνες`,p.cash<cost||(p.cb||[]).some(x=>x.c===c.id&&x.t===t),q.d)});
   const rss=Object.keys(RS).map(t=>{const q=RS[t],own=(p.rs||[]),why=own.some(x=>x.c===c.id&&x.t===t)?'υπάρχει ήδη':t==='uni'&&!UNI.includes(c.id)?'όχι πανεπιστήμιο εδώ':t==='coe'&&own.some(x=>x.t==='coe'&&CONT[cityOf(x.c).grp]===CONT[c.grp])?'υπάρχει ήδη στην ήπειρο':t==='coe'&&!own.some(x=>x.t==='lab'&&x.c===c.id&&!x.left)?'χρειάζεται Research Lab εδώ':'';return B(`data-rs="${t}"`,ICON[t],q.n,why||`${q.cost} εκ. € · ${q.build} μήνες`,!!why||p.cash<q.cost,q.d)});
   const secs=Object.keys(SEC).map(t=>{const q=SEC[t],cost=secCost(t),early=q.from&&S.m<q.from&&!(t==='qse'&&hasT('p','qu',2)),has=q.once?(p.sec||[]).some(x=>x.t===t):(p.sec||[]).some(x=>x.c===c.id&&x.t===t);return B(`data-sec="${t}"`,ICON[t],q.n,early?'διαθέσιμο από το 2035':has&&q.once?'υπάρχει ήδη':`${cost} εκ. € · ${q.build} μήνες`,early||has||p.cash<cost,q.d)});
-  const ecos=Object.keys(ECO).filter(t=>!(t==='cern'&&isAlb())).map(t=>{const q=ECO[t],why=ecoWhy(c.id,t);return B(`data-eco="${t}"`,ICON[t],q.n,why||`${q.cost} εκ. € · ${q.build} μήνες`,!!why||p.cash<q.cost,q.d)});
+  const ecos=Object.keys(ECO).filter(t=>!(t==='cern'&&isAlb())&&!(t==='mar'&&!mPorts().includes(c.id))).map(t=>{const q=ECO[t],why=ecoWhy(c.id,t);return B(`data-eco="${t}"`,ICON[t],q.n,why||`${q.cost} εκ. € · ${q.build} μήνες`,!!why||p.cash<q.cost,q.d)});
   const sec=(t,a)=>`<h3 class="sph">${t}</h3><div class="bgrid">${a.join('')}</div>`;
   const TABS=[['dc','🏢 Data centers',coolRow()+sec('Data centers',dcs)],['en','⚡ Ενέργεια',sec('Ενέργεια',en)],['ind','🏭 Βιομηχανία',sec('Βιομηχανία τεχνολογίας (ένα εργοστάσιο κάθε τύπου ανά εταιρεία)',inds)],['rs','🔬 Έρευνα',sec(`Κτίρια έρευνας (+${fmt(rpRate('p'))} πόντοι τον μήνα)`,rss)],['net','🔌 Δίκτυο',sec('Δίκτυο',net)],['loc','👷 Προσωπικό',(()=>{const r=REG[c.reg];return `<h3 class="sph">Τοπικό προσωπικό · ${esc(c.name)}</h3><div class="bgrid">${Object.keys(SPC).map(s=>{const q=SPC[s],on=ltN('p',c.id,s)>0,fr=!on&&gradIn(CONT[c.grp])>0,dis=!on&&!fr&&p.cash<LTHIRE;return `<button class="ltb${on?' on':''}" data-lteam="${s}" data-ltd="${on?-1:1}" data-tip="${q.n}: ${LTD[s].e}. ${on?'Πατήστε για αποχώρηση.':fr?'Δωρεάν πρόσληψη με απόφοιτο της Talent Academy.':`Πρόσληψη ${LTHIRE} εκ. € και ${fmt(LTSAL)} εκ. € τον μήνα.`}${r?` +1 φήμη ${r}.`:''}" ${dis?'disabled':''}><b>${q.ic} ${q.n}</b><br><span class="small">${on?'✓ Ενεργή':fr?'🏫 Δωρεάν (απόφοιτος)':`${LTHIRE} εκ. € · +${fmt(LTSAL)}/μήνα`}</span></button>`}).join('')}</div>`})()],['eco','💼 Οικονομία',sec('Υπηρεσίες, κεραίες και δορυφόροι',ecos)],['sec','🛡 Ασφάλεια',sec(`Κυβερνοασφάλεια (άμυνα ${defense('p')}/100)`,secs)],
    ['spc','★ Έδρα',spc.length?sec(`Ειδικές κατασκευές έδρας (${REG[S.hq]})`,spc):`<h3 class="sph">Ειδικές κατασκευές έδρας (${REG[S.hq]})</h3><p class="small">Χτίζονται μόνο σε πόλεις της περιοχής ${REG[S.hq]}.</p>`],
@@ -1148,7 +1148,7 @@ function startScreen(){
   <label for="chq">Έδρα</label><select id="chq"><option value="EU">Ευρωπαϊκή Ένωση: επιδοτήσεις και AI Factories</option><option value="US">ΗΠΑ: μεγάλη αγορά και κίνητρα CHIPS Act</option><option value="CN">Πεκίνο (Κίνα): τεράστια αγορά, έλεγχοι εξαγωγών chips</option></select>
   <label for="cstart">Πόλη του πρώτου data center</label><select id="cstart"></select>
   <label for="cdiff">Δυσκολία</label><select id="cdiff"><option value="easy">Εύκολο: 230 εκ. €, αντίπαλοι με −30% ταμείο και −15% έσοδα, δεν αντιδρούν όταν προηγείστε</option><option value="norm" selected>Κανονικό: 150 εκ. €, οι αντίπαλοι αντιδρούν όταν προηγείστε</option><option value="hard">Δύσκολο: 110 εκ. €, αντίπαλοι με +30% ταμείο, +15% έσοδα και συχνότερες κινήσεις</option></select>
-  <div class="row" style="margin-top:16px"><button class="${sv?'':'pri'}" id="go">Νέο παιχνίδι</button><button id="achb" title="Επιτεύγματα, χρώματα, λογότυπα και μπόνους">🏅 Επιτεύγματα</button></div><p class="small" style="margin-top:14px">Πρωτότυπο v0.22.1. Κάθε αντίπαλος έχει τυχαία προσωπικότητα (🏗 Επεκτατικός, 🔬 Ερευνητής, 🛡 Κυβερνο-γεράκι, 💰 Εξαγοραστής). Οι εταιρείες είναι φανταστικές. Τα οικονομικά μεγέθη, οι τιμές ενέργειας και οι χρόνοι αδειοδότησης είναι ενδεικτικοί. Οι κάρτες «πραγματική πολιτική» βασίζονται σε πηγές, αλλά τα αποτελέσματά τους είναι απλοποιήσεις. Οι κάρτες «φανταστικό γεγονός» είναι επινοημένες.</p>`;
+  <div class="row" style="margin-top:16px"><button class="${sv?'':'pri'}" id="go">Νέο παιχνίδι</button><button id="achb" title="Επιτεύγματα, χρώματα, λογότυπα και μπόνους">🏅 Επιτεύγματα</button></div><p class="small" style="margin-top:14px">Πρωτότυπο v0.23. Κάθε αντίπαλος έχει τυχαία προσωπικότητα (🏗 Επεκτατικός, 🔬 Ερευνητής, 🛡 Κυβερνο-γεράκι, 💰 Εξαγοραστής). Οι εταιρείες είναι φανταστικές. Τα οικονομικά μεγέθη, οι τιμές ενέργειας και οι χρόνοι αδειοδότησης είναι ενδεικτικοί. Οι κάρτες «πραγματική πολιτική» βασίζονται σε πηγές, αλλά τα αποτελέσματά τους είναι απλοποιήσεις. Οι κάρτες «φανταστικό γεγονός» είναι επινοημένες.</p>`;
   $('modal').classList.add('show');
   const upd=()=>{const sc=SCEN.find(x=>x.id===$('cscen').value);$('cdesc').textContent=sc.desc;$('chq').disabled=!!sc.hq;if(sc.hq)$('chq').value=sc.hq;$('cstart').innerHTML=optsOf(sc,$('chq').value)};
   $('cscen').onchange=upd;$('chq').onchange=upd;upd();
@@ -1980,6 +1980,98 @@ function stockPanel(){const was=S.speed;setSpeed(0);
   $('mbox').classList.add('wide');draw();$('modal').classList.add('show')}
 {const sb=$('stbtn');if(sb&&!$('skbtn')){const b=document.createElement('button');b.id='skbtn';b.title='Αποθήκη: αποθέματα προϊόντων, πωλήσεις, παραδόσεις σε διαγωνισμούς';b.innerHTML='📦 <span class="hl">Αποθήκη</span>';sb.after(b);b.onclick=()=>{if(!S.over&&!$('modal').classList.contains('show'))stockPanel()}}}
 
+// ===== v0.23: ναυτιλιακή κυβερνοασφάλεια (Maritime Cloud σε λιμάνια, περιστατικά πλοίων εν πλω, βοήθεια σε αντιπάλους, ασκήσεις ετοιμότητας)
+const MPORT_W=['ath','ams','ist','alx','dxb','mum','sin','sha','hkg','lax'],MPORT_A=['sou','liv','crk'];
+const mPorts=()=>isAlb()?MPORT_A:MPORT_W;
+const MAR=()=>(S.mar=S.mar||{nx:null,rn:null,ex:{},hint:0,off:{},ok:0,bad:0,help:0,imo:0,iacs:0});
+Object.assign(ECO,{mar:{n:'Maritime Cloud',cost:35,build:6,op:.3,d:'Cloud για στόλους πλοίων σε μεγάλο λιμάνι: δεδομένα πλοίων, αντίγραφα ασφαλείας, παρακολούθηση ασφάλειας εν πλω. Χρειάζεται δικό σας data center στην πόλη. Ένα ανά λιμάνι για όλες τις εταιρείες (όποιος προλάβει). +0,8 εκ. € τον μήνα, +0,1 για κάθε δικό σας Sea Cable από το λιμάνι (έως +0,5), +0,3 αν έχετε δορυφόρους. Τα πλοία των πελατών σας μπορεί να δεχτούν κυβερνοεπίθεση εν πλω: τότε αποφασίζετε εσείς πώς θα αντιδράσετε.'}});
+Object.assign(ICON,{mar:'⚓'});
+const marOwner=c=>{for(const k in S.comps)if((S.comps[k].eco||[]).some(x=>x.t==='mar'&&x.c===c))return k;return null};
+{const _w=ecoWhy;ecoWhy=function(c,t){if(t!=='mar')return _w(c,t);
+  if(!mPorts().includes(c))return 'μόνο σε μεγάλα λιμάνια';const o=marOwner(c);if(o==='p')return 'υπάρχει ήδη';if(o)return `το έχει η ${S.comps[o].name}`;
+  if(!opDC('p').some(d=>d.c===c))return 'χρειάζεται δικό σας data center σε λειτουργία στην πόλη';return ''}}
+const marSat=()=>ecoOp('p','leo').length>0||(isAlb()&&S.alb&&(S.alb.sat.p||0)>0);
+const marCab=c=>Math.min(5,S.edges.filter(e=>e.own==='p'&&!e.land&&!e.left&&!e.cut&&(e.a===c||e.b===c)).length);
+function marRev(c){const m=MAR();if((m.off[c]||0)>S.m)return 0;let v=.8+.1*marCab(c)+(marSat()?.3:0);
+  if(defense('p')>=60){if(m.imo)v*=1.2;if(m.iacs)v+=.3}return v}
+// ---- περιστατικά: [τίτλος, περιγραφή, [βήμα: [σωστό, λάθος1, λάθος2]] ×3]
+const SHIPINC={
+ gps:{n:'Παραπλάνηση GPS (GNSS spoofing)',d:'Το ECDIS ενός φορτηγού πλοίου δείχνει ξαφνικά ότι το πλοίο βρίσκεται 2 ναυτικά μίλια μέσα στην ξηρά. Ο αυτόματος πιλότος αρχίζει να διορθώνει την πορεία.',
+  st:[['Διασταύρωση της θέσης GNSS με ραντάρ, αδρανειακό σύστημα και οπτικά σημεία','Επανεκκίνηση του ECDIS και συνέχεια','Τίποτα: είναι πιθανότατα σφάλμα δορυφόρου'],
+   ['Αποσύνδεση του δέκτη GNSS από το δίκτυο της γέφυρας και ναυσιπλοΐα με ραντάρ και χάρτες','Αλλαγή του κωδικού Wi-Fi του πληρώματος','Διακοπή ρεύματος σε όλη τη γέφυρα'],
+   ['Επαναβαθμονόμηση από επαληθευμένη θέση και αναφορά στο κέντρο ασφαλείας του Maritime Cloud','Επαναφορά του αυτόματου πιλότου χωρίς έλεγχο','Αλλαγή πορείας χωρίς να ενημερωθεί κανείς']]},
+ rans:{n:'Ransomware στα συστήματα φορτίου',d:'Τα αρχεία φορτίου και πληρώματος ενός πλοίου μεταφοράς εμπορευματοκιβωτίων κρυπτογραφούνται. Στις οθόνες εμφανίζεται αίτημα λύτρων.',
+  st:[['Ανάλυση της κίνησης δικτύου από το κέντρο ασφαλείας στο Maritime Cloud','Άμεση πληρωμή των λύτρων','Αναμονή μέχρι το επόμενο λιμάνι'],
+   ['Διαχωρισμός του δικτύου γραφείου (IT) από τα συστήματα γέφυρας και μηχανής (OT)','Απενεργοποίηση όλων των συστημάτων του πλοίου','Το πλήρωμα στέλνει τα αρχεία με email για έλεγχο'],
+   ['Επαναφορά από αντίγραφα εκτός σύνδεσης (offline backups) στο Maritime Cloud','Πληρωμή για το κλειδί αποκρυπτογράφησης','Επανεγκατάσταση χωρίς έλεγχο των αντιγράφων']]},
+ usb:{n:'Μολυσμένο USB στον έλεγχο μηχανής',d:'Ένας τεχνικός συνδέει USB για ενημέρωση στον σταθμό ελέγχου της μηχανής. Λίγο αργότερα οι στροφές της κύριας μηχανής αλλάζουν χωρίς εντολή.',
+  st:[['Έλεγχος των αρχείων του PLC και σύγκριση με τη γνωστή σωστή διαμόρφωση','Αύξηση ταχύτητας για να φτάσει γρηγορότερα','Αλλαγή κωδικών στα email του πληρώματος'],
+   ['Χειροκίνητος έλεγχος της μηχανής και αποσύνδεση του σταθμού εργασίας','Νέα σύνδεση του ίδιου USB για έλεγχο','Επανεκκίνηση όλων των υπολογιστών ταυτόχρονα'],
+   ['Υπογεγραμμένο λογισμικό του κατασκευαστή και κλείδωμα των θυρών USB','Απενεργοποίηση του antivirus για να τρέξει το λογισμικό','Συνέχεια με τη μολυσμένη διαμόρφωση']]},
+ vsat:{n:'Παραβίαση δορυφορικού τερματικού (VSAT)',d:'Το δορυφορικό τερματικό ενός δεξαμενόπλοιου στέλνει μεγάλο όγκο δεδομένων σε άγνωστο προορισμό. Τα στοιχεία σύνδεσης του κατασκευαστή ήταν τα εργοστασιακά.',
+  st:[['Εντοπισμός της ασυνήθιστης κίνησης από το τερματικό με παρακολούθηση στο Maritime Cloud','Αύξηση του εύρους ζώνης για να μην καθυστερεί','Τίποτα: είναι ενημέρωση λογισμικού'],
+   ['Αλλαγή στοιχείων σύνδεσης και αποκλεισμός της απομακρυσμένης πρόσβασης στο τερματικό','Κοινοποίηση των κωδικών σε όλο το πλήρωμα','Διακοπή όλων των επικοινωνιών, και των σημάτων κινδύνου'],
+   ['Ενημέρωση υλικολογισμικού (firmware) και επανασύνδεση μέσω χωριστού τμήματος δικτύου','Επανασύνδεση με τους ίδιους εργοστασιακούς κωδικούς','Μόνιμη αποσύνδεση του πλοίου από το cloud']]}};
+const STEPN=['1. Εντοπισμός','2. Απομόνωση','3. Αποκατάσταση'];
+function marHints(c){const m=MAR(),h=[0,0,0],src=[];
+  if(secOp('p','soc').length){h[0]=1;src.push('🛡 SOC: εντοπισμός')}
+  if(tms('p','hack').length||ltN('p',c,'hack')){h[1]=1;src.push('🛡️ White Hackers: απομόνωση')}
+  let n=m.hint||0;for(let i=0;i<3&&n>0;i++)if(!h[i]){h[i]=2;n--}
+  const used=(m.hint||0)-n;if(used)src.push(`🎯 ασκήσεις: ${used} ${used>1?'βήματα':'βήμα'}`);return {h,src,used}}
+function shipIncident(c){const m=MAR(),ty=Object.keys(SHIPINC)[Math.floor(Math.random()*4)],q=SHIPINC[ty],H=marHints(c);m.hint=Math.max(0,(m.hint||0)-H.used);
+  m.n=(m.n||0)+1;const was=S.speed;setSpeed(0);let si=0,ok=0,heli=0;const res=[];
+  const fin=()=>{let g;const r=hqReg();
+    if(ok===3){P().cash+=8;P().bonus[r]+=3;m.ok++;g=`Άψογη αντίδραση: το πλοίο συνέχισε με ασφάλεια. Ο πλοιοκτήτης σας πληρώνει μπόνους <b>+8 εκ. €</b> και η φήμη σας ανεβαίνει (+3).`}
+    else if(ok>0)g=`Το πλοίο σώθηκε, αλλά με καθυστερήσεις και ζημιές. Χωρίς κέρδος ή απώλεια.`;
+    else{P().cash-=10;P().bonus[r]-=4;m.off[c]=S.m+12;m.bad++;g=`Το περιστατικό ξέφυγε από τον έλεγχο: αποζημίωση <b>−10 εκ. €</b>, −4 φήμη, και οι πελάτες σταματούν να πληρώνουν το Maritime Cloud στην πόλη ${esc(nm(c))} για 12 μήνες.`}
+    log(`🚢 Περιστατικό σε πλοίο, «${q.n}», Maritime Cloud ${nm(c)}: ${ok}/3 σωστές αποφάσεις${heli?' (με ελικόπτερο)':''}.`);
+    $('mbox').innerHTML=`<span class="tag fic">Περιστατικό εν πλω · φανταστικό γεγονός</span><h2>🚢 ${esc(q.n)}: αποτέλεσμα</h2>
+     <p>${res.map((x,i)=>`${x?'✓':'✗'} ${STEPN[i]}`).join(' · ')}</p><p>${g}</p>
+     <p class="small">Οδηγίες του IMO (MSC-FAL.1/Circ.3) και οι απαιτήσεις IACS UR E26/E27 ζητούν ακριβώς αυτά: εντοπισμό, απομόνωση συστημάτων και σχέδιο αποκατάστασης. Ασκήσεις ετοιμότητας, SOC και White Hackers σας δίνουν υποδείξεις.</p>
+     <div class="row"><button class="pri" data-c="0">Συνέχεια</button></div>`;
+    $('mbox').querySelector('[data-c]').onclick=()=>{$('modal').classList.remove('show');setSpeed(was);render()}};
+  const draw=()=>{const opts=q.st[si].map((t,i)=>({t,ok:!i}));for(let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}
+    if(si===2)opts.push({t:'🚁 Αποστολή τεχνικών με ελικόπτερο από το λιμάνι (6 εκ. €)',ok:1,heli:1});
+    const hint=H.h[si];
+    $('mbox').innerHTML=`<span class="tag fic">Περιστατικό εν πλω · φανταστικό γεγονός</span><h2>🚢 ${esc(q.n)}</h2>
+     <p class="small">Πλοίο πελάτη του Maritime Cloud σας στην πόλη ${esc(nm(c))}. ${H.src.length?'Υποδείξεις από: '+H.src.join(' · '):'Δεν έχετε υποδείξεις (SOC, White Hackers ή ασκήσεις ετοιμότητας).'}</p>
+     ${si?'':`<p>${esc(q.d)}</p>`}<h3>${STEPN[si]}</h3>
+     <div style="display:flex;flex-direction:column;gap:6px">${opts.map((o,i)=>`<button data-c="${i}" style="text-align:left" ${o.heli&&P().cash<6?'disabled':''}>${hint&&o.ok&&!o.heli?'💡 ':''}${esc(o.t)}</button>`).join('')}</div>
+     <p class="small">${res.map((x,i)=>`${x?'✓':'✗'} ${STEPN[i]}`).join(' · ')}</p>`;
+    $('mbox').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.c];if(o.heli){P().cash-=6;heli=1}res.push(!!o.ok);if(o.ok)ok++;si++;si<3?draw():fin()})};
+  $('modal').classList.add('show');draw()}
+// ---- κάρτες: περιστατικά, βοήθεια σε αντιπάλους, πολιτικές IMO/IACS
+function marCards(){const m=MAR(),mine=ecoOp('p','mar').map(x=>x.c);
+  if(!m.imo&&S.m>=8){m.imo=1;fire({title:'IMO: διαχείριση κυβερνοκινδύνου στα πλοία',tag:'Πραγματική πολιτική · IMO',
+   real:'Η απόφαση MSC.428(98) του Διεθνούς Ναυτιλιακού Οργανισμού (IMO, 2017) ζητά να περιλαμβάνεται ο κυβερνοκίνδυνος στο σύστημα διαχείρισης ασφάλειας κάθε ναυτιλιακής εταιρείας, το αργότερο από τον πρώτο ετήσιο έλεγχο μετά την 1/1/2021. Συνοδεύεται από τις οδηγίες MSC-FAL.1/Circ.3.',
+   src:[['IMO: Maritime cyber risk','https://www.imo.org/en/OurWork/Security/Pages/Cyber-security.aspx'],['DNV: IMO and IACS requirements','https://www.dnv.com/cyber/challenges/regulation/imo-and-iacs-unified-requirements/']],
+   game:'Οι πλοιοκτήτες προτιμούν παρόχους με ισχυρή κυβερνοάμυνα: με κυβερνοάμυνα ≥ 60 τα Maritime Cloud σας αποδίδουν +20%.'});return true}
+  if(!m.iacs&&S.m>=20){m.iacs=1;fire({title:'IACS: κυβερνοανθεκτικότητα στα νέα πλοία',tag:'Πραγματική πολιτική · IACS',
+   real:'Οι ενιαίες απαιτήσεις IACS UR E26 (κυβερνοανθεκτικότητα του πλοίου) και UR E27 (κυβερνοανθεκτικότητα συστημάτων και εξοπλισμού) ισχύουν υποχρεωτικά για πλοία που συμβάλλονται για ναυπήγηση από την 1η Ιουλίου 2024.',
+   src:[['ABS: Maritime Cybersecurity','https://ww2.eagle.org/en/rules-and-resources/regulatory-updates/Maritime-Cybersecurity.html'],['DNV: IMO and IACS requirements','https://www.dnv.com/cyber/challenges/regulation/imo-and-iacs-unified-requirements/']],
+   game:'Οι νέοι στόλοι χρειάζονται πιστοποιημένη παρακολούθηση: με κυβερνοάμυνα ≥ 60 κάθε Maritime Cloud σας αποδίδει επιπλέον +0,3 εκ. € τον μήνα.'});return true}
+  const live=mine.filter(c=>!((m.off[c]||0)>S.m));
+  if(live.length){if(m.nx==null)m.nx=S.m+8+Math.floor(Math.random()*6);
+    if(S.m>=m.nx){m.nx=S.m+Math.max(10,24-3*(live.length-1))+Math.floor(Math.random()*7)-3;shipIncident(live[Math.floor(Math.random()*live.length)]);return true}}
+  const rv=['h','n','k'].filter(k=>ecoOp(k,'mar').length);
+  if(mine.length&&rv.length){if(m.rn==null)m.rn=S.m+10+Math.floor(Math.random()*8);
+    if(S.m>=m.rn){m.rn=S.m+16+Math.floor(Math.random()*10);const k=rv[Math.floor(Math.random()*rv.length)],c=S.comps[k],pc=ecoOp(k,'mar')[0].c,okd=defense('p')>=50;
+     fire({title:`🆘 Πλοίο της ${c.name} ζητά βοήθεια`,tag:'Περιστατικό εν πλω · φανταστικό γεγονός',real:'',src:[],
+      game:`Ένα πλοίο πελάτη του Maritime Cloud της ${c.name} (${nm(pc)}) έχασε τα συστήματα ναυσιπλοΐας μετά από κυβερνοεπίθεση. Ο πλοιοκτήτης ζητά από εσάς ομάδα άμεσης απόκρισης: κόστος 4 εκ. €, αμοιβή 10 εκ. € και +2 φήμη. ${okd?'':'Χρειάζεστε κυβερνοάμυνα τουλάχιστον 50 (τώρα '+Math.round(defense('p'))+').'}`,
+      choices:[['Αποστολή ομάδας (−4, +10 εκ. €)',()=>{P().cash+=6;P().bonus[hqReg()]+=2;c.bonus[hqReg()]=(c.bonus[hqReg()]||0)-1;m.help++;log(`🆘 Βοηθήσατε πλοίο της ${c.name}: +10 εκ. € αμοιβή (κόστος 4), +2 φήμη.`)},()=>okd&&P().cash>=4],['Όχι',()=>{}]]});return true}}
+  return false}
+{const _c=v16Cards;v16Cards=function(){if(marCards())return true;return _c()}}
+// ---- μηνιαία: έσοδα, αντίπαλοι χτίζουν Maritime Cloud
+function v23Monthly(){const p=P();let v=0;ecoOp('p','mar').forEach(x=>v+=marRev(x.c));if(v){p.cash+=v;p.net=(p.net||0)+v;S.marRev=(S.marRev||0)+v}
+  ['h','n','k'].forEach(k=>{const c=S.comps[k];ecoOp(k,'mar').forEach(()=>{c.cash+=.8});
+    if(S.m>=24&&Math.random()<.025)for(const pc of mPorts()){if(marOwner(pc)||!(c.dcs||[]).some(d=>!d.left&&d.c===pc))continue;c.eco=c.eco||[];c.eco.push({c:pc,t:'mar',left:6});log(`⚓ Η ${c.name} χτίζει Maritime Cloud στην πόλη ${nm(pc)}.`);break}})}
+{const _m=v16Monthly;v16Monthly=function(){_m();v23Monthly()}}
+// ---- 🎯 Επιχειρήσεις: ενότητα ⚓ Ναυτιλία
+{const _x=opsExtra;opsExtra=function(){let h=_x();const m=MAR(),mine=(P().eco||[]).filter(x=>x.t==='mar');
+  const rows=mine.map(x=>{const off=(m.off[x.c]||0)>S.m,last=m.ex[x.c],can=!x.left&&!(last!=null&&S.m-last<12)&&(m.hint||0)<2&&P().cash>=3;
+    return `<div style="display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:4px 0"><span>⚓ ${esc(nm(x.c))}: ${x.left?`σε ${x.left} μήνες`:off?`<span style="color:var(--warn)">σε αναστολή ${m.off[x.c]-S.m} μήνες</span>`:`+${fmt(marRev(x.c))} εκ. €/μήνα`}</span>${x.left?'':`<button data-mex="${x.c}" ${can?'':'disabled'} title="Άσκηση ετοιμότητας (tabletop): 3 εκ. €, μία φορά τον χρόνο ανά λιμάνι. Δίνει υπόδειξη για ένα βήμα στο επόμενο περιστατικό (έως 2 αποθηκευμένες).">🎯 Άσκηση 3 εκ.</button>`}</div>`}).join('');
+  h+=`<h3>⚓ Ναυτιλία</h3><p class="small">Maritime Cloud χτίζεται από την καρτέλα 💼 Οικονομία στα μεγάλα λιμάνια (${mPorts().map(nm).join(', ')}), όπου έχετε data center. Υποδείξεις για περιστατικά: ${m.hint||0}/2 από ασκήσεις${secOp('p','soc').length?' · SOC ✓':''}${tms('p','hack').length?' · White Hackers ✓':''}. Περιστατικά: ${m.ok||0} επιτυχίες, ${m.bad||0} αποτυχίες, ${m.help||0} αποστολές βοήθειας.</p>${rows||'<p class="small">Δεν έχετε ακόμη Maritime Cloud.</p>'}`;return h}}
+{const _b=opsBind;opsBind=function(draw){_b(draw);$('mbox').querySelectorAll('[data-mex]').forEach(b=>b.onclick=()=>{const m=MAR(),c=b.dataset.mex;if(P().cash<3||(m.hint||0)>=2)return;P().cash-=3;m.ex[c]=S.m;m.hint=(m.hint||0)+1;log(`🎯 Άσκηση ετοιμότητας για περιστατικό πλοίου στην πόλη ${nm(c)} (3 εκ. €).`);render();draw()})}}
 S=newState('Aegean Compute','EU','ath');graph();fit(WORLD);render();startScreen();
 }
 </script>
