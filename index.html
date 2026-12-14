@@ -485,7 +485,7 @@ function newState(name,hq,start,sc='world',df='norm'){
   for(const g in grp){const L=grp[g],th=g==='eu'?1300:g==='af'?4200:(g==='uk'||g==='ie')?380:2600;
     for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const d=km(L[i],L[j]);if(d<th)edges.push({a:L[i],b:L[j],km:d,land:1,own:null})}}
   EXTRA_LAND.forEach(([a,b])=>edges.push({a,b,km:km(a,b),land:1,own:null}));
-  [['rek','dub'],['rek','cph'],['lon','ams'],['lon','par'],['lon','dub'],['lon','lis'],['mrs','alx'],['mrs','tun'],['cha','alx'],['cha','ath'],['lim','tlv'],['lim','ath'],['alx','dxb'],['dxb','mum'],['mum','sin'],['che','sin'],['sin','hkg'],['hkg','tyo'],['sha','tyo'],['sel','tyo'],['tpe','hkg'],['mnl','hkg'],['sin','jkt'],['sin','per'],['per','syd'],['syd','lax'],['tyo','sea'],['tyo','lax'],['nyc','lon'],['nyc','dub'],['ash','lis'],['mia','for'],['for','lis'],['lag','lis'],['cpt','lag'],['mba','dxb'],['mba','cpt'],['cas','lis'],['mia','bog'],['scl','lax'],['sao','for'],['mex','mia'],['rek','nuk']]
+  [['rek','dub'],['rek','cph'],['lon','ams'],['lon','par'],['lon','dub'],['lon','lis'],['mrs','alx'],['mrs','tun'],['pmo','alx'],['cha','alx'],['cha','ath'],['lim','tlv'],['lim','ath'],['alx','dxb'],['dxb','mum'],['mum','sin'],['che','sin'],['sin','hkg'],['hkg','tyo'],['sha','tyo'],['sel','tyo'],['tpe','hkg'],['mnl','hkg'],['sin','jkt'],['sin','per'],['per','syd'],['syd','lax'],['tyo','sea'],['tyo','lax'],['nyc','lon'],['nyc','dub'],['ash','lis'],['mia','for'],['for','lis'],['lag','lis'],['cpt','lag'],['mba','dxb'],['mba','cpt'],['cas','lis'],['mia','bog'],['scl','lax'],['sao','for'],['mex','mia'],['rek','nuk']]
     .forEach(([a,b])=>edges.push({a,b,km:km(a,b),land:0,own:'m',left:0}));
   const comp=(id,name,hq)=>({id,name,hq,cash:150,price:'norm',dcs:[],fac:[],parks:[],sp:[],pw:[],cb:[],sec:[],ind:[],rs:[],tm:[],eco:[],tech:{ai:0,qu:0,sw:0,hw:0},rp:0,rpt:0,pat:0,rep:{EU:35,US:35,CN:35},bonus:{EU:0,US:0,CN:0},served:0,rev:0,cost:0,cov:0,green:0,net:0});
   const s={m:0,name,hq,inf:5,loan:0,speed:0,sel:null,mode:null,from:null,over:false,flags:{},log:[],edges,gen:1,mods:[],nextRand:40,
@@ -1148,7 +1148,7 @@ function startScreen(){
   <label for="chq">Έδρα</label><select id="chq"><option value="EU">Ευρωπαϊκή Ένωση: επιδοτήσεις και AI Factories</option><option value="US">ΗΠΑ: μεγάλη αγορά και κίνητρα CHIPS Act</option><option value="CN">Πεκίνο (Κίνα): τεράστια αγορά, έλεγχοι εξαγωγών chips</option></select>
   <label for="cstart">Πόλη του πρώτου data center</label><select id="cstart"></select>
   <label for="cdiff">Δυσκολία</label><select id="cdiff"><option value="easy">Εύκολο: 230 εκ. €, αντίπαλοι με −30% ταμείο και −15% έσοδα, δεν αντιδρούν όταν προηγείστε</option><option value="norm" selected>Κανονικό: 150 εκ. €, οι αντίπαλοι αντιδρούν όταν προηγείστε</option><option value="hard">Δύσκολο: 110 εκ. €, αντίπαλοι με +30% ταμείο, +15% έσοδα και συχνότερες κινήσεις</option></select>
-  <div class="row" style="margin-top:16px"><button class="${sv?'':'pri'}" id="go">Νέο παιχνίδι</button><button id="achb" title="Επιτεύγματα, χρώματα, λογότυπα και μπόνους">🏅 Επιτεύγματα</button></div><p class="small" style="margin-top:14px">Πρωτότυπο v0.25. Κάθε αντίπαλος έχει τυχαία προσωπικότητα (🏗 Επεκτατικός, 🔬 Ερευνητής, 🛡 Κυβερνο-γεράκι, 💰 Εξαγοραστής). Οι εταιρείες είναι φανταστικές. Τα οικονομικά μεγέθη, οι τιμές ενέργειας και οι χρόνοι αδειοδότησης είναι ενδεικτικοί. Οι κάρτες «πραγματική πολιτική» βασίζονται σε πηγές, αλλά τα αποτελέσματά τους είναι απλοποιήσεις. Οι κάρτες «φανταστικό γεγονός» είναι επινοημένες.</p>`;
+  <div class="row" style="margin-top:16px"><button class="${sv?'':'pri'}" id="go">Νέο παιχνίδι</button><button id="achb" title="Επιτεύγματα, χρώματα, λογότυπα και μπόνους">🏅 Επιτεύγματα</button></div><p class="small" style="margin-top:14px">Πρωτότυπο v0.26. Κάθε αντίπαλος έχει τυχαία προσωπικότητα (🏗 Επεκτατικός, 🔬 Ερευνητής, 🛡 Κυβερνο-γεράκι, 💰 Εξαγοραστής). Οι εταιρείες είναι φανταστικές. Τα οικονομικά μεγέθη, οι τιμές ενέργειας και οι χρόνοι αδειοδότησης είναι ενδεικτικοί. Οι κάρτες «πραγματική πολιτική» βασίζονται σε πηγές, αλλά τα αποτελέσματά τους είναι απλοποιήσεις. Οι κάρτες «φανταστικό γεγονός» είναι επινοημένες.</p>`;
   $('modal').classList.add('show');
   const upd=()=>{const sc=SCEN.find(x=>x.id===$('cscen').value);$('cdesc').textContent=sc.desc;$('chq').disabled=!!sc.hq;if(sc.hq)$('chq').value=sc.hq;$('cstart').innerHTML=optsOf(sc,$('chq').value)};
   $('cscen').onchange=upd;$('chq').onchange=upd;upd();
@@ -2379,6 +2379,25 @@ function invCity(c){if(!S.ivs)return '';const v=INV(),who=k=>k==='p'?'Εσείς
  INV().pj.forEach(x=>{if(x.st==='fail'||!vis(x.c))return;const g=svg.querySelector(`g.city[data-id="${x.c}"]`);if(!g)return;const c0=g.querySelectorAll('circle')[1]||g.querySelector('circle');if(!c0)return;
   const n=cnt[x.c]=(cnt[x.c]||0)+1,x0=+c0.getAttribute('cx')+(6+(n-1)*24)*k,y0=+c0.getAttribute('cy')-22*k,col=x.own?COL[x.own]:'#8a94a8';
   g.insertAdjacentHTML('beforeend',`<g opacity="${x.st==='op'?1:.65}"><title>${PJ[x.t].n}${x.own?' · '+S.comps[x.own].name:' · δημοπρασία'}</title><rect x="${x0}" y="${y0}" width="${22*k}" height="${18*k}" rx="${4*k}" fill="#0b1424" stroke="${col}" stroke-width="${2*k}" ${x.st==='auc'?`stroke-dasharray="${3*k} ${3*k}"`:''}/><text x="${x0+11*k}" y="${y0+13*k}" font-size="${12*k}" text-anchor="middle">${PJ[x.t].ic}</text></g>`)})}}
+
+// ===== v0.26: νέες πόλεις (Ιταλία, Βαλκάνια, Ρωσία, Κίεβο, Πράγα, Βίλνιους) και κανόνας κυρώσεων για τη Ρωσία
+const RU=c=>cityOf(c)&&cityOf(c).cc==='Ρωσία';
+const ruSanc=()=>!!(S&&S.flags&&S.flags.san_ru);
+const ruHit=()=>ruSanc()&&(S.hq==='EU'||S.hq==='US');
+function ruPen(c){const p=P();p.bonus.EU-=6;p.bonus.US-=6;log(`⚠️ Κατασκευή στην πόλη ${nm(c)} παρά τις κυρώσεις κατά της Ρωσίας: −6 φήμη σε ΕΕ και ΗΠΑ.`)}
+const ruWrap=_f=>function(c,...a){if(!(typeof c==='string'&&RU(c)&&ruHit()))return _f.call(this,c,...a);
+  const go=()=>{const cash=P().cash;_f.call(this,c,...a);if(P().cash<cash)ruPen(c);render()};
+  if(S.ruOK)return go();
+  fire({title:'Κατασκευή στη Ρωσία υπό κυρώσεις',tag:'Πραγματική πολιτική · ΕΕ',real:'Ο Κανονισμός (ΕΕ) 833/2014 περιορίζει εξαγωγές τεχνολογίας και παροχή υπηρεσιών cloud προς τη Ρωσία. Οι ΗΠΑ εφαρμόζουν αντίστοιχους ελέγχους εξαγωγών.',src:[['EUR-Lex, Κανονισμός 833/2014','https://eur-lex.europa.eu/eli/reg/2014/833/oj']],
+   game:`Η εταιρεία σας έχει έδρα σε ${S.hq==='EU'?'ΕΕ':'ΗΠΑ'}. Κάθε κατασκευή στη Ρωσία όσο ισχύουν οι κυρώσεις κοστίζει −6 φήμη σε ΕΕ και ΗΠΑ. Οι εταιρείες με έδρα αλλού δεν έχουν αυτόν τον περιορισμό.`,
+   choices:[['Κατασκευή παρ’ όλα αυτά',()=>{S.ruOK=1;setTimeout(go,30)}],['Ακύρωση',()=>{}]]})};
+build=ruWrap(build);buildFac=ruWrap(buildFac);buildSp=ruWrap(buildSp);buildPw=ruWrap(buildPw);buildCb=ruWrap(buildCb);buildInd=ruWrap(buildInd);buildSec=ruWrap(buildSec);buildRs=ruWrap(buildRs);buildEco=ruWrap(buildEco);
+// οι αντίπαλοι με έδρα ΗΠΑ/ΕΕ δεν χτίζουν στη Ρωσία όσο ισχύουν οι κυρώσεις
+{const _r=rival;rival=function(k){const co=S.comps[k];if(!ruSanc()||!co||!['US','EU'].includes(co.hq))return _r(k);
+ const ix=C.map((c,i)=>c.cc==='Ρωσία'?i:-1).filter(i=>i>=0),sv=ix.map(i=>S.dem[i]);ix.forEach(i=>S.dem[i]=0);try{_r(k)}finally{ix.forEach((i,j)=>S.dem[i]=sv[j])}}}
+// Κίεβο: ανοικοδόμηση (+0,5% ζήτηση τον μήνα) και αυξημένος κίνδυνος κυβερνοεπιθέσεων για όποιον έχει data center εκεί
+{const _m=v16Monthly;v16Monthly=function(){_m();if(!S||S.over||IDX.iev==null)return;if(!vis('iev'))return;S.dem[IDX.iev]*=1.005;
+ if(S.m>6&&!S.pendAtk&&opDC('p').some(d=>d.c==='iev')&&Math.random()<.015)S.pendAtk=1}}
 
 S=newState('Aegean Compute','EU','ath');graph();fit(WORLD);render();startScreen();
 }
