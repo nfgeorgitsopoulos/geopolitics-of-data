@@ -160,6 +160,13 @@ label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
 .achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:10px 0}.ach{border:1px solid var(--line);border-radius:8px;padding:8px;opacity:.55;display:flex;flex-direction:column;gap:4px}.ach.on{opacity:1;border-color:var(--p);background:rgba(62,224,207,.07)}
 .ltg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.ltc{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px!important;border:1px solid rgba(120,160,220,.25);border-radius:8px;background:transparent!important;color:#e6edf6!important;text-align:center;line-height:1.2;white-space:normal;height:auto}.ltc.on{border-color:#2dd4bf!important;background:rgba(45,212,191,.14)!important}.ltc:hover:not(:disabled){border-color:#7fb2ff}.ltc{position:relative}.ltc[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);width:200px;z-index:50;background:#0b1424;border:1px solid #7fb2ff;border-radius:6px;padding:7px 9px;font-size:12px;font-weight:400;line-height:1.35;color:#e6edf6;text-align:left;box-shadow:0 6px 18px rgba(0,0,0,.5);pointer-events:none}.ltg .ltc:nth-child(3n+1)[data-tip]:hover::after{left:0;transform:none}.ltg .ltc:nth-child(3n)[data-tip]:hover::after{left:auto;right:0;transform:none}.ltg .ltc:nth-child(n+4)[data-tip]:hover::after{top:auto;bottom:calc(100% + 6px)}.ltc .lti{font-size:26px}.ltc b{font-size:12px;color:#e6edf6}.ltc .lts{font-size:11px;color:#9fb0c8}.ltc.on .lts{color:#2dd4bf}
 .ltb{position:relative}.ltb.on{border-color:#2dd4bf!important;background:rgba(45,212,191,.14)!important}.ltb.on .small{color:#2dd4bf}.ltb.on b{color:#e6edf6!important}.ltb:hover:not(:disabled){border-color:#7fb2ff}.ltb[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:0;top:calc(100% + 6px);width:210px;z-index:50;background:#0b1424;border:1px solid #7fb2ff;border-radius:6px;padding:7px 9px;font-size:12px;font-weight:400;line-height:1.35;color:#e6edf6;text-align:left;white-space:normal;box-shadow:0 6px 18px rgba(0,0,0,.5);pointer-events:none}.bgrid .ltb:nth-child(2n)[data-tip]:hover::after{left:auto;right:0}.bgrid .ltb:nth-child(n+5)[data-tip]:hover::after{top:auto;bottom:calc(100% + 6px)}
+.kpis{grid-template-columns:repeat(6,minmax(0,1fr));gap:2px 18px}
+.kpis .meter .l span{overflow:visible;text-overflow:clip}
+@media(max-width:960px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:961px) and (min-height:620px){.top{flex-wrap:wrap!important;row-gap:4px}.top h1{flex:0 0 auto}.res{flex:0 1 auto;flex-wrap:wrap!important;gap:4px 18px}.res .dlab{display:inline}}
+.top .brk{display:none}@media(min-width:961px) and (min-height:620px){.top .brk{display:block;flex-basis:100%;height:0}}
+
 </style>
 </head>
 <body>
@@ -171,7 +178,7 @@ label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
     <div title="Καθαρό αποτέλεσμα ανά μήνα"><span>Ανά μήνα</span><b id="net">–</b></div>
     <div><span>Επιρροή</span><b id="inf">–</b></div>
     <div title="Αγορά AI"><span>Αγορά AI</span><b id="aitemp">–</b></div>
-  </div>
+  </div><i class="brk"></i>
   <button id="rsbtn" title="Έρευνα: δέντρο τεχνολογιών και πατέντες">🔬 <span class="hl">Έρευνα</span></button><button id="stbtn" title="Προσωπικό: ομάδες, υποτροφίες και σταρ">👥 <span class="hl">Προσωπικό</span></button><button id="opbtn" title="Επιχειρήσεις: κυβερνοεπιχειρήσεις, επενδύσεις, κυρώσεις, βραβεία">🎯 <span class="hl">Επιχειρήσεις</span></button><button id="sabtn" title="Στατιστικά: τάσεις και οικονομικά">📊 <span class="hl">Στατιστικά</span></button><button id="help" title="Οδηγίες">? <span class="hl">Οδηγίες</span></button><button id="restart" title="Ξεκινήστε νέο παιχνίδι χωρίς να φύγετε από τη σελίδα">↺ Νέο παιχνίδι</button>
   <div class="speed" id="speedbox" role="group" aria-label="Ταχύτητα">
     <button id="sp0" title="Παύση (space)">❚❚ Παύση</button><button id="sp1">1×</button><button id="sp2">2×</button><button id="sp4">4×</button><button id="sp8">8×</button>
@@ -1148,7 +1155,7 @@ function startScreen(){
   <label for="chq">Έδρα</label><select id="chq"><option value="EU">Ευρωπαϊκή Ένωση: επιδοτήσεις και AI Factories</option><option value="US">ΗΠΑ: μεγάλη αγορά και κίνητρα CHIPS Act</option><option value="CN">Πεκίνο (Κίνα): τεράστια αγορά, έλεγχοι εξαγωγών chips</option></select>
   <label for="cstart">Πόλη του πρώτου data center</label><select id="cstart"></select>
   <label for="cdiff">Δυσκολία</label><select id="cdiff"><option value="easy">Εύκολο: 230 εκ. €, αντίπαλοι με −30% ταμείο και −15% έσοδα, δεν αντιδρούν όταν προηγείστε</option><option value="norm" selected>Κανονικό: 150 εκ. €, οι αντίπαλοι αντιδρούν όταν προηγείστε</option><option value="hard">Δύσκολο: 110 εκ. €, αντίπαλοι με +30% ταμείο, +15% έσοδα και συχνότερες κινήσεις</option></select>
-  <div class="row" style="margin-top:16px"><button class="${sv?'':'pri'}" id="go">Νέο παιχνίδι</button><button id="achb" title="Επιτεύγματα, χρώματα, λογότυπα και μπόνους">🏅 Επιτεύγματα</button></div><p class="small" style="margin-top:14px">Πρωτότυπο v0.27. Κάθε αντίπαλος έχει τυχαία προσωπικότητα (🏗 Επεκτατικός, 🔬 Ερευνητής, 🛡 Κυβερνο-γεράκι, 💰 Εξαγοραστής). Οι εταιρείες είναι φανταστικές. Τα οικονομικά μεγέθη, οι τιμές ενέργειας και οι χρόνοι αδειοδότησης είναι ενδεικτικοί. Οι κάρτες «πραγματική πολιτική» βασίζονται σε πηγές, αλλά τα αποτελέσματά τους είναι απλοποιήσεις. Οι κάρτες «φανταστικό γεγονός» είναι επινοημένες.</p>`;
+  <div class="row" style="margin-top:16px"><button class="${sv?'':'pri'}" id="go">Νέο παιχνίδι</button><button id="achb" title="Επιτεύγματα, χρώματα, λογότυπα και μπόνους">🏅 Επιτεύγματα</button></div><p class="small" style="margin-top:14px">Πρωτότυπο v0.28. Κάθε αντίπαλος έχει τυχαία προσωπικότητα (🏗 Επεκτατικός, 🔬 Ερευνητής, 🛡 Κυβερνο-γεράκι, 💰 Εξαγοραστής). Οι εταιρείες είναι φανταστικές. Τα οικονομικά μεγέθη, οι τιμές ενέργειας και οι χρόνοι αδειοδότησης είναι ενδεικτικοί. Οι κάρτες «πραγματική πολιτική» βασίζονται σε πηγές, αλλά τα αποτελέσματά τους είναι απλοποιήσεις. Οι κάρτες «φανταστικό γεγονός» είναι επινοημένες.</p>`;
   $('modal').classList.add('show');
   const upd=()=>{const sc=SCEN.find(x=>x.id===$('cscen').value);$('cdesc').textContent=sc.desc;$('chq').disabled=!!sc.hq;if(sc.hq)$('chq').value=sc.hq;$('cstart').innerHTML=optsOf(sc,$('chq').value)};
   $('cscen').onchange=upd;$('chq').onchange=upd;upd();
@@ -2352,13 +2359,14 @@ function invPanel(){if(S.over)return;invInit();const was=S.speed;setSpeed(0);con
     rows.push(row(`${x.ic} <b>${x.n}</b> · ${s}%${ctl?' · έλεγχος':''}`,`Μέρισμα +${fmt(d)}/μήνα${x.id==='cab'&&ctl?` · Πρόσβαση: ${x.blk?'κλειστή για '+who(x.blk):'ανοιχτή σε όλους'}`:''}`,
      `${x.id==='cab'&&ctl?(x.blk?`<button data-blk="">Άνοιγμα πρόσβασης</button>`:['h','n','k'].filter(k=>S.comps[k]).map(k=>`<button data-blk="${k}">Κλείσιμο για ${S.comps[k].name}</button>`).join(' ')):''} <button data-is="${x.id}">Πώληση</button>`))});
    body=`<p class="small">Αξία χαρτοφυλακίου ${fmt(val)} εκ. € · Έσοδα +${fmt(inc)} εκ. €/μήνα · Επενδυμένα ${fmt(inv)} εκ. €</p>`+(rows.join('')||'<p class="small">Δεν έχετε ακόμη επενδύσεις. Δείτε τις 🎯 Ευκαιρίες.</p>')}
+  else if(IVT.t===3){body=bankBody()}
   else{body=['h','n','k'].filter(k=>S.comps[k]).map(k=>{const co=S.comps[k],m=invAll(k),q=PERS[pers(k)];
     const it=[...m.pj.map(x=>`${PJ[x.t].ic} ${PJ[x.t].n} ${nm(x.c)}${x.st==='bld'?` (σε ${x.left} μήνες)`:''}`),...m.su.filter(x=>x.st==='ok').map(x=>`${SECT[x.sec].ic} ${x.n} ${x.sh[k]}%`),...m.inf.map(x=>`${x.ic} ${x.n} ${x.sh[k]}%`)];
     return `<h3 style="margin:12px 0 6px">${esc(co.name)} ${q?`<span class="small">${q.ic} ${q.n}</span>`:''}</h3><p class="small">${it.length?it.join(' · '):'Καμία επένδυση ακόμη.'}</p>`}).join('')+`<p class="small">Ο Επεκτατικός προτιμά μεγάλα έργα, ο Ερευνητής startups, το Κυβερνο-γεράκι startups κυβερνοασφάλειας και ο Εξαγοραστής μερίδια σε υποδομές.</p>`}
-  $('mbox').innerHTML=`<span class="tag">Επενδύσεις</span><h2>💹 Επενδύσεις</h2><div style="display:flex;gap:6px;margin:8px 0 10px">${['🎯 Ευκαιρίες','📁 Χαρτοφυλάκιο','👁️ Αντίπαλοι'].map((t,i)=>`<button data-ivt="${i}" ${i===IVT.t?'class="pri"':''}>${t}</button>`).join('')}</div>
+  $('mbox').innerHTML=`<span class="tag">Επενδύσεις</span><h2>💹 Επενδύσεις</h2><div style="display:flex;gap:6px;margin:8px 0 10px">${['🎯 Ευκαιρίες','📁 Χαρτοφυλάκιο','👁️ Αντίπαλοι','🏦 Τράπεζα'].map((t,i)=>`<button data-ivt="${i}" ${i===IVT.t?'class="pri"':''}>${t}</button>`).join('')}</div>
    <p class="small">Ταμείο ${fmt(p.cash)} εκ. €</p>${body}<div class="row"><button class="pri" id="invx">Κλείσιμο</button></div>`;
   const B=(sel,fn)=>$('mbox').querySelectorAll(sel).forEach(b=>b.onclick=()=>{fn(b);draw()});
-  B('[data-ivt]',b=>IVT.t=+b.dataset.ivt);
+  B('[data-ivt]',b=>IVT.t=+b.dataset.ivt);bankBind(B);
   B('[data-pb]',b=>{const [id,n]=b.dataset.pb.split(':');const x=v.pj.find(y=>y.id===id);if(x){x.bids.p=+n;log(`💹 Προσφορά ${n} εκ. € για ${PJ[x.t].n} στην πόλη ${nm(x.c)}.`)}});
   B('[data-sb]',b=>{const [id,n]=b.dataset.sb.split(':');const x=v.su.find(y=>y.id===id);if(x&&buySU(x,'p',+n))log(`💹 Αγοράσατε ${n}% στο startup ${x.n}.`)});
   B('[data-ss]',b=>{const x=v.su.find(y=>y.id===b.dataset.ss);if(x)sellSU(x,'p')});
@@ -2464,6 +2472,127 @@ function qciTab(c){if(!qOK()||cityOf(c).reg!=='EU')return '';const net=qNet(),p=
     else h+=`<line x1="${x1+O}" y1="${y1}" x2="${x2+O}" y2="${y2}" stroke="#b07cff" stroke-width="${2.2*k}" stroke-dasharray="${5*k} ${3*k}" opacity=".95"/>`});
    N.forEach(c=>{const[x,y]=XY[c];h+=`<text x="${x+O+7*k}" y="${y-7*k}" font-size="${11*k}" pointer-events="none">${qGS(c)?'🛰️':'🔐'}</text>`})}
   svg.insertAdjacentHTML('beforeend',h)}}
+
+
+// ===== v0.28: διαγωνισμοί κρίσιμων υποδομών Ινδίας, Κίνας, Αφρικής και τράπεζα Kalverion
+const ccN=cc=>new Set(opDC('p').filter(d=>cityOf(d.c).cc===cc).map(d=>d.c)).size;
+const ccSea=cc=>S.edges.some(e=>e.own==='p'&&!e.land&&!e.left&&!e.cut&&(cityOf(e.a).cc===cc||cityOf(e.b).cc===cc));
+const afCC=()=>new Set(opDC('p').filter(d=>cityOf(d.c).grp==='af').map(d=>cityOf(d.c).cc)).size;
+const T28SRC={
+ in:{real:'Στην Ινδία, κρίσιμες πληροφοριακές υποδομές (CII) ορίζονται με βάση το άρθρο 70 του IT Act 2000· το NCIIPC έχει εκδώσει οδηγίες για τον προσδιορισμό τους ανά τομέα (ενέργεια, τράπεζες-χρηματοπιστωτικά-ασφάλειες, τηλεπικοινωνίες, μεταφορές, κυβέρνηση, στρατηγικές δημόσιες επιχειρήσεις).',src:[['NCIIPC: Guidelines for Identification of CII','https://www.nciipc.gov.in/documents/Guidelines_for_Identification_of_CII.pdf']]},
+ cn:{real:'Στην Κίνα, οι Κανονισμοί για την προστασία της ασφάλειας κρίσιμων πληροφοριακών υποδομών ισχύουν από την 1/9/2021 και καλύπτουν, μεταξύ άλλων, επικοινωνίες, ενέργεια, μεταφορές, ύδρευση, χρηματοπιστωτικά, δημόσιες υπηρεσίες και ηλεκτρονική διακυβέρνηση.',src:[['DigiChina: μετάφραση των Κανονισμών CII (2021)','https://digichina.stanford.edu/work/translation-critical-information-infrastructure-security-protection-regulations-effective-sept-1-2021']]},
+ za:{real:'Η Νότια Αφρική ψήφισε τον Critical Infrastructure Protection Act 8 του 2019 για τον χαρακτηρισμό και την προστασία κρίσιμων υποδομών.',src:[['gov.za: Critical Infrastructure Protection Act 8 of 2019','https://www.gov.za/documents/acts/critical-infrastructure-protection-act-8-2019-english-isixhosa-28-nov-2019']]},
+ ke:{real:'Η Κένυα εξέδωσε το 2024 κανονισμούς για τις κρίσιμες πληροφοριακές υποδομές και τη διαχείριση κυβερνοσυμβάντων (Legal Notice 44/2024).',src:[['Kenya Law: CII and Cybercrime Management Regulations 2024','https://new.kenyalaw.org/akn/ke/act/ln/2024/44/eng@2024-02-16']]},
+ af:{real:'Ο φορέας και το συμβόλαιο είναι φανταστικά· ο τομέας (τράπεζες, ενέργεια, λιμάνια, ψηφιακή ταυτότητα) είναι υπαρκτός τομέας κρίσιμων υποδομών.',src:[]}};
+{const IN='Ινδία (NCIIPC) · ',CN='Κίνα (Κανονισμοί CII 2021) · ',inR={EU:1,US:2},afR={EU:1,US:1,CN:1};
+ const inDC=['Data center στην Ινδία',()=>ccN('Ινδία')>=1],in2=['Data centers σε 2 πόλεις της Ινδίας',()=>ccN('Ινδία')>=2];
+ const cnDC=['Data center στην Κίνα',()=>ccN('Κίνα')>=1],cn2=['Data centers σε 2 πόλεις της Κίνας',()=>ccN('Κίνα')>=2];
+ const dfn=n=>[`Κυβερνοάμυνα ≥ ${n}`,()=>defense('p')>=n],nA=()=>!isAlb(),nCN=()=>!isAlb()&&S.hq!=='CN';
+ const jvP=function(){return S.hq==='CN'?'Συμβόλαιο με πλήρη έσοδα (έδρα Πεκίνο).':'Χωρίς έδρα στην Κίνα, συμμετέχετε σε κοινοπραξία (joint venture) με τον φανταστικό όμιλο Hanxing Holdings: μισά έσοδα και −3 φήμη ΗΠΑ αν κερδίσετε.'};
+ const add=(id,o)=>{TEND[id]=o};
+ // Ινδία (7)
+ add('in_pw',{org:'Bharat Grid Dispatch',t:'Cloud για την εθνική κατανομή φορτίου ηλεκτρισμού',crit:IN+'Ενέργεια',cost:4,rev:4,months:60,rep:inR,el:nA,s28:'in',req:[dfn(55),inDC]});
+ add('in_bf',{org:'Saraswati Payments Union',t:'Ασφαλές cloud πληρωμών και τραπεζών',crit:IN+'Τράπεζες, χρηματοπιστωτικά, ασφάλειες',cost:5,rev:5,months:60,rep:inR,el:nA,s28:'in',def:1,req:[dfn(60),in2]});
+ add('in_tc',{org:'Indus Telelink',t:'Core δίκτυο και διεθνής διασύνδεση',crit:IN+'Τηλεπικοινωνίες',cost:4,rev:4.5,months:60,rep:inR,el:nA,s28:'in',req:[inDC,['Sea Cable με άκρο στην Ινδία',()=>ccSea('Ινδία')]]});
+ add('in_tr',{org:'Deccan Rail Systems',t:'Edge για σηματοδότηση και εισιτήρια σιδηροδρόμων',crit:IN+'Μεταφορές',cost:3,rev:3.5,months:60,rep:inR,el:nA,s28:'in',req:[dfn(50),inDC]});
+ add('in_gv',{org:'Ashoka e-Governance Mission',t:'Κυβερνητικό cloud για ψηφιακές υπηρεσίες',crit:IN+'Κυβέρνηση',cost:5,rev:5,months:60,rep:inR,el:nCN,s28:'in',def:1,req:[dfn(60),in2]});
+ add('in_sp',{org:'Navaratna Strategic Works',t:'Ασφαλές cloud για στρατηγικές δημόσιες επιχειρήσεις',crit:IN+'Στρατηγικές δημόσιες επιχειρήσεις',cost:4,rev:4.5,months:60,rep:inR,el:nCN,s28:'in',def:1,req:[dfn(65),inDC]});
+ add('in_hl',{org:'Arogya Health Network',t:'Cloud για ψηφιακούς φακέλους ασθενών',crit:IN+'Υγεία',cost:3,rev:2.5,months:60,rep:inR,el:nA,s28:'in',req:[inDC]});
+ // Κίνα (7), όλες οι έδρες· εκτός Πεκίνου μόνο με κοινοπραξία
+ const cn=(id,o)=>add(id,Object.assign({reg:'CN',rep:{CN:3},months:60,el:nA,s28:'cn',jv:1,get perk(){return jvP()}},o));
+ cn('cn_co',{org:'Jinlan Telecom',t:'Cloud για το core δίκτυο 5G',crit:CN+'Επικοινωνίες',cost:4,rev:4.5,req:[dfn(50),cnDC]});
+ cn('cn_pw',{org:'Qilin Power Grid',t:'Ψηφιακός έλεγχος περιφερειακού δικτύου',crit:CN+'Ενέργεια',cost:4,rev:4,req:[dfn(55),cnDC]});
+ cn('cn_tr',{org:'Fenghe Rail Logistics',t:'Edge για τα δίκτυα υψηλής ταχύτητας',crit:CN+'Μεταφορές',cost:4,rev:4,req:[cn2]});
+ cn('cn_wt',{org:'Lanshui Water Authority',t:'Τηλεμετρία και έλεγχος ύδρευσης',crit:CN+'Ύδρευση',cost:3,rev:3,req:[cnDC]});
+ cn('cn_fi',{org:'Baoyu Financial Clearing',t:'Cloud εκκαθάρισης πληρωμών',crit:CN+'Χρηματοπιστωτικά',cost:5,rev:5,def:1,req:[dfn(60),cn2]});
+ cn('cn_ps',{org:'Huiming Public Services',t:'Πλατφόρμα δημόσιων υπηρεσιών πόλεων',crit:CN+'Δημόσιες υπηρεσίες',cost:3,rev:3.5,req:[cnDC]});
+ cn('cn_eg',{org:'Zhengyun e-Government Cloud',t:'Κυβερνητικό cloud επαρχιών',crit:CN+'Ηλεκτρονική διακυβέρνηση',cost:5,rev:5,def:1,req:[dfn(60),cnDC]});
+ // Αφρική (8)
+ const af=(id,s,o)=>add(id,Object.assign({rep:afR,months:60,el:nA,s28:s},o));
+ af('za_pw','za',{org:'Highveld Power Utility',t:'Cloud για έλεγχο φορτίου και περικοπές ρεύματος',crit:'Ν. Αφρική (CIPA 8/2019) · Ενέργεια',cost:4,rev:4,req:[dfn(50),['Data center στη Ν. Αφρική',()=>ccN('Ν. Αφρική')>=1]]});
+ af('za_wt','za',{org:'Karoo Water Board',t:'Τηλεμετρία φραγμάτων και ύδρευσης',crit:'Ν. Αφρική (CIPA 8/2019) · Νερό',cost:3,rev:3,req:[['Data center στη Ν. Αφρική',()=>ccN('Ν. Αφρική')>=1]]});
+ af('ke_mp','ke',{org:'Savanna Mobile Money',t:'Cloud για πληρωμές μέσω κινητού',crit:'Κένυα (Κανονισμοί CII 2024) · Πληρωμές',cost:4,rev:4.5,def:1,req:[dfn(55),['Data center στην Κένυα',()=>ccN('Κένυα')>=1]]});
+ af('ke_pt','ke',{org:'Pwani Port Logistics',t:'Ψηφιακό λιμάνι Μομπάσας',crit:'Κένυα (Κανονισμοί CII 2024) · Λιμάνια',cost:3,rev:3.5,req:[['Sea Cable με άκρο στην Κένυα',()=>ccSea('Κένυα')]]});
+ af('ng_bk','af',{org:'Eko Banking Alliance',t:'Ασφαλές τραπεζικό cloud',crit:'Νιγηρία · Τράπεζες',cost:5,rev:5,def:1,req:[dfn(60),['Data center στη Νιγηρία',()=>ccN('Νιγηρία')>=1]]});
+ af('ng_pw','af',{org:'Oduduwa Power Systems',t:'Έξυπνοι μετρητές και έλεγχος δικτύου',crit:'Νιγηρία · Ενέργεια',cost:4,rev:4,req:[['Data center στη Νιγηρία',()=>ccN('Νιγηρία')>=1]]});
+ af('eg_pt','af',{org:'Red Sea Canal Logistics',t:'Ψηφιακή διαχείριση λιμανιών και διέλευσης της Διώρυγας',crit:'Αίγυπτος · Λιμάνια και Διώρυγα',cost:4,rev:4.5,req:[dfn(50),['Sea Cable με άκρο στην Αίγυπτο',()=>ccSea('Αίγυπτος')]]});
+ af('af_id','af',{org:'Ubuntu Digital ID Alliance',t:'Πανεθνικό σύστημα ψηφιακής ταυτότητας',crit:'Αφρική · Ψηφιακή ταυτότητα',cost:5,rev:5,def:1,req:[dfn(60),['Data centers σε 2 αφρικανικές χώρες',()=>afCC()>=2]]});
+}
+// πηγές στην κάρτα
+{const _f=fire;fire=function(ev){try{if(ev&&typeof ev.title==='string'&&ev.title.startsWith('Διαγωνισμός: ')){const o=ev.title.slice(13),id=Object.keys(TEND).find(k=>TEND[k].org===o&&TEND[k].s28);if(id){const s=T28SRC[TEND[id].s28];ev.real=s.real;ev.src=s.src;ev.tag='🏛 Κρίσιμη οντότητα · '+TEND[id].crit}}}catch(e){}return _f(ev)}}
+// κοινοπραξία: μισά έσοδα και −3 φήμη ΗΠΑ για έδρα εκτός Κίνας
+function jv28(){if(S.hq==='CN')return;(S.contracts||[]).forEach(x=>{const q=TEND[x.id];if(q&&q.jv&&!x.jv){x.jv=1;x.rev=q.rev/2;P().bonus.US-=3;log(`🤝 Κοινοπραξία με Hanxing Holdings για ${q.org}: μισά έσοδα, −3 φήμη ΗΠΑ.`)}})}
+{const _c=closeTender;closeTender=function(t){_c(t);jv28()}}
+
+// ---- τράπεζα Kalverion
+const BK=()=>(S.bank=S.bank||{fund:0,c:{p:0,h:0,n:0,k:0},int:0,nx:12,vote:null,hist:[],line:0,loans:[],pub:[],reg:[],lob:0,id:0});
+const BKV=k=>Math.floor((BK().c[k]||0)/5);
+const BKTY={pub:{n:'Δημόσια υποδομή πόλης',ic:'🏙️'},loan:{n:'Γραμμή φθηνών δανείων',ic:'💶'},reg:{n:'Ανάπτυξη περιοχής',ic:'🌍'}};
+const BKREG=[['af','Αφρική',c=>c.grp==='af'],['in','Ινδία',c=>c.cc==='Ινδία'],['sa','Ν. Αμερική',c=>c.grp==='sa'],['sea','ΝΑ Ασία',c=>['id','ph'].includes(c.grp)||c.cc==='Σιγκαπούρη'||c.cc==='Μαλαισία'||c.cc==='Ταϊλάνδη'||c.cc==='Βιετνάμ']];
+function bkProps(){const b=BK(),pick=a=>a[Math.floor(Math.random()*a.length)],cs=invCities(),P3=[];
+ const c=pick(cs),v=Math.random()<.5?'grid':'skill';
+ P3.push({t:'pub',v,c:c.id,cost:30+Math.floor(Math.random()*21),d:v==='grid'?`Αναβάθμιση δικτύου ρεύματος στην πόλη ${c.name}: −2 μήνες αναμονή ρεύματος για όλους`:`Κέντρο δεξιοτήτων στην πόλη ${c.name}: −10% χρόνος κατασκευής εκεί για όλους`});
+ P3.push({t:'loan',cost:40+Math.floor(Math.random()*21),d:'Γραμμή δανείων 24 μηνών για πράσινα data centers και καλώδια: δάνειο έως 50% του κόστους, τόκος 0,3%/μήνα (οι τόκοι πάνε στην τράπεζα)'});
+ let rg;if(isAlb()){const L=cs.slice().sort(()=>Math.random()-.5).slice(0,5);rg={id:'alb',n:'Περιφέρειες ΗΒ και Ιρλανδίας',ids:L.map(x=>x.id)}}else{const r=pick(BKREG.filter(r=>cs.some(r[2])));rg={id:r[0],n:r[1],ids:cs.filter(r[2]).map(x=>x.id)}}
+ P3.push({t:'reg',r:rg.id,rn:rg.n,ids:rg.ids,cost:50+Math.floor(Math.random()*31),d:`Ανάπτυξη περιοχής ${rg.n}: +10% ζήτηση εκεί σε 3 χρόνια`});
+ P3.forEach(x=>{x.id=++b.id});return P3}
+const bkPref=k=>{const p=pers(k);return p==='acq'?'loan':p==='exp'?'pub':p==='res'?'reg':'pub'};
+function bkClose(){const b=BK(),vo=b.vote;if(!vo)return;const tot={};vo.props.forEach(x=>tot[x.id]=0);
+ ['h','n','k'].filter(k=>S.comps[k]).forEach(k=>{const w=BKV(k);if(!w)return;let pr=vo.props.find(x=>x.t===bkPref(k));if(pr.t==='reg'&&S.comps[k].hq==='CN'&&pr.r==='in')pr=vo.props.find(x=>x.t==='pub');tot[pr.id]+=w;vo.rv=vo.rv||{};vo.rv[k]=pr.id});
+ if(vo.my!=null)tot[vo.my]+=BKV('p')*(1+.1*b.lob);
+ const win=vo.props.slice().sort((a,c)=>tot[c.id]-tot[a.id])[0];let done=false;
+ if(b.fund>=win.cost){b.fund-=win.cost;done=true;bkDo(win)}
+ const rk=win.t==='pub'&&REG[cityOf(win.c).reg]?cityOf(win.c).reg:hqReg();
+ if(vo.my===win.id&&done&&P().bonus[rk]!=null)P().bonus[rk]+=1;
+ b.hist.unshift({m:S.m,d:win.d,ic:BKTY[win.t].ic,ok:done,tot:Object.fromEntries(vo.props.map(x=>[x.t,Math.round(tot[x.id])]))});b.hist=b.hist.slice(0,8);
+ log(`🏦 Kalverion: ${done?'εγκρίθηκε':'δεν χρηματοδοτήθηκε (λίγα κεφάλαια)'} «${BKTY[win.t].n}». ${vo.my===win.id&&done?'Ψηφίσατε τον νικητή (+1 φήμη).':''}`);b.vote=null;b.lob=0}
+function bkDo(x){const b=BK();if(x.t==='pub'){b.pub.push({c:x.c,v:x.v==='grid'?'grid':'skill',m:S.m});if(x.v==='grid'){const c=cityOf(x.c);c.grid=Math.max(0,c.grid-2)}}
+ else if(x.t==='loan')b.line=S.m+24;
+ else b.reg.push({ids:x.ids,n:x.rn,until:S.m+36})}
+function bkLoan(k,amt){const b=BK();if(b.line<=S.m||b.fund<amt||b.loans.some(l=>l.k===k))return false;b.fund-=amt;S.comps[k].cash+=amt;b.loans.push({k,bal:amt,pp:amt/24});if(k==='p')log(`🏦 Δάνειο ${amt} εκ. € από την Kalverion (24 μήνες, 0,3%/μήνα).`);return true}
+const bkGreen=()=>P().dcs.some(d=>d.left>0)||S.edges.some(e=>e.own==='p'&&e.left>0)||P().parks.some(x=>x.left>0);
+function bkMonthly(){if(!S||S.over||S.m<6)return;const b=BK();
+ for(const k of ['p','h','n','k']){const c=S.comps[k];if(!c)continue;const l=Math.max(0,(c.rev||0)*.01);c.cash-=l;b.fund+=l;b.c[k]=(b.c[k]||0)+l}
+ // αντίπαλοι αγοράζουν μερίδια
+ if(S.m%6===0)['h','n','k'].forEach(k=>{const c=S.comps[k];if(!c)return;const n=pers(k)==="acq"||pers(k)==="exp"?2:1;if(c.cash>60){c.cash-=n*5;b.fund+=n*5;b.c[k]+=n*5}});
+ // δάνεια
+ b.loans.forEach(l=>{const i=l.bal*.003,pp=Math.min(l.bal,l.pp),c=S.comps[l.k];if(!c)return;c.cash-=i+pp;l.bal-=pp;b.fund+=i+pp;b.int+=i});b.loans=b.loans.filter(l=>l.bal>.01);
+ if(b.line>S.m)['h','n','k'].forEach(k=>{if(pers(k)==='exp'&&S.comps[k]&&Math.random()<.1)bkLoan(k,20)});
+ // ανάπτυξη περιοχών
+ b.reg.forEach(r=>{if(r.until>S.m)r.ids.forEach(id=>{if(IDX[id]!=null)S.dem[IDX[id]]*=1.00265})});
+ // ψηφοφορία
+ if(b.vote&&S.m>=b.vote.close)bkClose();
+ if(!b.vote&&S.m>=b.nx){b.nx=S.m+6;b.vote={props:bkProps(),close:S.m+3,my:null};log('🏦 Νέα ψηφοφορία στην Kalverion: 3 προτάσεις, κλείνει σε 3 μήνες (💹 → 🏦 Τράπεζα).');
+  if(!b.seen){b.seen=1;fire({title:'Kalverion · Τράπεζα Ψηφιακών Υποδομών',tag:'Φανταστικός θεσμός · τράπεζα επενδύσεων',real:'',src:[],game:`Όλες οι εταιρείες πληρώνουν εισφορά 1% των εσόδων τους στην Kalverion (φανταστική τράπεζα). Κάθε 5 εκ. € εισφοράς ή μεριδίων δίνουν 1 ψήφο. Κάθε 6 μήνες ψηφίζετε ανάμεσα σε 3 έργα: δημόσια υποδομή πόλης, γραμμή φθηνών δανείων ή ανάπτυξη περιοχής. Με lobbying (4 επιρροή) παίρνετε +10% ψήφους, έως 3 φορές. Αν ψηφίσετε το έργο που περνά, παίρνετε +1 φήμη. Κάθε χρόνο το 50% των τόκων μοιράζεται ως μέρισμα. Ανοίξτε 💹 Επενδύσεις → 🏦 Τράπεζα.`,choices:[['Εντάξει',()=>{}]]})}}
+ // μέρισμα
+ if(S.m%12===0&&b.int>0){const d=b.int*.5,T=['p','h','n','k'].reduce((a,k)=>a+BKV(k),0);if(T>0){['p','h','n','k'].forEach(k=>{if(S.comps[k])S.comps[k].cash+=d*BKV(k)/T});b.fund-=d;if(BKV('p'))log(`🏦 Μέρισμα Kalverion: +${fmt(d*BKV('p')/T)} εκ. €.`)}b.int=0}}
+{const _m=v16Monthly;v16Monthly=function(){_m();bkMonthly()}}
+{const _b=buildTime;buildTime=function(c,t,who){let w=_b(c,t,who);if(S.bank&&S.bank.pub.some(x=>x.c===c&&x.v==='skill'))w=Math.max(1,Math.ceil(w*.9));return w}}
+function bankBody(){const b=BK(),p=P(),who=k=>k==='p'?'Εσείς':S.comps[k]?S.comps[k].name:k;
+ if(S.m<6)return `<p class="small">Η Kalverion · Τράπεζα Ψηφιακών Υποδομών (φανταστική) ξεκινά τον μήνα 6.</p>`;
+ const ks=['p','h','n','k'].filter(k=>S.comps[k]),T=ks.reduce((a,k)=>a+BKV(k),0)||1;
+ let h=`<p class="small">🏦 <b>Kalverion</b> · Τράπεζα Ψηφιακών Υποδομών (φανταστική) · Κεφάλαιο ${fmt(b.fund)} εκ. € · Εισφορά 1% των εσόδων κάθε μήνα · 5 εκ. € = 1 ψήφος</p>`;
+ h+=`<h3 style="margin:12px 0 6px">Ψήφοι</h3>`+ks.map(k=>{const v=BKV(k),pc=v/T*100;return `<div class="small" style="display:flex;align-items:center;gap:8px;margin:3px 0"><span style="width:120px">${esc(who(k))}</span><span style="flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden"><span style="display:block;height:100%;width:${pc}%;background:var(--${k==='p'?'p':k})"></span></span><span style="width:70px;text-align:right">${v} (${Math.round(pc)}%)</span></div>`}).join('');
+ h+=`<div class="row" style="justify-content:flex-start;margin-top:6px">${[1,4].map(n=>`<button data-bks="${n}" ${p.cash<n*5?'disabled':''}>Αγορά ${n} μεριδ${n>1?'ίων':'ίου'} (${n*5} εκ. €)</button>`).join(' ')}</div>`;
+ const vo=b.vote;h+=`<h3 style="margin:12px 0 6px">Ψηφοφορία</h3>`;
+ if(vo){h+=`<p class="small">Κλείνει σε ${vo.close-S.m} μήνες. Lobbying: ${b.lob}/3 (+${b.lob*10}% στις ψήφους σας).</p>`+vo.props.map(x=>`<div style="border-bottom:1px solid var(--line);padding:6px 0"><div>${BKTY[x.t].ic} <b>${BKTY[x.t].n}</b> · ${x.cost} εκ. €${b.fund<x.cost?' <span style="color:var(--warn)">(δεν φτάνει το κεφάλαιο ακόμη)</span>':''}</div><div class="small">${x.d}</div><div style="display:flex;justify-content:flex-end;margin-top:4px">${vo.my===x.id?'<span class="ok">✓ Η ψήφος σας</span>':`<button class="pri" data-bkv="${x.id}" ${BKV('p')?'':'disabled'}>Ψήφος</button>`}</div></div>`).join('')+`<div class="row" style="justify-content:flex-start;margin-top:6px"><button data-bkl="1" ${S.inf<4||b.lob>=3?'disabled':''}>Lobbying (4 επιρροή)</button></div>`}
+ else h+=`<p class="small">Η επόμενη ψηφοφορία σε ${Math.max(1,b.nx-S.m)} μήνες.</p>`;
+ h+=`<h3 style="margin:12px 0 6px">Δάνεια</h3>`;const my=b.loans.find(l=>l.k==='p');
+ if(my)h+=`<p class="small">Υπόλοιπο δανείου σας ${fmt(my.bal)} εκ. € · δόση ${fmt(my.pp+my.bal*.003)} εκ. €/μήνα</p>`;
+ else if(b.line>S.m){const mx=Math.min(40,Math.floor(b.fund));h+=`<p class="small">Η γραμμή δανείων είναι ανοιχτή για ${b.line-S.m} μήνες. Χρειάζεστε data center, καλώδιο ή πάρκο ΑΠΕ υπό κατασκευή.</p><div class="row" style="justify-content:flex-start">${[10,20,40].map(a=>`<button data-bkd="${a}" ${a>mx||!bkGreen()?'disabled':''}>Δάνειο ${a} εκ. €</button>`).join(' ')}</div>`}
+ else h+=`<p class="small">Δεν υπάρχει ανοιχτή γραμμή δανείων.</p>`;
+ h+=`<h3 style="margin:12px 0 6px">Ιστορικό</h3>`+(b.hist.length?b.hist.map(x=>`<p class="small">${x.ic} ${dateOf(x.m).split(' · ')[0]}: ${x.d} ${x.ok?'<span class="ok">✓</span>':'(χωρίς κεφάλαια)'}</p>`).join(''):'<p class="small">Δεν έχει γίνει ακόμη ψηφοφορία.</p>');
+ return h}
+function bankBind(B){const b=BK();
+ B('[data-bks]',x=>{const n=+x.dataset.bks;if(P().cash<n*5)return;P().cash-=n*5;b.fund+=n*5;b.c.p+=n*5;log(`🏦 Αγοράσατε ${n} μερίδια της Kalverion.`)});
+ B('[data-bkv]',x=>{if(b.vote)b.vote.my=+x.dataset.bkv});
+ B('[data-bkl]',()=>{if(S.inf>=4&&b.lob<3){S.inf-=4;b.lob++}});
+ B('[data-bkd]',x=>{if(bkGreen())bkLoan('p',+x.dataset.bkd)})}
+// 🏦 στον χάρτη
+{const _d=drawMap;drawMap=function(){_d();if(!S||!S.bank)return;const k=VB.w/(svg.clientWidth||800);
+ S.bank.pub.forEach(x=>{if(!vis(x.c))return;const g=svg.querySelector(`g.city[data-id="${x.c}"]`);if(!g)return;const c0=g.querySelectorAll('circle')[1]||g.querySelector('circle');if(!c0)return;
+  const x0=+c0.getAttribute('cx')-28*k,y0=+c0.getAttribute('cy')-22*k;
+  g.insertAdjacentHTML('beforeend',`<g><title>Kalverion: ${x.v==='grid'?'αναβάθμιση δικτύου ρεύματος':'κέντρο δεξιοτήτων'}</title><rect x="${x0}" y="${y0}" width="${22*k}" height="${18*k}" rx="${4*k}" fill="#0b1424" stroke="#d9b44a" stroke-width="${2*k}"/><text x="${x0+11*k}" y="${y0+13*k}" font-size="${12*k}" text-anchor="middle">🏦</text></g>`)})}}
 
 S=newState('Aegean Compute','EU','ath');graph();fit(WORLD);render();startScreen();
 }
