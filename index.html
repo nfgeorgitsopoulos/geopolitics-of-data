@@ -1155,7 +1155,7 @@ function startScreen(){
   <label for="chq">Έδρα</label><select id="chq"><option value="EU">Ευρωπαϊκή Ένωση: επιδοτήσεις και AI Factories</option><option value="US">ΗΠΑ: μεγάλη αγορά και κίνητρα CHIPS Act</option><option value="CN">Πεκίνο (Κίνα): τεράστια αγορά, έλεγχοι εξαγωγών chips</option></select>
   <label for="cstart">Πόλη του πρώτου data center</label><select id="cstart"></select>
   <label for="cdiff">Δυσκολία</label><select id="cdiff"><option value="easy">Εύκολο: 230 εκ. €, αντίπαλοι με −30% ταμείο και −15% έσοδα, δεν αντιδρούν όταν προηγείστε</option><option value="norm" selected>Κανονικό: 150 εκ. €, οι αντίπαλοι αντιδρούν όταν προηγείστε</option><option value="hard">Δύσκολο: 110 εκ. €, αντίπαλοι με +30% ταμείο, +15% έσοδα και συχνότερες κινήσεις</option></select>
-  <div class="row" style="margin-top:16px"><button class="${sv?'':'pri'}" id="go">Νέο παιχνίδι</button><button id="achb" title="Επιτεύγματα, χρώματα, λογότυπα και μπόνους">🏅 Επιτεύγματα</button></div><p class="small" style="margin-top:14px">Πρωτότυπο v0.28. Κάθε αντίπαλος έχει τυχαία προσωπικότητα (🏗 Επεκτατικός, 🔬 Ερευνητής, 🛡 Κυβερνο-γεράκι, 💰 Εξαγοραστής). Οι εταιρείες είναι φανταστικές. Τα οικονομικά μεγέθη, οι τιμές ενέργειας και οι χρόνοι αδειοδότησης είναι ενδεικτικοί. Οι κάρτες «πραγματική πολιτική» βασίζονται σε πηγές, αλλά τα αποτελέσματά τους είναι απλοποιήσεις. Οι κάρτες «φανταστικό γεγονός» είναι επινοημένες.</p>`;
+  <div class="row" style="margin-top:16px"><button class="${sv?'':'pri'}" id="go">Νέο παιχνίδι</button><button id="achb" title="Επιτεύγματα, χρώματα, λογότυπα και μπόνους">🏅 Επιτεύγματα</button></div><p class="small" style="margin-top:14px">Πρωτότυπο v0.29. Κάθε αντίπαλος έχει τυχαία προσωπικότητα (🏗 Επεκτατικός, 🔬 Ερευνητής, 🛡 Κυβερνο-γεράκι, 💰 Εξαγοραστής). Οι εταιρείες είναι φανταστικές. Τα οικονομικά μεγέθη, οι τιμές ενέργειας και οι χρόνοι αδειοδότησης είναι ενδεικτικοί. Οι κάρτες «πραγματική πολιτική» βασίζονται σε πηγές, αλλά τα αποτελέσματά τους είναι απλοποιήσεις. Οι κάρτες «φανταστικό γεγονός» είναι επινοημένες.</p>`;
   $('modal').classList.add('show');
   const upd=()=>{const sc=SCEN.find(x=>x.id===$('cscen').value);$('cdesc').textContent=sc.desc;$('chq').disabled=!!sc.hq;if(sc.hq)$('chq').value=sc.hq;$('cstart').innerHTML=optsOf(sc,$('chq').value)};
   $('cscen').onchange=upd;$('chq').onchange=upd;upd();
@@ -2412,9 +2412,9 @@ const qOK=()=>S.hq==='EU'&&!isAlb();
 Object.assign(ICON,{qkd:'🔐',qgs:'🛰️'});
 SEC.qkd={n:'QKD Node',cost:12,build:9,def:0,d:'Κόμβος κβαντικής διανομής κλειδιών (EuroQCI), μόνο σε πόλεις της ΕΕ: +2 κυβερνοάμυνα ανά κόμβο (έως +10). Κάθε κόμβος συνδεδεμένος με άλλον φέρνει +0,5 εκ. € τον μήνα από κρατικούς πελάτες. Σύνδεση: στην ίδια ξηρά έως 1.300 χλμ, αλλιώς (νησιά, Κύπρος, Ιρλανδία ή μεγάλες αποστάσεις) με δικό σας κβαντικό καλώδιο ή δορυφόρο (QKD Ground Station).'};
 SEC.qgs={n:'QKD Ground Station',cost:25,build:12,def:0,d:'Επίγειος σταθμός του δορυφορικού σκέλους EuroQCI: ο κόμβος της πόλης συνδέεται χωρίς καλώδιο με κάθε κόμβο σε απόσταση έως 2.500 χλμ (π.χ. νησιά, Κύπρος). Χρειάζεται QKD Node στην ίδια πόλη και Quantum επίπεδο 3.'};
-const qciShow=(t,c)=>!(t==='qkd'||t==='qgs')||(qOK()&&cityOf(c).reg==='EU');
-const qciWhy=(t,c)=>t!=='qgs'?'':!hasT('p','qu',3)?'Χρειάζεται Quantum επ. 3':!(P().sec||[]).some(x=>x.t==='qkd'&&x.c===c)?'Χρειάζεται QKD Node εδώ':'';
-const qNodes=()=>[...new Set(secOp('p','qkd').map(x=>x.c))];
+let qciShow=(t,c)=>!(t==='qkd'||t==='qgs')||(qOK()&&cityOf(c).reg==='EU');
+let qciWhy=(t,c)=>t!=='qgs'?'':!hasT('p','qu',3)?'Χρειάζεται Quantum επ. 3':!(P().sec||[]).some(x=>x.t==='qkd'&&x.c===c)?'Χρειάζεται QKD Node εδώ':'';
+let qNodes=()=>[...new Set(secOp('p','qkd').map(x=>x.c))];
 const qGS=c=>secOp('p','qgs').some(x=>x.c===c);
 function qLinks(){const N=qNodes(),L=[];for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){const a=N[i],b=N[j],d=km(a,b);
   if(d<=1300&&cityOf(a).grp===cityOf(b).grp)L.push([a,b,'g']);else if(S.edges.some(e=>e.own==='p'&&e.q&&!e.left&&!e.cut&&ek(e.a,e.b)===ek(a,b)))L.push([a,b,'c']);else if(d<=2500&&(qGS(a)||qGS(b)))L.push([a,b,'s'])}return L}
@@ -2446,7 +2446,7 @@ function qciMonthly(){if(!qOK())return;const Q=S.qci=S.qci||{next:6,bb:0};const 
   if(!Q.bb&&net.cc>=5){Q.bb=1;p.bonus.EU+=5;fire({title:'Ευρωπαϊκή κβαντική ραχοκοκαλιά',tag:'🔐 EuroQCI',real:'',src:[],game:'Οι κόμβοι σας συνδέουν πλέον 5 χώρες της ΕΕ σε ενιαίο κβαντικά ασφαλές δίκτυο: +5 φήμη ΕΕ.'})}
   if(net.cc>=10)achGet('qci10');
   const open=(S.tenders||[]).filter(t=>TEND[t.id]&&TEND[t.id].qci&&TEND[t.id].qci!=='sat');
-  if(S.m>=Q.next&&!open.length){Q.next=S.m+6+Math.floor(Math.random()*3);
+  if(false){Q.next=S.m+6+Math.floor(Math.random()*3);
     const used=new Set(Object.keys(S.usedAt||{}).filter(k=>k.startsWith('qci_')&&S.m-S.usedAt[k]<72));
     const cand=QCC.map(qKey).filter(k=>!used.has(k)&&!(S.contracts||[]).some(x=>x.id===k)&&C.some(c=>c.cc===TEND[k].qci&&vis(c.id)));
     const mine=cand.filter(k=>TEND[k].req[0][1]()),pool=mine.length&&Math.random()<.5?mine:cand;
@@ -2466,7 +2466,7 @@ function qciTab(c){if(!qOK()||cityOf(c).reg!=='EU')return '';const net=qNet(),p=
     return `<button onclick="qciUp('${e.a}','${e.b}')" ${lock||e.left||p.cash<qCost(e)?'disabled':''} data-tip="Κβαντική αναβάθμιση: ανοσία σε κρατικές κυβερνοεπιθέσεις σε καλώδια, +5% έσοδα από τη ροή του, και σύνδεση κόμβων EuroQCI σε κάθε απόσταση."><b>${n}</b><br><span class="small">${why}</span></button>`};
   return `<h3 class="sph">🔐 EuroQCI · κβαντικό δίκτυο</h3><p class="small" style="margin:2px 0 6px">Κόμβοι: <b>${net.N.length}</b>${net.N.length?' ('+net.N.map(nm).join(', ')+')':''} · συνδεδεμένοι σε <b>${net.cc}</b> χώρες (ραχοκοκαλιά: 5) · +${fmt(.5*net.linked.length)} εκ. €/μήνα</p>`+
    (cab.length?`<div class="bgrid">${cab.map(btn).join('')}</div>`:'<p class="small">Δεν έχετε δικά σας καλώδια από αυτή την πόλη για κβαντική αναβάθμιση.</p>')}
-{const _dm=drawMap;drawMap=function(){_dm();if(!S||!qOK())return;const N=qNodes();if(!N.length)return;const svg=$('map'),k=VB.w/(svg.clientWidth||800),L=qLinks();let h='';
+{const _dm=drawMap;drawMap=function(){_dm();if(!S||!qOK()||1)return;const N=qNodes();if(!N.length)return;const svg=$('map'),k=VB.w/(svg.clientWidth||800),L=qLinks();let h='';
   const OFFS=[-2000,0,2000].filter(O=>O+2000>VB.x-60&&O<VB.x+VB.w+60);
   for(const O of OFFS){L.forEach(([a,b,ty])=>{const[x1,y1]=XY[a],[x2,y2]=XY[b];if(ty==='s'){const mx=(x1+x2)/2+O,my=Math.min(y1,y2)-Math.max(12,km(a,b)/120);h+=`<path d="M${x1+O},${y1}Q${mx},${my} ${x2+O},${y2}" fill="none" stroke="#b07cff" stroke-width="${1.6*k}" stroke-dasharray="${1.5*k} ${4*k}" opacity=".9"/>`}
     else h+=`<line x1="${x1+O}" y1="${y1}" x2="${x2+O}" y2="${y2}" stroke="#b07cff" stroke-width="${2.2*k}" stroke-dasharray="${5*k} ${3*k}" opacity=".95"/>`});
@@ -2593,6 +2593,103 @@ function bankBind(B){const b=BK();
  S.bank.pub.forEach(x=>{if(!vis(x.c))return;const g=svg.querySelector(`g.city[data-id="${x.c}"]`);if(!g)return;const c0=g.querySelectorAll('circle')[1]||g.querySelector('circle');if(!c0)return;
   const x0=+c0.getAttribute('cx')-28*k,y0=+c0.getAttribute('cy')-22*k;
   g.insertAdjacentHTML('beforeend',`<g><title>Kalverion: ${x.v==='grid'?'αναβάθμιση δικτύου ρεύματος':'κέντρο δεξιοτήτων'}</title><rect x="${x0}" y="${y0}" width="${22*k}" height="${18*k}" rx="${4*k}" fill="#0b1424" stroke="#d9b44a" stroke-width="${2*k}"/><text x="${x0+11*k}" y="${y0+13*k}" font-size="${12*k}" text-anchor="middle">🏦</text></g>`)})}}
+
+
+// ===== v0.29: κβαντικοί υπολογιστές ΕΕ (διαγωνισμοί EuroHPC ανά χώρα) ως κόμβοι EuroQCI
+const QC=()=>(S.qc=S.qc||{list:[],rnd:null,next:null,n:0,seen:0});
+const qcIn=cc=>QC().list.some(x=>cityOf(x.c).cc===cc);
+const qcDone=()=>QC().list.filter(x=>!(x.left>0));
+const qcMine=()=>qcDone().filter(x=>x.own==='p');
+const QCREQ=[['Quantum Computing Lab',cc=>(P().ind||[]).some(x=>!x.left&&x.t==='quantum'&&cityOf(x.c).cc===cc)],
+ ['Data center',cc=>opDC('p').some(d=>cityOf(d.c).cc===cc)],
+ ['Liquid Cooling Systems Factory',cc=>(P().ind||[]).some(x=>!x.left&&x.t==='cool'&&cityOf(x.c).cc===cc)],
+ ['Security Operations Center',cc=>secOp('p','soc').some(x=>cityOf(x.c).cc===cc)],
+ ['Fiber Optic Cable Plant',cc=>(P().ind||[]).some(x=>!x.left&&x.t==='fiber'&&cityOf(x.c).cc===cc)],
+ ['AI Factory (EuroHPC)',cc=>spOp('p','aif').some(x=>cityOf(x.c).cc===cc)]];
+const QCSTK=[['qpu',2],['col',20],['fib',300]];
+const qcReqOK=cc=>QCREQ.every(r=>r[1](cc));
+const qcStkOK=()=>QCSTK.every(([id,n])=>stk(id)>=n);
+const qcCities=()=>C.filter(c=>c.reg==='EU'&&vis(c.id)&&!ALBNEW.includes(c.id)&&!qcIn(c.cc));
+const QCPUB=['Εθνικό κέντρο υπερυπολογιστών','Εθνικό ερευνητικό κέντρο','Πανεπιστημιακή κοινοπραξία'];
+// οι ελεύθεροι κόμβοι QKD καταργούνται· οι κβαντικοί υπολογιστές είναι οι κόμβοι
+{const _s=qciShow;qciShow=(t,c)=>t==='qkd'?false:_s(t,c)}
+qciWhy=(t,c)=>t!=='qgs'?'':!hasT('p','qu',3)?'Χρειάζεται Quantum επ. 3':!(qcMine().some(x=>x.c===c)||(P().sec||[]).some(x=>x.t==='qkd'&&x.c===c))?'Χρειάζεται κβαντικό υπολογιστή εδώ':'';
+SEC.qgs.d='Επίγειος σταθμός του δορυφορικού σκέλους EuroQCI: ο κβαντικός υπολογιστής της πόλης συνδέεται χωρίς καλώδιο με κάθε άλλο σε απόσταση έως 2.500 χλμ. Χρειάζεται κβαντικό υπολογιστή στην ίδια πόλη και Quantum επίπεδο 3.';
+qNodes=()=>[...new Set([...secOp('p','qkd').map(x=>x.c),...qcMine().map(x=>x.c)])];
+// όλο το δίκτυο (όλοι οι υπολογιστές + παλιοί δικοί σας κόμβοι) για τον χάρτη και την ESA
+function qcLinks(){const N=[...new Set([...qcDone().map(x=>x.c),...qNodes()])],L=[];for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){const a=N[i],b=N[j],d=km(a,b);
+  if(d<=1300&&cityOf(a).grp===cityOf(b).grp)L.push([a,b,'g']);else if(S.edges.some(e=>e.own==='p'&&e.q&&!e.left&&!e.cut&&ek(e.a,e.b)===ek(a,b)))L.push([a,b,'c']);else if(d<=2500&&(qGS(a)||qGS(b)))L.push([a,b,'s'])}return {N,L}}
+TEND.qci_sat.req=[['QKD Ground Station σε λειτουργία',()=>secOp('p','qgs').length>0],['3 συνδεδεμένοι κβαντικοί υπολογιστές ΕΕ (ένας δικός σας)',()=>{const {L}=qcLinks(),M=qcMine().map(x=>x.c);const n=new Set();L.forEach(([a,b])=>{if(M.includes(a)||M.includes(b)){n.add(a);n.add(b)}});return n.size>=3}]];
+// γύροι διαγωνισμού
+function qcOpen(){const Q=QC();Q.n++;Q.rnd={n:Q.n,open:S.m,close:S.m+12,c:null,lob:0};Q.next=S.m+24;
+ log(`⚛️ Η ΕΕ (EuroHPC) ανοίγει τον ${Q.n}ο γύρο για φιλοξενία κβαντικού υπολογιστή. Κλείνει σε 12 μήνες.`);
+ fire({title:`Διαγωνισμός ΕΕ: κβαντικός υπολογιστής · Γύρος ${Q.n}`,tag:'🏛 EuroHPC · εμπνευσμένο από πραγματική πρόσκληση',
+  real:'Το 2022 η EuroHPC επέλεξε, μετά από πρόσκληση εκδήλωσης ενδιαφέροντος, 6 χώρες (Τσεχία, Γερμανία, Ισπανία, Γαλλία, Ιταλία, Πολωνία) για τους πρώτους ευρωπαϊκούς κβαντικούς υπολογιστές· το 2024 προστέθηκαν Λουξεμβούργο και Ολλανδία. Οι γύροι και οι νικητές στο παιχνίδι είναι φανταστικοί.',
+  src:[['EuroHPC: επιλογή 6 χωρών (2022)','https://eurohpc-ju.europa.eu/selection-six-sites-host-first-european-quantum-computers-2022-10-04_ga'],['EuroHPC: Λουξεμβούργο (2024)','https://eurohpc-ju.europa.eu/new-eurohpc-quantum-computer-be-hosted-luxembourg-2024-10-21_en'],['EuroHPC: Ολλανδία (2024)','https://eurohpc-ju.europa.eu/new-eurohpc-quantum-computer-be-hosted-netherlands-2024-10-22_en']],
+  game:`Προτείνετε πόλη σε χώρα της ΕΕ χωρίς κβαντικό υπολογιστή. Χρειάζονται στη χώρα: ${QCREQ.map(r=>r[0]).join(', ')}, και στην αποθήκη 2 Quantum Processors, 20 Cooling Units, 300 km Fiber Cable. Κόστος 80 εκ. € (η ΕΕ πληρώνει 50%), 18 μήνες. Μετά: +3 εκ. €/μήνα, +5 φήμη ΕΕ, +1 πόντος έρευνας/μήνα, +5 κυβερνοάμυνα. Ο υπολογιστής είναι και ο κόμβος EuroQCI της χώρας.`,
+  choices:hasT('p','qu',3)?[['Άνοιγμα διαγωνισμού',()=>setTimeout(qcPanel,50)],['Αργότερα',()=>{}]]:[['Εντάξει (χρειάζεστε Quantum επ. 3)',()=>{}]]})}
+function qcClose(){const Q=QC(),r=Q.rnd;Q.rnd=null;if(!r)return;const free=qcCities();if(!free.length)return;const B=[];
+ if(r.c&&!qcIn(cityOf(r.c).cc)){const cc=cityOf(r.c).cc,ok=qcReqOK(cc)&&qcStkOK()&&hasT('p','qu',3);
+  if(ok)B.push({k:'p',c:r.c,s:P().rep.EU+8*r.lob+Math.random()*30});else log(`⚛️ Η πρότασή σας (${nm(r.c)}) απορρίφθηκε: δεν πληρούσατε όλες τις προϋποθέσεις.`)}
+ ['h','n','k'].filter(k=>S.comps[k]).forEach(k=>{const co=S.comps[k];if(co.hq!=='EU'||Math.random()>(pers(k)==='res'||pers(k)==='exp'?.6:.35))return;
+  const cs=opDC(k).map(d=>d.c).filter(c=>cityOf(c).reg==='EU'&&!qcIn(cityOf(c).cc)&&vis(c));if(cs.length)B.push({k,c:cs[Math.floor(Math.random()*cs.length)],s:co.rep.EU+(pers(k)==='res'?10:0)+Math.random()*30})});
+ {const c=free[Math.floor(Math.random()*free.length)];B.push({k:'m',c:c.id,s:35+Math.random()*30,pub:QCPUB[Math.floor(Math.random()*QCPUB.length)]})}
+ const w=B.sort((a,b)=>b.s-a.s)[0],who=w.k==='p'?'Εσείς':w.k==='m'?`${w.pub} (${cityOf(w.c).cc})`:S.comps[w.k].name;
+ Q.list.push({c:w.c,own:w.k==='m'?null:w.k,left:18,pub:w.pub||null});
+ if(w.k==='p'){const p=P();p.cash-=40;QCSTK.forEach(([id,n])=>p.stk[id]-=n);}
+ if(w.k!=='p'&&w.k!=='m')S.comps[w.k].cash-=40;
+ log(`⚛️ Γύρος ${r.n}: κβαντικός υπολογιστής ΕΕ στην πόλη ${nm(w.c)} (${who}).`);
+ if(r.c)fire({title:`Αποτέλεσμα: κβαντικός υπολογιστής ΕΕ · Γύρος ${r.n}`,tag:'🏛 EuroHPC · φανταστικό αποτέλεσμα',real:'',src:[],
+  game:w.k==='p'?`Κερδίσατε! Ο κβαντικός υπολογιστής χτίζεται στην πόλη ${nm(w.c)} σε 18 μήνες. Πληρώσατε 40 εκ. € (η ΕΕ καλύπτει τα άλλα 40) και παραδώσατε 2 Quantum Processors, 20 Cooling Units και 300 km Fiber Cable.`:`Η ΕΕ επέλεξε την πρόταση: ${who}, πόλη ${nm(w.c)}. ${B.some(b=>b.k==='p')?'Η πρότασή σας πληρούσε τις προϋποθέσεις, αλλά βαθμολογήθηκε χαμηλότερα. Φήμη ΕΕ και lobbying βοηθούν.':''}`})}
+function qcMonthly(){if(!qOK())return;const Q=QC();
+ Q.list.forEach(x=>{if(x.left>0&&--x.left===0){if(x.own==='p'){P().bonus.EU+=5;log(`⚛️ Ο κβαντικός υπολογιστής σας στην πόλη ${nm(x.c)} λειτουργεί (+5 φήμη ΕΕ).`)}else log(`⚛️ Νέος κβαντικός υπολογιστής ΕΕ στην πόλη ${nm(x.c)}.`)}});
+ const n=qcMine().length;if(n){const p=P(),v=3*n;p.cash+=v;p.rev+=v;p.net+=v}
+ qcDone().forEach(x=>{if(x.own&&x.own!=='p'&&S.comps[x.own])S.comps[x.own].cash+=3});
+ if(Q.rnd&&S.m>=Q.rnd.close)qcClose();
+ if(!Q.rnd&&qcCities().length){if(Q.next==null&&(hasT('p','qu',3)||['h','n','k'].some(k=>S.comps[k]&&hasT(k,'qu',3))||S.m>=84))Q.next=S.m;if(Q.next!=null&&S.m>=Q.next)qcOpen()}}
+{const _m=v16Monthly;v16Monthly=function(){_m();qcMonthly()}}
+{const _d=defense;defense=function(k){let v=_d(k);if(k==='p'&&S&&S.qc&&qOK())v=Math.min(100,v+5*qcMine().length);return v}}
+{const _r=rpRate;rpRate=k=>{let v=_r(k);if(k==='p'&&S&&S.qc)v+=qcMine().length;return v}}
+// πάνελ διαγωνισμού
+function qcPanel(){if(S.over||!qOK())return;const Q=QC(),r=Q.rnd;const was=S.speed;setSpeed(0);
+ const draw=()=>{const p=P(),cs=qcCities().sort((a,b)=>(opDC('p').some(d=>d.c===b.id)-opDC('p').some(d=>d.c===a.id))||a.name.localeCompare(b.name));
+  let h=`<span class="tag">🏛 EuroHPC · Κβαντικός υπολογιστής ΕΕ${r?' · Γύρος '+r.n:''}</span><h2>Διαγωνισμός ΕΕ: φιλοξενία κβαντικού υπολογιστή</h2>`;
+  const have=qcDone().concat(Q.list.filter(x=>x.left>0)).map(x=>`${nm(x.c)} (${x.own==='p'?'εσείς':x.own?S.comps[x.own].name:x.pub})${x.left>0?' · κατασκευή '+x.left+' μήνες':''}`);
+  h+=`<p class="small">Κβαντικοί υπολογιστές ΕΕ: ${have.length?have.join(' · '):'κανένας ακόμη'}</p>`;
+  if(!r){h+=`<p>${Q.next!=null?`Ο επόμενος γύρος ανοίγει σε ${Math.max(1,Q.next-S.m)} μήνες.`:'Ο πρώτος γύρος ανοίγει όταν κάποια εταιρεία ολοκληρώσει την έρευνα Quantum επ. 3 («Quantum Computing»).'}</p>`}
+  else{const sel=r.c||r.sel||((cs.find(c=>opDC('p').some(d=>d.c===c.id))||cs[0]||{}).id),cc=sel?cityOf(sel).cc:'';
+   h+=`<p>Κλείνει σε <b>${r.close-S.m} μήνες</b> · ένας νικητής · μία θέση ανά χώρα.</p>`;
+   h+=`<div style="display:flex;gap:10px;align-items:center;margin:10px 0"><span>Πόλη πρότασης:</span><select id="qcsel" style="padding:6px" ${r.c?'disabled':''}>${cs.map(c=>`<option value="${c.id}" ${c.id===sel?'selected':''}>${esc(c.name)} (${esc(c.cc)})</option>`).join('')}</select></div>`;
+   h+=`<h3 style="margin:10px 0 6px">🏗️ Εγκαταστάσεις: ${esc(cc)}</h3><div class="small" style="display:grid;grid-template-columns:1fr 1fr;gap:4px 18px">${QCREQ.map(q=>q[1](cc)?`<span class="ok">✓ ${q[0]}</span>`:`<span style="color:var(--warn)">○ ${q[0]}</span>`).join('')}</div>`;
+   h+=`<h3 style="margin:12px 0 6px">📦 Παράδοση από την αποθήκη</h3><div class="small" style="display:grid;grid-template-columns:1fr 1fr;gap:4px 18px">${QCSTK.map(([id,n])=>{const v=Math.floor(stk(id)),q=PRD[id];return v>=n?`<span class="ok">${q.ic} ${q.n} ${v} / ${n}${id==='fib'?' km':''} ✓</span>`:`<span style="color:var(--warn)">${q.ic} ${q.n} ${v} / ${n}${id==='fib'?' km':''}</span>`}).join('')}</div>`;
+   if(stCap('qpu')<2&&stk('qpu')<2)h+=`<p class="small" style="color:var(--warn)">Η αποθήκη σας χωρά ${stCap('qpu')} Quantum Processor: χρειάζεστε Logistics Center.</p>`;
+   h+=`<h3 style="margin:12px 0 6px">🎯 Βαθμολογία ΕΕ</h3><p class="small">${hasT('p','qu',3)?'':'<span style="color:var(--bad)">Χρειάζεστε Quantum επ. 3 για να συμμετάσχετε.</span> '}Φήμη ΕΕ ${Math.round(p.rep.EU)} · Lobbying ${r.lob}/3 · Οι προϋποθέσεις ελέγχονται όταν κλείσει ο γύρος.</p>`;
+   h+=`<p class="small" style="margin-top:8px">Αν κερδίσετε: κόστος 80 εκ. € (η ΕΕ πληρώνει 50%: εσείς 40) · 18 μήνες κατασκευή · μετά +3 εκ. €/μήνα, +5 φήμη ΕΕ, +1 πόντος έρευνας/μήνα, +5 κυβερνοάμυνα. Ο υπολογιστής είναι και ο κόμβος EuroQCI της χώρας.</p>`;
+   h+=`<div class="row">${r.c?`<span class="ok">✓ Υποβάλατε πρόταση: ${esc(nm(r.c))}</span> <button id="qcw">Απόσυρση</button>`:`<button class="pri" id="qcb" ${hasT('p','qu',3)&&sel?'':'disabled'}>Υποβολή πρότασης</button>`}<button id="qcl" ${S.inf<6||r.lob>=3||!r.c?'disabled':''}>Lobbying (6 επιρροή)</button><button id="qcx">Κλείσιμο</button></div>`}
+  if(!r)h+=`<div class="row"><button class="pri" id="qcx">Κλείσιμο</button></div>`;
+  $('mbox').innerHTML=h;
+  const on=(id,f)=>{const b=$(id);if(b)b.onclick=()=>{f();draw()}};
+  on('qcb',()=>{const s=$('qcsel');if(s&&r){r.c=s.value;log(`⚛️ Υποβάλατε πρόταση για κβαντικό υπολογιστή στην πόλη ${nm(r.c)}.`)}});
+  on('qcw',()=>{r.c=null;r.lob=0});
+  on('qcl',()=>{if(S.inf>=6&&r.lob<3){S.inf-=6;r.lob++}});
+  const s=$('qcsel');if(s)s.onchange=()=>{r.sel=s.value;draw()};
+  $('qcx').onclick=()=>{$('modal').classList.remove('show');setSpeed(was);render()}};
+ draw();$('modal').classList.add('show')}
+// καρτέλα Ασφάλεια
+{const _t=qciTab;qciTab=function(c){if(!qOK()||cityOf(c).reg!=='EU')return '';const Q=QC(),x=Q.list.find(y=>y.c===c);
+ const top=`<h3 class="sph">⚛️ Κβαντικός υπολογιστής ΕΕ</h3><p class="small" style="margin:2px 0 6px">${x?`Εδώ: κβαντικός υπολογιστής (${x.own==='p'?'δικός σας':x.own?S.comps[x.own].name:x.pub})${x.left>0?' · κατασκευή '+x.left+' μήνες':' · σε λειτουργία'}`:qcIn(cityOf(c).cc)?'Η χώρα έχει ήδη κβαντικό υπολογιστή ΕΕ.':Q.rnd?`Ανοιχτός γύρος ${Q.rnd.n}: κλείνει σε ${Q.rnd.close-S.m} μήνες.`:'Δεν υπάρχει ανοιχτός γύρος.'}</p><div class="row" style="justify-content:flex-start"><button onclick="qcPanel()">⚛️ Διαγωνισμός ΕΕ</button></div>`;
+ return top+_t(c).replace('🔐 EuroQCI · κβαντικό δίκτυο','🔐 EuroQCI · κβαντικά καλώδια')}}
+// χάρτης: ο παλιός σχεδιασμός κόμβων αντικαθίσταται
+{const _d0=drawMap;drawMap=function(){_d0();if(!S||!qOK())return;const svg=$('map');if(!svg)return;const Q=QC(),k=VB.w/(svg.clientWidth||800),{L}=qcLinks();let h='';
+ const OFFS=[-2000,0,2000].filter(O=>O+2000>VB.x-60&&O<VB.x+VB.w+60);
+ for(const O of OFFS){L.forEach(([a,b,ty])=>{const[x1,y1]=XY[a],[x2,y2]=XY[b];if(ty==='s'){const mx=(x1+x2)/2+O,my=Math.min(y1,y2)-Math.max(12,km(a,b)/120);h+=`<path d="M${x1+O},${y1}Q${mx},${my} ${x2+O},${y2}" fill="none" stroke="#b07cff" stroke-width="${1.6*k}" stroke-dasharray="${1.5*k} ${4*k}" opacity=".9"/>`}
+   else h+=`<line x1="${x1+O}" y1="${y1}" x2="${x2+O}" y2="${y2}" stroke="#b07cff" stroke-width="${2.2*k}" stroke-dasharray="${5*k} ${3*k}" opacity=".95"/>`});
+  Q.list.forEach(x=>{if(!vis(x.c))return;const[cx,cy]=XY[x.c],col=x.own?COL[x.own]:'#8a94a8',u=x.left>0;
+   h+=`<g opacity="${u?.6:1}"><title>Κβαντικός υπολογιστής ΕΕ · ${x.own==='p'?'Εσείς':x.own?S.comps[x.own].name:x.pub}${u?' · κατασκευή '+x.left+' μήνες':''}</title><circle cx="${cx+O}" cy="${cy}" r="${10*k}" fill="#0b1424" stroke="${col}" stroke-width="${2.2*k}" ${u?`stroke-dasharray="${3*k} ${3*k}"`:''}/><text x="${cx+O}" y="${cy+4.2*k}" font-size="${12*k}" text-anchor="middle" pointer-events="none">⚛️</text></g>`});
+  if(Q.rnd&&Q.rnd.c&&vis(Q.rnd.c)){const[cx,cy]=XY[Q.rnd.c];h+=`<circle cx="${cx+O}" cy="${cy}" r="${13*k}" fill="none" stroke="var(--p)" stroke-width="${2*k}" stroke-dasharray="${3*k} ${3*k}"><title>Η πρότασή σας για κβαντικό υπολογιστή</title></circle>`}
+  secOp('p','qkd').forEach(x=>{if(Q.list.some(y=>y.c===x.c))return;const[cx,cy]=XY[x.c];h+=`<text x="${cx+O+7*k}" y="${cy-7*k}" font-size="${11*k}" pointer-events="none">🔐</text>`});
+  secOp('p','qgs').forEach(x=>{const[cx,cy]=XY[x.c];h+=`<text x="${cx+O+9*k}" y="${cy-9*k}" font-size="${11*k}" pointer-events="none">🛰️</text>`})}
+ svg.insertAdjacentHTML('beforeend',h)}}
 
 S=newState('Aegean Compute','EU','ath');graph();fit(WORLD);render();startScreen();
 }
